@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Finance Engineering: Learning Path</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap"><a href="index.html">📈 Quant Finance Engineering</a><span class="crumb">Beginner learning path</span></div></header>
+
+<main class="wrap">
+  <h1>Your Learning Path</h1>
+  <p class="lead">From "what is a stock?" to building quant systems. No finance background needed. Each topic has a lesson and a short quiz. Topics open one at a time as we learn.</p>
+
+  <div class="card">
+    <strong>Your progress</strong>
+    <div class="progress-bar"><div id="pbar"></div></div>
+    <span id="ptext" style="font-size:14px;color:var(--muted)"></span>
+  </div>
+
+  <!-- To unlock a topic: add data-href="topics/xx-name.html" to its <li>. -->
+
+  <section class="module">
+    <h2>Module 1: Finance Foundations</h2>
+    <p class="desc">The language of finance: what's traded, why, and how money grows over time.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t01" data-href="topics/01-what-is-finance.html"><span class="num">1</span><div class="body"><div class="title">What Is Finance? Markets, Assets &amp; Who Trades</div><div class="sub">Stocks, bonds, exchanges, bid/ask, and where quants fit in</div></div></li>
+      <li class="topic" data-id="t02"><span class="num">2</span><div class="body"><div class="title">Time Value of Money &amp; Interest</div><div class="sub">Compounding, present value, future value, discounting</div></div></li>
+      <li class="topic" data-id="t03"><span class="num">3</span><div class="body"><div class="title">Returns &amp; Risk</div><div class="sub">Simple vs log returns, volatility, the risk–return trade-off</div></div></li>
+      <li class="topic" data-id="t04"><span class="num">4</span><div class="body"><div class="title">Python for Finance</div><div class="sub">NumPy, pandas, and loading and plotting price data</div></div></li>
+    </ul>
+  </section>
+
+  <section class="module">
+    <h2>Module 2: The Math Toolkit</h2>
+    <p class="desc">Only the math quants actually use, explained with finance examples.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t05"><span class="num">5</span><div class="body"><div class="title">Probability Basics</div><div class="sub">Random variables, expectation, conditional probability</div></div></li>
+      <li class="topic" data-id="t06"><span class="num">6</span><div class="body"><div class="title">Statistics &amp; Distributions</div><div class="sub">Mean, variance, the normal distribution, correlation</div></div></li>
+      <li class="topic" data-id="t07"><span class="num">7</span><div class="body"><div class="title">Linear Algebra Essentials</div><div class="sub">Vectors, matrices, covariance matrices</div></div></li>
+      <li class="topic" data-id="t08"><span class="num">8</span><div class="body"><div class="title">Calculus Essentials</div><div class="sub">Derivatives, rates of change, exponentials &amp; logs</div></div></li>
+    </ul>
+  </section>
+
+  <section class="module">
+    <h2>Module 3: Financial Instruments</h2>
+    <p class="desc">What actually gets traded, and how each instrument pays off.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t09"><span class="num">9</span><div class="body"><div class="title">Bonds &amp; Yields</div><div class="sub">Coupons, yield to maturity, duration, the yield curve</div></div></li>
+      <li class="topic" data-id="t10"><span class="num">10</span><div class="body"><div class="title">Stocks &amp; Valuation</div><div class="sub">Dividends, discounted cash flows, P/E ratios</div></div></li>
+      <li class="topic" data-id="t11"><span class="num">11</span><div class="body"><div class="title">Forwards &amp; Futures</div><div class="sub">Your first derivatives, and the idea of no-arbitrage</div></div></li>
+      <li class="topic" data-id="t12"><span class="num">12</span><div class="body"><div class="title">Options Basics</div><div class="sub">Calls, puts, payoff diagrams, put-call parity</div></div></li>
+    </ul>
+  </section>
+
+  <section class="module">
+    <h2>Module 4: Pricing Derivatives</h2>
+    <p class="desc">The core of quant finance: putting a fair price on uncertain payoffs.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t13"><span class="num">13</span><div class="body"><div class="title">Random Walks &amp; Brownian Motion</div><div class="sub">How we model prices that move randomly</div></div></li>
+      <li class="topic" data-id="t14"><span class="num">14</span><div class="body"><div class="title">Binomial Option Pricing</div><div class="sub">Risk-neutral pricing step by step on a tree</div></div></li>
+      <li class="topic" data-id="t15"><span class="num">15</span><div class="body"><div class="title">The Black–Scholes Model</div><div class="sub">The famous formula and the assumptions behind it</div></div></li>
+      <li class="topic" data-id="t16"><span class="num">16</span><div class="body"><div class="title">The Greeks &amp; Hedging</div><div class="sub">Delta, gamma, vega, theta, and managing option risk</div></div></li>
+      <li class="topic" data-id="t17"><span class="num">17</span><div class="body"><div class="title">Monte Carlo Simulation</div><div class="sub">Pricing anything by simulating thousands of futures</div></div></li>
+    </ul>
+  </section>
+
+  <section class="module">
+    <h2>Module 5: Portfolios &amp; Risk</h2>
+    <p class="desc">Combining assets wisely and measuring what can go wrong.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t18"><span class="num">18</span><div class="body"><div class="title">Portfolio Theory</div><div class="sub">Diversification, the efficient frontier, the Sharpe ratio</div></div></li>
+      <li class="topic" data-id="t19"><span class="num">19</span><div class="body"><div class="title">CAPM &amp; Factor Models</div><div class="sub">Beta, alpha, and what drives returns</div></div></li>
+      <li class="topic" data-id="t20"><span class="num">20</span><div class="body"><div class="title">Risk Measures</div><div class="sub">Value at Risk (VaR), Expected Shortfall, stress testing</div></div></li>
+    </ul>
+  </section>
+
+  <section class="module">
+    <h2>Module 6: Quant Trading &amp; Engineering</h2>
+    <p class="desc">Turning ideas into tested strategies and real software systems.</p>
+    <ul class="topic-list">
+      <li class="topic" data-id="t21"><span class="num">21</span><div class="body"><div class="title">Time Series Analysis</div><div class="sub">Stationarity, autocorrelation, mean reversion</div></div></li>
+      <li class="topic" data-id="t22"><span class="num">22</span><div class="body"><div class="title">Backtesting a Strategy</div><div class="sub">Testing ideas on history without fooling yourself</div></div></li>
+      <li class="topic" data-id="t23"><span class="num">23</span><div class="body"><div class="title">Market Microstructure</div><div class="sub">Order books, order types, liquidity, transaction costs</div></div></li>
+      <li class="topic" data-id="t24"><span class="num">24</span><div class="body"><div class="title">Building Quant Systems</div><div class="sub">Data pipelines, pricing libraries, execution and architecture</div></div></li>
+      <li class="topic" data-id="t25"><span class="num">25</span><div class="body"><div class="title">Machine Learning in Finance</div><div class="sub">Where ML helps, where it fails, and avoiding overfitting</div></div></li>
+    </ul>
+  </section>
+</main>
+
+<script src="assets/quiz.js"></script>
+<script>
+  const progress = getProgress();
+  const topics = document.querySelectorAll(".topic");
+  let passed = 0;
+  topics.forEach(li => {
+    const href = li.dataset.href;
+    const titleEl = li.querySelector(".title");
+    const rec = progress[li.dataset.id];
+    let badge;
+    if (!href) {
+      li.classList.add("locked");
+      badge = '<span class="badge soon">Coming soon</span>';
+    } else {
+      const a = document.createElement("a");
+      a.href = href; a.className = "title"; a.textContent = titleEl.textContent;
+      titleEl.replaceWith(a);
+      if (rec && rec.score / rec.total >= 0.8) {
+        li.classList.add("done"); passed++;
+        badge = `<span class="badge passed">✓ ${rec.score}/${rec.total}</span>`;
+      } else {
+        li.classList.add("open");
+        badge = rec ? `<span class="badge ready">Best: ${rec.score}/${rec.total}</span>` : '<span class="badge ready">Start</span>';
+      }
+    }
+    li.insertAdjacentHTML("beforeend", badge);
+  });
+  document.getElementById("pbar").style.width = (passed / topics.length * 100) + "%";
+  document.getElementById("ptext").textContent = `${passed} of ${topics.length} topics completed (score 80% or more on the quiz)`;
+</script>
+</body>
+</html>

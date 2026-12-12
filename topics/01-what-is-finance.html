@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 1: What Is Finance?</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap"><a href="../index.html">📈 Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 1</span></div></header>
+
+<main class="wrap">
+  <h1>What Is Finance? Markets, Assets &amp; Who Trades</h1>
+  <p class="lead">Before any math or code, you need the vocabulary. By the end of this lesson you'll know what's traded in financial markets, how a price is formed, and where quant engineers fit in.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">What is finance, really?</a></li>
+      <li><a href="#s2">Assets: the things people own</a></li>
+      <li><a href="#s3">Markets and how prices form</a></li>
+      <li><a href="#s4">Try it: the bid–ask spread</a></li>
+      <li><a href="#s5">Who trades, and why</a></li>
+      <li><a href="#s6">Where quants fit in</a></li>
+      <li><a href="#s7">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+  <div class="callout"><strong>🎮 6 hands-on activities</strong>Look for the <em>Try it</em> boxes. Play with each one before reading on. They make the ideas stick far better than reading alone.</div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. What is finance, really?</h2>
+  <p>At its heart, <strong>finance is about moving money across time and managing risk</strong>.</p>
+  <ul>
+    <li><strong>Across time:</strong> A student borrows money today and repays it from future salary. A retiree saved money years ago and spends it now. A company raises money today to build a factory that earns money for 20 years.</li>
+    <li><strong>Managing risk:</strong> The future is uncertain. A farmer doesn't know next year's wheat price. An airline doesn't know next year's fuel price. Finance gives them tools to reduce or transfer that uncertainty.</li>
+  </ul>
+  <p>Nearly everything in finance comes back to three ideas:</p>
+  <table>
+    <tr><th>Idea</th><th>Plain-English meaning</th><th>We'll study it in…</th></tr>
+    <tr><td><strong>Time value of money</strong></td><td>₹100 today is worth more than ₹100 a year from now, because today's money can be invested and grow.</td><td>Topic 2</td></tr>
+    <tr><td><strong>Risk &amp; return</strong></td><td>People want extra reward for taking on uncertainty. Riskier investments must <em>promise</em> higher returns to attract buyers.</td><td>Topic 3</td></tr>
+    <tr><td><strong>No free lunch (no arbitrage)</strong></td><td>You can't make guaranteed profit with zero risk and zero money. If you could, everyone would, and the opportunity would vanish.</td><td>Topic 11</td></tr>
+  </table>
+
+  <h3 class="try-title">🎲 Try it: would you take the risk?</h3>
+  <div class="card widget">
+    <p style="margin-top:0">Someone offers you a choice:</p>
+    <div class="choice-row">
+      <div class="choice"><div class="k">Option A: Safe</div><div class="v">₹1,000 guaranteed</div></div>
+      <div class="choice"><div class="k">Option B: Risky coin flip</div><div class="v">Heads: ₹<span id="rr-x"></span> · Tails: ₹0</div></div>
+    </div>
+    <div style="margin-top:14px;font-size:15px">Drag to change B's heads payout. How high must it go before <em>you</em> would choose B?</div>
+    <input type="range" id="rr-slider" min="1000" max="4000" step="100" value="2000">
+    <div class="out">
+      <div class="stat"><div class="k">Expected (average) value of B</div><div class="v" id="rr-ev"></div></div>
+      <div class="stat"><div class="k">B's extra over safe A</div><div class="v" id="rr-prem"></div></div>
+    </div>
+    <p id="rr-hint" style="font-size:15px;margin-bottom:0"></p>
+    <div class="btn-row">
+      <button class="primary" id="rr-one">Flip once</button>
+      <button class="ghost" id="rr-100">Simulate 100 people choosing B</button>
+    </div>
+    <div class="result" id="rr-result"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">The extra average reward you need before you'd accept the gamble is your <strong>risk premium</strong>. Markets work the same way: stocks are riskier than bank deposits, so they must offer a higher <em>expected</em> return or nobody would buy them.</p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. Assets: the things people own</h2>
+  <p>An <strong>asset</strong> is anything that has value and can be owned. Financial markets mostly deal in these <em>asset classes</em>:</p>
+  <table>
+    <tr><th>Asset class</th><th>What it is</th><th>Example</th><th>How you make money</th></tr>
+    <tr><td><strong>Stocks</strong> (equities, shares)</td><td>A small slice of <em>ownership</em> in a company</td><td>1 share of Infosys or Apple</td><td>Price goes up; company pays <em>dividends</em> (a share of profits)</td></tr>
+    <tr><td><strong>Bonds</strong> (fixed income)</td><td>A <em>loan</em> you give to a government or company</td><td>A 10-year government bond</td><td>Regular interest payments (<em>coupons</em>) plus your money back at the end</td></tr>
+    <tr><td><strong>Cash &amp; money markets</strong></td><td>Very short-term, very safe lending</td><td>Bank deposit, 3-month Treasury bill</td><td>Small, steady interest</td></tr>
+    <tr><td><strong>Currencies</strong> (FX)</td><td>Exchanging one country's money for another</td><td>Buying US dollars with rupees</td><td>Exchange rate moves in your favour</td></tr>
+    <tr><td><strong>Commodities</strong></td><td>Physical raw materials</td><td>Gold, crude oil, wheat</td><td>Price goes up</td></tr>
+    <tr><td><strong>Derivatives</strong></td><td>Contracts whose value <em>derives from</em> another asset</td><td>An option to buy Apple at $200 next month</td><td>Depends on the contract (a large part of this course!)</td></tr>
+  </table>
+
+  <div class="callout">
+    <strong>Stock vs bond, the key difference</strong>
+    A stockholder is an <em>owner</em>: they share in the upside if the company does great, but get paid last if it fails. A bondholder is a <em>lender</em>: they get a fixed, promised payment and are paid before stockholders, but they don't share in the upside. So stocks are usually riskier than bonds, and over long periods they have tended to return more.
+  </div>
+
+  <h3 class="try-title">🏭 Try it: stockholder vs bondholder</h3>
+  <div class="card widget">
+    <p style="margin-top:0">You invest <strong>₹10,000</strong> in ABC Ltd. You can buy its <strong>stock</strong>, or its <strong>bond</strong>, which promises 6% interest a year. Choose what happens to the company over the next year:</p>
+    <div class="btn-row" id="sb-btns">
+      <button class="ghost" data-s="boom">🚀 Booms</button>
+      <button class="ghost" data-s="normal">🙂 Normal year</button>
+      <button class="ghost" data-s="struggle">😟 Struggles</button>
+      <button class="ghost" data-s="bankrupt">💥 Goes bankrupt</button>
+    </div>
+    <div class="out">
+      <div class="stat"><div class="k">📈 Stockholder ends with</div><div class="v" id="sb-stock">–</div></div>
+      <div class="stat"><div class="k">📜 Bondholder ends with</div><div class="v" id="sb-bond">–</div></div>
+    </div>
+    <p class="result" id="sb-note">Pick a scenario above.</p>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="s3">3. Markets and how prices form</h2>
+  <p>A <strong>market</strong> is any place where buyers and sellers meet. An <strong>exchange</strong> is an organised, regulated market, such as the NSE or BSE in India, or NYSE and Nasdaq in the US. Today almost all of it is electronic: computers matching orders in microseconds.</p>
+
+  <h3>The order book</h3>
+  <p>An exchange keeps an <strong>order book</strong> for each stock: a live list of everyone who wants to buy and everyone who wants to sell, and at what price.</p>
+  <table style="max-width:460px">
+    <tr><th>Buyers (bids)</th><th></th><th>Sellers (asks)</th></tr>
+    <tr><td>200 shares @ ₹99.90</td><td></td><td>150 shares @ ₹100.10</td></tr>
+    <tr><td>500 shares @ ₹99.80</td><td></td><td>300 shares @ ₹100.20</td></tr>
+    <tr><td>800 shares @ ₹99.70</td><td></td><td>600 shares @ ₹100.30</td></tr>
+  </table>
+  <ul>
+    <li><strong>Bid</strong> = the <em>highest</em> price someone is currently willing to <em>pay</em> (₹99.90).</li>
+    <li><strong>Ask</strong> (or offer) = the <em>lowest</em> price someone is currently willing to <em>sell</em> at (₹100.10).</li>
+    <li><strong>Spread</strong> = Ask − Bid = ₹0.20. That's the cost of trading immediately.</li>
+    <li><strong>Mid price</strong> = (Bid + Ask) / 2 = ₹100.00. This is often quoted as "the price".</li>
+  </ul>
+  <p>If you want to <strong>buy right now</strong>, you pay the ask (₹100.10). If you want to <strong>sell right now</strong>, you receive the bid (₹99.90). Buy and immediately sell, and you lose the spread. A trade happens when a buyer and a seller agree on a price, and that's how the "market price" you see on the news is set. This process is called <strong>price discovery</strong>.</p>
+
+  <h3 class="try-title">📒 Try it: trade against a live order book</h3>
+  <div class="card widget">
+    <div class="ob" id="ob"></div>
+    <div style="margin-top:14px"><label>Shares to trade <input type="number" id="ob-qty" value="300" min="1" step="50"></label></div>
+    <div class="btn-row">
+      <button class="primary" id="ob-buy">Market BUY</button>
+      <button class="primary" id="ob-sell" style="background:var(--bad)">Market SELL</button>
+      <button class="ghost" id="ob-reset">Reset book</button>
+    </div>
+    <div class="result" id="ob-result"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Experiment: buy 100 shares, then reset and buy 1,500. A large order "walks the book": it uses up the best price, then fills at worse and worse prices. That extra cost is called <strong>slippage</strong> (or <strong>market impact</strong>), and it's why liquidity matters so much to big funds.</p>
+
+  <div class="callout">
+    <strong>Liquidity</strong>
+    A market is <em>liquid</em> when you can buy or sell large amounts quickly without moving the price much. Liquid markets have tight spreads and lots of shares at each price level (large Indian or US stocks, for example). Illiquid markets have wide spreads and thin order books (a small, rarely traded company).
+  </div>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Try it: the bid–ask spread</h2>
+  <div class="card widget">
+    <label>Bid price <input type="number" id="bid" value="99.90" step="0.01"></label>
+    <label>Ask price <input type="number" id="ask" value="100.10" step="0.01"></label>
+    <label>Shares <input type="number" id="qty" value="100" step="1"></label>
+    <div class="out">
+      <div class="stat"><div class="k">Spread</div><div class="v" id="o-spread"></div></div>
+      <div class="stat"><div class="k">Mid price</div><div class="v" id="o-mid"></div></div>
+      <div class="stat"><div class="k">Spread as % of mid</div><div class="v" id="o-pct"></div></div>
+      <div class="stat"><div class="k">Cost of buy-then-sell instantly</div><div class="v" id="o-cost"></div></div>
+    </div>
+    <p id="o-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Experiment: make the spread wider (an illiquid stock) and watch the round-trip cost grow. This is why trading costs matter so much for quant strategies that trade often.</p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. Who trades, and why</h2>
+  <table>
+    <tr><th>Participant</th><th>Who they are</th><th>Why they trade</th></tr>
+    <tr><td><strong>Retail investors</strong></td><td>Individuals like you, trading through apps</td><td>Grow savings, retirement</td></tr>
+    <tr><td><strong>Institutional investors</strong></td><td>Pension funds, mutual funds, insurance companies</td><td>Invest huge pools of other people's money for the long term</td></tr>
+    <tr><td><strong>Hedge funds</strong></td><td>Lightly regulated funds for wealthy or institutional clients</td><td>Seek high returns with many strategies, often quantitative</td></tr>
+    <tr><td><strong>Market makers</strong></td><td>Firms that always quote both a bid and an ask</td><td>Earn the spread by buying slightly low and selling slightly high, thousands of times a day</td></tr>
+    <tr><td><strong>Hedgers</strong></td><td>Airlines, farmers, exporters</td><td>Reduce a risk they already have (fuel price, crop price, exchange rate)</td></tr>
+    <tr><td><strong>Banks</strong></td><td>Investment banks</td><td>Help companies raise money, create and sell derivatives to clients</td></tr>
+    <tr><td><strong>Regulators</strong></td><td>SEBI (India), SEC (US)</td><td>They don't trade. They set the rules and keep markets fair.</td></tr>
+  </table>
+  <p>Notice two opposite motives: <strong>hedgers</strong> want to <em>reduce</em> risk, while <strong>speculators</strong> <em>take on</em> risk hoping for profit. Markets need both: the speculator is often the one taking the risk the hedger wants to get rid of.</p>
+
+  <h3 class="try-title">🧭 Try it: hedger or speculator?</h3>
+  <div class="card widget">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:15px">Hint: does the person <em>already have</em> the risk?</span>
+      <strong id="hs-score">0 / 0</strong>
+    </div>
+    <div id="hs"></div>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Where quants fit in</h2>
+  <p>A <strong>quant</strong> (quantitative analyst) uses math, statistics and programming to solve financial problems. Common roles:</p>
+  <table>
+    <tr><th>Role</th><th>What they do day-to-day</th></tr>
+    <tr><td><strong>Quant researcher</strong></td><td>Finds patterns in data and builds models that predict prices or find trading opportunities</td></tr>
+    <tr><td><strong>Quant developer / engineer</strong> ⭐</td><td>Builds the <em>software</em>: pricing libraries, data pipelines, backtesting engines, low-latency trading systems. <strong>This is your target.</strong></td></tr>
+    <tr><td><strong>Quant trader</strong></td><td>Runs and adjusts automated strategies in live markets, managing their risk</td></tr>
+    <tr><td><strong>Risk quant</strong></td><td>Measures how much a bank or fund could lose, and makes sure it's within limits</td></tr>
+    <tr><td><strong>Pricing (desk) quant</strong></td><td>Builds models that put a fair value on complex derivatives</td></tr>
+  </table>
+  <div class="callout">
+    <strong>What "quant finance engineering" means for you</strong>
+    You'll combine three skills: <strong>finance</strong> (what problem are we solving?), <strong>math</strong> (how do we model it?), and <strong>software engineering</strong> (how do we build it so it's correct, fast and reliable?). This course grows all three together. Every pricing model we learn, we'll eventually code.
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>Finance = moving money across <strong>time</strong> and managing <strong>risk</strong>.</li>
+      <li>Stocks = ownership. Bonds = lending. Derivatives = contracts based on other assets.</li>
+      <li>Prices form in an <strong>order book</strong>: buyers post <strong>bids</strong>, sellers post <strong>asks</strong>, and the gap is the <strong>spread</strong>.</li>
+      <li>Buying instantly means paying the ask. Selling instantly means getting the bid.</li>
+      <li>Higher risk must come with higher <em>expected</em> return, or nobody would take it.</li>
+      <li>Quant engineers build the software that turns financial models into working systems.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a href="../index.html">← Back to learning path</a>
+    <span style="color:var(--muted)">Next: Time Value of Money (coming soon)</span>
+  </div>
+</main>
+
+<script>
+  window.TOPIC_ID = "t01";
+  window.QUIZ = [
+    {
+      q: "If you buy a share of a company's stock, what do you own?",
+      options: ["A loan to the company", "A small piece of ownership in the company", "A promise of fixed interest payments", "A contract to buy the company later"],
+      answer: 1,
+      explain: "A stock (share/equity) is partial ownership. A loan with fixed interest describes a bond."
+    },
+    {
+      q: "What is a bond?",
+      options: ["Ownership in a company", "A loan you make to a government or company that pays interest", "A type of currency", "An exchange where stocks trade"],
+      answer: 1,
+      explain: "Bondholders are lenders. They receive coupon (interest) payments and get their money back at maturity."
+    },
+    {
+      q: "In an order book, the 'bid' price is…",
+      options: ["The lowest price a seller will accept", "The last price a trade happened at", "The highest price a buyer is currently willing to pay", "The average of all prices today"],
+      answer: 2,
+      explain: "Bid = best (highest) price buyers are offering. Ask = best (lowest) price sellers are offering."
+    },
+    {
+      q: "A stock has a bid of ₹249.50 and an ask of ₹250.50. What is the spread, and what is the mid price?",
+      options: ["Spread ₹1.00, mid ₹250.00", "Spread ₹0.50, mid ₹250.00", "Spread ₹1.00, mid ₹250.50", "Spread ₹500, mid ₹250.00"],
+      answer: 0,
+      explain: "Spread = Ask − Bid = 250.50 − 249.50 = ₹1.00. Mid = (249.50 + 250.50) / 2 = ₹250.00."
+    },
+    {
+      q: "You want to buy a stock immediately. Which price will you typically pay?",
+      options: ["The bid", "The ask", "The mid price", "Yesterday's closing price"],
+      answer: 1,
+      explain: "To trade instantly you accept the best seller's price, which is the ask. Selling instantly gets you the bid."
+    },
+    {
+      q: "Which of these is a derivative?",
+      options: ["A share of a bank", "A government bond", "An option to buy gold at a fixed price next month", "A bar of gold"],
+      answer: 2,
+      explain: "A derivative's value comes from another asset. An option on gold derives its value from the gold price."
+    },
+    {
+      q: "What does a market maker do?",
+      options: ["Sets the rules for the stock exchange", "Continuously quotes both a bid and an ask, earning the spread", "Only buys stocks to hold for many years", "Decides which companies can list on an exchange"],
+      answer: 1,
+      explain: "Market makers provide liquidity by always being ready to buy and sell. They profit from the spread. Rule-setting is the regulator's job."
+    },
+    {
+      q: "An airline buys contracts that protect it if jet fuel prices rise. This is an example of…",
+      options: ["Speculating", "Arbitrage", "Hedging", "Market making"],
+      answer: 2,
+      explain: "Hedging means reducing a risk you already have. The airline already has fuel-price risk from running its business."
+    },
+    {
+      q: "Why do riskier investments usually need to offer higher expected returns?",
+      options: ["Because the government requires it", "Because investors demand extra reward for bearing uncertainty", "Because risky assets are always more expensive", "They don't. Risk and return are unrelated."],
+      answer: 1,
+      explain: "This is the risk–return trade-off. If a risky asset offered the same expected return as a safe one, nobody would choose the risky one."
+    },
+    {
+      q: "Which description best fits a quant developer / engineer?",
+      options: ["Picks stocks by meeting company CEOs", "Builds software like pricing libraries, backtesters and trading systems", "Approves loans at a retail bank", "Writes financial news articles"],
+      answer: 1,
+      explain: "Quant developers turn financial models into reliable, fast software. That's the path this course is building toward."
+    },
+    {
+      q: "A company goes bankrupt. Who is paid first from whatever money is left?",
+      options: ["Stockholders", "Bondholders (lenders)", "Both are paid equally", "Neither. All money goes to the government."],
+      answer: 1,
+      explain: "Lenders are paid before owners. Bondholders often get part of their money back. Stockholders are last in line and usually get nothing."
+    },
+    {
+      q: "You send a large market buy order that uses up several price levels in the order book. What happens?",
+      options: ["You get every share at the best ask", "Your average price ends up worse than the best ask (slippage)", "Your order is rejected", "You get the shares at the mid price"],
+      answer: 1,
+      explain: "Big orders 'walk the book', filling at progressively worse prices. The gap between the price you hoped for and the price you got is slippage."
+    }
+  ];
+
+  // Bid–ask widget
+  function updateSpread() {
+    const bid = parseFloat(document.getElementById("bid").value);
+    const ask = parseFloat(document.getElementById("ask").value);
+    const qty = parseFloat(document.getElementById("qty").value) || 0;
+    const ids = ["o-spread", "o-mid", "o-pct", "o-cost"];
+    const note = document.getElementById("o-note");
+    if (isNaN(bid) || isNaN(ask) || ask < bid) {
+      ids.forEach(id => document.getElementById(id).textContent = "–");
+      note.textContent = "The ask should be at least as high as the bid. Otherwise buyers and sellers would already have traded.";
+      return;
+    }
+    const spread = ask - bid, mid = (ask + bid) / 2;
+    document.getElementById("o-spread").textContent = "₹" + spread.toFixed(2);
+    document.getElementById("o-mid").textContent = "₹" + mid.toFixed(2);
+    document.getElementById("o-pct").textContent = (spread / mid * 100).toFixed(3) + "%";
+    document.getElementById("o-cost").textContent = "₹" + (spread * qty).toFixed(2);
+    note.textContent = `Buy ${qty} shares at ₹${ask.toFixed(2)} and sell them right away at ₹${bid.toFixed(2)}: you lose ₹${(spread * qty).toFixed(2)}, the spread you paid to the market maker.`;
+  }
+  ["bid", "ask", "qty"].forEach(id => document.getElementById(id).addEventListener("input", updateSpread));
+  updateSpread();
+</script>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const inr = (n, d = 0) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  /* ---------- 1. Risk vs return coin game ---------- */
+  function rrUpdate() {
+    const x = +$("rr-slider").value, ev = x / 2, prem = ev - 1000;
+    $("rr-x").textContent = x.toLocaleString("en-IN");
+    $("rr-ev").textContent = inr(ev);
+    $("rr-prem").textContent = (prem >= 0 ? "+" : "−") + inr(Math.abs(prem));
+    $("rr-prem").className = "v " + (prem > 0 ? "pos" : prem < 0 ? "neg" : "");
+    $("rr-hint").innerHTML =
+      prem < 0 ? "B is worse <em>on average</em> <strong>and</strong> it's risky. No sensible person picks it."
+    : prem === 0 ? "B has the <em>same average</em> as A, but you might get nothing. Most people still pick A. Taking risk with no extra reward isn't attractive."
+    : `B now pays <strong>${inr(prem)} more</strong> on average than A. That extra is the reward for accepting risk, the <strong>risk premium</strong>. Is it enough for you yet?`;
+  }
+  $("rr-slider").addEventListener("input", () => { rrUpdate(); $("rr-result").innerHTML = ""; });
+  $("rr-one").onclick = () => {
+    const x = +$("rr-slider").value;
+    $("rr-result").innerHTML = Math.random() < 0.5
+      ? `🪙 <strong class="pos">Heads! You won ${inr(x)}.</strong> Lucky. Option A would have given you ${inr(1000)}.`
+      : `🪙 <strong class="neg">Tails. You got ₹0.</strong> Option A would have given you ${inr(1000)} for sure.`;
+  };
+  $("rr-100").onclick = () => {
+    const x = +$("rr-slider").value;
+    const flips = Array.from({ length: 100 }, () => Math.random() < 0.5);
+    const wins = flips.filter(Boolean).length;
+    $("rr-result").innerHTML =
+      `<div class="dots">${flips.map(w => `<div class="dot${w ? " win" : ""}"></div>`).join("")}</div>
+       <span class="pos">●</span> ${wins} people got ${inr(x)} &nbsp; <span style="color:var(--muted)">●</span> ${100 - wins} got ₹0<br>
+       Average payout: <strong>${inr(wins * x / 100)}</strong> (expected: ${inr(x / 2)}).
+       On average, the result is close to the expected value. But each <em>individual</em> got either a lot or nothing, and that uncertainty is what <strong>risk</strong> means.`;
+  };
+  rrUpdate();
+
+  /* ---------- 2. Stock vs bond ---------- */
+  const SB = {
+    boom:     { stock: 15000, bond: 10600, note: "Profits soar and the share price jumps 50%. As an <strong>owner</strong>, the stockholder gets the upside. The bondholder gets exactly the promised 6%, no more." },
+    normal:   { stock: 10800, bond: 10600, note: "A steady year: the stock rises a little, and the bond pays its promised 6%. The two end up close." },
+    struggle: { stock: 6500,  bond: 10600, note: "Profits fall and the share price drops 35%. But the company can still pay its debts, so the bondholder still gets the full promised interest." },
+    bankrupt: { stock: 0,     bond: 4000,  note: "The company fails and its assets are sold. <strong>Lenders are paid first</strong>, so bondholders often recover part of their money (here 40%). Stockholders are last in line and usually get nothing." }
+  };
+  document.querySelectorAll("#sb-btns button").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("#sb-btns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const s = SB[btn.dataset.s];
+    const fmt = v => `${inr(v)} <span style="font-size:14px" class="${v >= 10000 ? "pos" : "neg"}">(${v >= 10000 ? "+" : "−"}${inr(Math.abs(v - 10000))})</span>`;
+    $("sb-stock").innerHTML = fmt(s.stock);
+    $("sb-bond").innerHTML = fmt(s.bond);
+    $("sb-note").innerHTML = s.note + "<br><em>Try all four. Which investment has the wider range of outcomes? That range is its risk.</em>";
+  });
+
+  /* ---------- 3. Live order book ---------- */
+  const OB_INIT = {
+    bids: [[99.90, 200], [99.80, 500], [99.70, 800], [99.60, 1200]],
+    asks: [[100.10, 150], [100.20, 300], [100.30, 600], [100.40, 1000]]
+  };
+  let ob;
+  const bestMid = () => (ob.bids.length && ob.asks.length) ? (ob.bids[0][0] + ob.asks[0][0]) / 2 : null;
+  function obRender(hit = []) {
+    const max = Math.max(1, ...ob.bids.map(l => l[1]), ...ob.asks.map(l => l[1]));
+    const row = (side, [p, q]) =>
+      `<div class="ob-row ${side}${hit.includes(side + p) ? " hit" : ""}"><div class="bar" style="width:${q / max * 100}%"></div><span class="p">₹${p.toFixed(2)}</span><span>${q.toLocaleString("en-IN")}</span></div>`;
+    const mid = bestMid();
+    $("ob").innerHTML =
+      `<div class="ob-head"><span>Price</span><span>Shares available</span></div>
+       <div class="ob-label neg">Sellers (asks) ▲ more expensive</div>
+       ${[...ob.asks].reverse().map(l => row("ask", l)).join("")}
+       <div class="ob-mid">${mid !== null ? `Spread ₹${(ob.asks[0][0] - ob.bids[0][0]).toFixed(2)} · Mid ₹${mid.toFixed(2)}` : "⚠️ One side of the book is empty!"}</div>
+       ${ob.bids.map(l => row("bid", l)).join("")}
+       <div class="ob-label pos">Buyers (bids) ▼ cheaper</div>`;
+  }
+  function obReset() {
+    ob = JSON.parse(JSON.stringify(OB_INIT));
+    obRender();
+    $("ob-result").innerHTML = "A <strong>market order</strong> means \"trade right now at the best available price\". Enter a size and press BUY or SELL.";
+  }
+  function obTrade(side) {
+    const qty = Math.floor(+$("ob-qty").value);
+    if (!(qty > 0)) return;
+    const buy = side === "buy", book = buy ? ob.asks : ob.bids, tag = buy ? "ask" : "bid";
+    const midBefore = bestMid(), bestBefore = book[0] ? book[0][0] : null;
+    let left = qty; const fills = [], hit = [];
+    while (left > 0 && book.length) {
+      const lvl = book[0], take = Math.min(left, lvl[1]);
+      fills.push([lvl[0], take]); hit.push(tag + lvl[0]);
+      lvl[1] -= take; left -= take;
+      if (lvl[1] === 0) book.shift();
+    }
+    obRender(hit);
+    if (!fills.length) { $("ob-result").innerHTML = `<span class="neg">There are no ${buy ? "sellers" : "buyers"} left, so there's nobody to trade with.</span> Click <em>Reset book</em>.`; return; }
+    const filled = qty - left, avg = fills.reduce((s, [p, q]) => s + p * q, 0) / filled;
+    let msg = `<strong>${buy ? "Bought" : "Sold"} ${filled.toLocaleString("en-IN")} shares</strong>: ${fills.map(([p, q]) => `${q.toLocaleString("en-IN")} @ ₹${p.toFixed(2)}`).join(" + ")}<br>Average price: <strong>₹${avg.toFixed(3)}</strong>`;
+    if (midBefore !== null) {
+      const slip = buy ? avg - midBefore : midBefore - avg;
+      msg += `. Compared with the mid price before your trade (₹${midBefore.toFixed(2)}), you lost <strong class="neg">${inr(slip * filled, 2)}</strong> (₹${slip.toFixed(3)} per share) to the spread and slippage.`;
+    }
+    if (fills.length > 1) msg += `<br>📉 Your order was bigger than the best level, so it <strong>walked the book</strong> into worse prices.`;
+    const bestAfter = book[0] ? book[0][0] : null;
+    if (bestAfter !== null && bestAfter !== bestBefore) msg += `<br>👀 The best ${tag} moved from ₹${bestBefore.toFixed(2)} to ₹${bestAfter.toFixed(2)}. <strong>Your trade moved the price!</strong>`;
+    if (left > 0) msg += `<br><span class="neg">⚠️ ${left.toLocaleString("en-IN")} shares couldn't be filled. The book ran out of ${buy ? "sellers" : "buyers"}. That's an illiquid market!</span>`;
+    $("ob-result").innerHTML = msg;
+  }
+  $("ob-buy").onclick = () => obTrade("buy");
+  $("ob-sell").onclick = () => obTrade("sell");
+  $("ob-reset").onclick = obReset;
+  obReset();
+
+  /* ---------- 4. Hedger or speculator ---------- */
+  const HS = [
+    ["An Indian software exporter will receive $1 million in 3 months. They lock in today's USD/INR exchange rate now.", "h", "They already face currency risk from their business, and locking the rate removes it."],
+    ["A trader buys oil futures because they believe a conflict will push oil prices up.", "s", "They had no oil exposure before. They are taking on risk to profit from a view."],
+    ["A wheat farmer agrees today to sell the coming harvest at a fixed price in 6 months.", "h", "The farmer already bears crop-price risk, and a fixed price removes it."],
+    ["A college student buys options on a tech stock, hoping to double their money before earnings.", "s", "Pure bet on a price move, with no existing risk being reduced."],
+    ["A pension fund that owns many stocks buys protection that pays out if the market crashes.", "h", "It already holds stock-market risk, and the protection reduces losses in a crash."],
+    ["A hedge fund bets the rupee will fall against the dollar, though it does no business in either country.", "s", "No underlying exposure. It's a view on direction, so this is speculation."]
+  ];
+  let hsRight = 0, hsDone = 0;
+  $("hs").innerHTML = HS.map(([t], i) => `
+    <div class="scen" id="hs${i}">
+      <div>${i + 1}. ${t}</div>
+      <div class="btn-row"><button class="ghost" data-i="${i}" data-a="h">🛡️ Hedger</button><button class="ghost" data-i="${i}" data-a="s">🎯 Speculator</button></div>
+      <div class="fb"></div>
+    </div>`).join("");
+  $("hs").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    const i = +btn.dataset.i, [, ans, why] = HS[i], card = $("hs" + i);
+    const ok = btn.dataset.a === ans;
+    card.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.a === ans) b.classList.add("right"); });
+    if (!ok) btn.classList.add("wrong");
+    card.classList.add("done");
+    card.querySelector(".fb").innerHTML = (ok ? "✅ Correct. " : "❌ Not quite. ") + why;
+    hsDone++; if (ok) hsRight++;
+    $("hs-score").textContent = `${hsRight} / ${hsDone}`;
+  });
+
+  /* ---------- 5. Flashcards ---------- */
+  let CARDS = [
+    ["Asset", "Anything of value that can be owned"],
+    ["Stock", "A slice of ownership in a company"],
+    ["Bond", "A loan to a government or company that pays interest"],
+    ["Dividend", "Cash a company pays its shareholders out of profits"],
+    ["Coupon", "A regular interest payment on a bond"],
+    ["Derivative", "A contract whose value comes from another asset"],
+    ["Exchange", "An organised marketplace that matches buy and sell orders"],
+    ["Bid", "The highest price a buyer will currently pay"],
+    ["Ask", "The lowest price a seller will currently accept"],
+    ["Spread", "Ask − Bid: the cost of trading immediately"],
+    ["Liquidity", "How easily you can trade without moving the price"],
+    ["Slippage", "Getting a worse price than expected because your order walked the book"],
+    ["Hedging", "Trading to reduce a risk you already have"],
+    ["Speculating", "Taking on risk in the hope of profit"],
+    ["Arbitrage", "Risk-free profit from price differences (rare and short-lived)"],
+    ["Risk premium", "Extra expected return investors demand for bearing risk"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><span class="front">${t}</span><span class="back">${d}</span></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = CARDS.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
