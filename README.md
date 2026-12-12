@@ -46,7 +46,8 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 ├── index.html          # Learning path home page with progress tracking
 ├── assets/
 │   ├── style.css       # Shared dark theme and component styles
-│   └── quiz.js         # Shared quiz engine and progress saving
+│   ├── quiz.js         # Shared quiz engine, progress saving, confetti
+│   └── ui.js           # Sidebar menu, reading progress, back-to-top, scroll animations
 └── topics/
     └── 01-what-is-finance.html
 ```
@@ -54,10 +55,10 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 ## ➕ Adding a new topic
 
 1. Create `topics/NN-topic-name.html`, using an existing topic page as a template.
-2. On that page, set `window.TOPIC_ID = "tNN"` and define the questions in `window.QUIZ`, then include `../assets/quiz.js`.
-3. Unlock the topic in `index.html` by adding `data-href="topics/NN-topic-name.html"` to its `<li>`.
+2. On that page, set `window.TOPIC_ID = "tNN"` and define the questions in `window.QUIZ`, then include `../assets/quiz.js` and `../assets/ui.js`.
+3. Unlock the topic in `index.html` by adding `href: "topics/NN-topic-name.html"` to its entry in the `CURRICULUM` list.
 4. Update the curriculum table in this README.
 
 ## 🛠️ Built with
 
-Plain HTML, CSS and vanilla JavaScript. There are no frameworks and no build step.
+Plain HTML, CSS and vanilla JavaScript, with the Inter and JetBrains Mono fonts. There are no frameworks and no build step.

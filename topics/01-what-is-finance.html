@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Topic 1: What Is Finance?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="site"><div class="wrap"><a href="../index.html">📈 Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 1</span></div></header>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 1</span></div></header>
 
 <main class="wrap">
+  <span class="eyebrow">Module 1 · Finance Foundations · Topic 1</span>
   <h1>What Is Finance? Markets, Assets &amp; Who Trades</h1>
   <p class="lead">Before any math or code, you need the vocabulary. By the end of this lesson you'll know what's traded in financial markets, how a price is formed, and where quant engineers fit in.</p>
 
@@ -215,8 +219,8 @@
   <div id="quiz"></div>
 
   <div class="nav-bottom">
-    <a href="../index.html">← Back to learning path</a>
-    <span style="color:var(--muted)">Next: Time Value of Money (coming soon)</span>
+    <a class="nav-card" href="../index.html"><div class="k">← Back</div><div class="t">Learning path</div></a>
+    <div class="nav-card next disabled"><div class="k">Next · coming soon</div><div class="t">Time Value of Money →</div></div>
   </div>
 </main>
 
@@ -475,7 +479,7 @@
     ["Risk premium", "Extra expected return investors demand for bearing risk"]
   ];
   function flashRender() {
-    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><span class="front">${t}</span><span class="back">${d}</span></div>`).join("");
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
     $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
   }
   $("flash-all").onclick = () => {
@@ -487,5 +491,6 @@
   flashRender();
 </script>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
 </body>
 </html>
