@@ -1,1 +1,63 @@
-# Quant-Finance-Engineering-Learning-
+# 📈 Quant Finance Engineering: Learning Path
+
+An interactive, self-paced website for learning **quantitative finance engineering from scratch**, with no finance background needed.
+
+The site is being built **one topic at a time, as I learn**. Each topic has a beginner-friendly lesson, hands-on interactive activities, and a quiz.
+
+## 🚀 How to use
+
+No installation or server is needed. It's plain HTML, CSS and JavaScript.
+
+1. Clone or download this repository.
+2. Open `index.html` in any modern browser.
+3. Pick an unlocked topic, work through the lesson and its **Try it** activities, then take the quiz.
+
+Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ complete when you score **80% or more**.
+
+## 🗺️ Curriculum
+
+| # | Module | Topics | Status |
+|---|--------|--------|--------|
+| 1 | **Finance Foundations** | 1. What Is Finance? Markets, Assets & Who Trades | ✅ Done |
+|   |                         | 2. Time Value of Money & Interest | ⏳ Coming soon |
+|   |                         | 3. Returns & Risk | ⏳ |
+|   |                         | 4. Python for Finance | ⏳ |
+| 2 | **The Math Toolkit** | 5. Probability Basics · 6. Statistics & Distributions · 7. Linear Algebra · 8. Calculus | ⏳ |
+| 3 | **Financial Instruments** | 9. Bonds & Yields · 10. Stocks & Valuation · 11. Forwards & Futures · 12. Options Basics | ⏳ |
+| 4 | **Pricing Derivatives** | 13. Random Walks & Brownian Motion · 14. Binomial Pricing · 15. Black–Scholes · 16. The Greeks & Hedging · 17. Monte Carlo Simulation | ⏳ |
+| 5 | **Portfolios & Risk** | 18. Portfolio Theory · 19. CAPM & Factor Models · 20. Risk Measures (VaR, ES) | ⏳ |
+| 6 | **Quant Trading & Engineering** | 21. Time Series · 22. Backtesting · 23. Market Microstructure · 24. Building Quant Systems · 25. ML in Finance | ⏳ |
+
+## 🎮 What's inside Topic 1
+
+- **Lesson:** what finance is, asset classes, how exchanges and order books work, who trades, and where quants fit in
+- **Interactive activities:**
+  - 🎲 Risk vs return coin-flip game (risk premium)
+  - 🏭 Stockholder vs bondholder scenario simulator
+  - 📒 Live order book where you place market orders and see slippage
+  - 🧮 Bid–ask spread calculator
+  - 🧭 "Hedger or speculator?" classification game
+  - 🃏 Glossary flashcards
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 📁 Project structure
+
+```
+├── index.html          # Learning path home page with progress tracking
+├── assets/
+│   ├── style.css       # Shared dark theme and component styles
+│   └── quiz.js         # Shared quiz engine and progress saving
+└── topics/
+    └── 01-what-is-finance.html
+```
+
+## ➕ Adding a new topic
+
+1. Create `topics/NN-topic-name.html`, using an existing topic page as a template.
+2. On that page, set `window.TOPIC_ID = "tNN"` and define the questions in `window.QUIZ`, then include `../assets/quiz.js`.
+3. Unlock the topic in `index.html` by adding `data-href="topics/NN-topic-name.html"` to its `<li>`.
+4. Update the curriculum table in this README.
+
+## 🛠️ Built with
+
+Plain HTML, CSS and vanilla JavaScript. There are no frameworks and no build step.
