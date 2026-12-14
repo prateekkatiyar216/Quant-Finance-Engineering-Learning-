@@ -3,7 +3,7 @@
 (function () {
   const main = document.querySelector("main");
   const header = document.querySelector("header.site");
-  const isTopic = !!document.getElementById("quiz");
+  const isTopic = !!document.getElementById("quiz") || document.body.classList.contains("lab");
 
   // Wrap tables so they scroll on small screens and get rounded borders
   document.querySelectorAll("main table").forEach(t => {
@@ -25,7 +25,7 @@
     lead.insertAdjacentHTML("afterend", `<div class="meta">
       <span class="chip">⏱ ~${mins} min read</span>
       <span class="chip">🎮 ${acts} interactive activities</span>
-      <span class="chip">📝 ${qs}-question quiz</span>
+      ${qs ? `<span class="chip">📝 ${qs}-question quiz</span>` : ""}
       ${best ? `<span class="chip" style="color:var(--good)">✓ Best score ${best.score}/${best.total}</span>` : ""}
     </div>`);
   }

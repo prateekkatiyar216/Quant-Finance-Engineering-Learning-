@@ -38,6 +38,7 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
   - 🧮 Bid–ask spread calculator
   - 🧭 "Hedger or speculator?" classification game
   - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities, opened with the *More activities* button): asset-class sorter, compounding growth chart, clearing-price auction, market-maker simulator, market vs limit orders, liquid vs illiquid order books, bankruptcy waterfall, total-return calculator, diversification simulator, currency hedging, participant and quant-role matching, trading-cost calculator, "predict the next move" game, and a 60-second speed round
 - **Quiz:** 12 questions with an explanation for every answer
 
 ## 📁 Project structure
@@ -49,7 +50,8 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 │   ├── quiz.js         # Shared quiz engine, progress saving, confetti
 │   └── ui.js           # Sidebar menu, reading progress, back-to-top, scroll animations
 └── topics/
-    └── 01-what-is-finance.html
+    ├── 01-what-is-finance.html       # Lesson + quiz
+    └── 01-what-is-finance-lab.html   # Practice Lab: 15 extra activities
 ```
 
 ## ➕ Adding a new topic
@@ -57,7 +59,8 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 1. Create `topics/NN-topic-name.html`, using an existing topic page as a template.
 2. On that page, set `window.TOPIC_ID = "tNN"` and define the questions in `window.QUIZ`, then include `../assets/quiz.js` and `../assets/ui.js`.
 3. Unlock the topic in `index.html` by adding `href: "topics/NN-topic-name.html"` to its entry in the `CURRICULUM` list.
-4. Update the curriculum table in this README.
+4. Create `topics/NN-topic-name-lab.html` with 10–15 extra activities (`<body class="lab">`, each wrapped in `<section class="lab-act" data-act="aN">`) and link it from the lesson's *More activities* card.
+5. Update the curriculum table in this README.
 
 ## 🛠️ Built with
 

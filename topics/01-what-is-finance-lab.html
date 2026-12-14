@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 1 Practice Lab: What Is Finance?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="lab">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 1 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Topic 1 · Practice Lab</span>
+  <h1>Practice Lab: What Is Finance?</h1>
+  <p class="lead">15 extra hands-on activities for Topic 1. Each one lets you test an idea from the lesson by playing with it: run a market, walk an order book, hedge a currency, and more.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Sort the asset classes</a></li>
+      <li><a href="#a2">Watch money grow</a></li>
+      <li><a href="#a3">Find the market price</a></li>
+      <li><a href="#a4">Be the market maker</a></li>
+      <li><a href="#a5">Market order vs limit order</a></li>
+      <li><a href="#a6">Liquid vs illiquid stock</a></li>
+      <li><a href="#a7">Who gets paid in a bankruptcy?</a></li>
+      <li><a href="#a8">Total return calculator</a></li>
+      <li><a href="#a9">Don't put all eggs in one basket</a></li>
+      <li><a href="#a10">Hedge an exporter's dollars</a></li>
+      <li><a href="#a11">Who's who in the market</a></li>
+      <li><a href="#a12">Match the quant job</a></li>
+      <li><a href="#a13">The hidden cost of trading often</a></li>
+      <li><a href="#a14">Can you predict the next move?</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Sort the asset classes</h2>
+    <p>Which asset class does each item belong to? Remember: stocks = ownership, bonds = lending, cash = very short safe lending, currencies = foreign money, commodities = physical stuff, derivatives = contracts based on something else.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Pick a class for each item</span><strong id="ac-score">0 / 0</strong></div>
+      <div id="ac"></div>
+      <div class="btn-row"><button class="ghost" id="ac-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Look at the tricky ones: a futures contract <em>on</em> a currency is a derivative, not a currency. Ask what you actually own.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Watch money grow</h2>
+    <p>The lesson said ₹100 today is worth more than ₹100 later, because today's money can grow. Here's what that looks like. (Topic 2 covers this properly.)</p>
+    <div class="card widget">
+      <label>Amount today (₹) <input type="number" id="g-amt" value="10000" min="0" step="1000"></label>
+      <div style="margin-top:10px;font-size:15px">Interest rate per year: <strong id="g-rate-v"></strong></div>
+      <input type="range" id="g-rate" min="0" max="20" step="0.5" value="8">
+      <div style="margin-top:10px;font-size:15px">Years: <strong id="g-yrs-v"></strong></div>
+      <input type="range" id="g-yrs" min="1" max="30" step="1" value="10">
+      <div class="out">
+        <div class="stat"><div class="k">Value at the end</div><div class="v" id="g-final"></div></div>
+        <div class="stat"><div class="k">Interest earned</div><div class="v pos" id="g-gain"></div></div>
+        <div class="stat"><div class="k">Money doubles in about</div><div class="v" id="g-double"></div></div>
+      </div>
+      <div class="bars" id="g-bars"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Your original money <span class="sw" style="background:var(--good)"></span>Interest (and interest on interest)</div>
+    </div>
+    <p class="takeaway">The green part grows faster each year because you earn interest on past interest. This is called <strong>compounding</strong>.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. Find the market price</h2>
+    <p>8 buyers and 8 sellers want to trade one share each. Each buyer has a <em>maximum</em> price they'll pay, and each seller has a <em>minimum</em> price they'll accept. Move the price and find where the most trades happen.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Proposed price: <strong id="au-p-v" style="font-family:var(--mono)"></strong></div>
+      <input type="range" id="au-p" min="94" max="106" step="1" value="97">
+      <div style="margin-top:12px;font-size:14px;color:var(--muted)">🟢 Buyers willing at this price (max price ≥ proposed)</div>
+      <div class="pills" id="au-buy"></div>
+      <div style="margin-top:8px;font-size:14px;color:var(--muted)">🔴 Sellers willing at this price (min price ≤ proposed)</div>
+      <div class="pills" id="au-sell"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Buyers willing</div><div class="v pos" id="au-b"></div></div>
+        <div class="stat"><div class="k">Sellers willing</div><div class="v neg" id="au-s"></div></div>
+        <div class="stat"><div class="k">Trades that can happen</div><div class="v" id="au-t"></div></div>
+      </div>
+      <div class="result" id="au-msg"></div>
+    </div>
+    <p class="takeaway">The price where buyers and sellers balance is the <strong>clearing price</strong>. Exchanges run this exact process (an auction) at the market open and close. This is <strong>price discovery</strong>.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. Be the market maker</h2>
+    <p>You're a market maker. The stock's fair value is about ₹100 and moves a little all day. You quote a bid of <em>fair − X</em> and an ask of <em>fair + X</em>. 200 customers arrive, each trading 100 shares. Customers in a hurry accept a wide spread. Others walk away if it's too wide.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Your half-spread X: <strong id="mm-s-v" style="font-family:var(--mono)"></strong> <span style="color:var(--muted)">(full spread = 2X)</span></div>
+      <input type="range" id="mm-s" min="0.05" max="1.5" step="0.05" value="0.2">
+      <div class="btn-row">
+        <button class="primary" id="mm-run">Open the market for a day</button>
+        <button class="ghost" id="mm-sweep">Test every spread (30 days each)</button>
+      </div>
+      <div class="out">
+        <div class="stat"><div class="k">Customers who traded</div><div class="v" id="mm-trades">–</div></div>
+        <div class="stat"><div class="k">Earned from the spread</div><div class="v pos" id="mm-spread">–</div></div>
+        <div class="stat"><div class="k">Gain/loss on leftover shares</div><div class="v" id="mm-inv">–</div></div>
+        <div class="stat"><div class="k">Total profit for the day</div><div class="v" id="mm-pnl">–</div></div>
+      </div>
+      <div id="mm-chart"></div>
+      <div class="result" id="mm-msg"></div>
+    </div>
+    <p class="takeaway">A very tight spread earns little per trade. A very wide one scares customers away. Market makers search for the sweet spot, and they also carry <strong>inventory risk</strong>: the shares left over at day's end can gain or lose value.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. Market order vs limit order</h2>
+    <p>You want to buy 100 shares. The ask is ₹100.10 right now. A <strong>market order</strong> buys immediately at ₹100.10. A <strong>limit order</strong> says "buy only if the price drops to my limit". You might save money, or the price might never come down.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Your limit price: <strong id="lo-v" style="font-family:var(--mono)"></strong></div>
+      <input type="range" id="lo-lim" min="98.6" max="100.1" step="0.05" value="99.6">
+      <div class="btn-row">
+        <button class="primary" id="lo-one">Play one trading day</button>
+        <button class="ghost" id="lo-many">Simulate 200 days</button>
+      </div>
+      <div id="lo-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Ask price during the day <span class="sw" style="background:var(--good)"></span>Your limit <span class="sw" style="background:var(--faint)"></span>Market price at the start (₹100.10)</div>
+      <div class="result" id="lo-msg"></div>
+    </div>
+    <p class="takeaway">Market orders give <em>certainty of trading</em> but not of price. Limit orders give <em>certainty of price</em> but not of trading. The lower your limit, the bigger the saving, and the more often you miss.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. Liquid vs illiquid stock</h2>
+    <p>Two stocks both have a mid price of ₹100. One is a big, heavily traded company. The other is a tiny one that rarely trades. Send the same market buy order to both.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Shares to buy: <strong id="lq-v" style="font-family:var(--mono)"></strong></div>
+      <input type="range" id="lq-q" min="100" max="3000" step="100" value="500">
+      <div class="two-col">
+        <div><h4 class="pos">🌊 Liquid (big company)</h4><div id="lq-a"></div></div>
+        <div><h4 class="neg">🏜️ Illiquid (tiny company)</h4><div id="lq-b"></div></div>
+      </div>
+      <div class="result" id="lq-msg"></div>
+    </div>
+    <p class="takeaway">This is why big funds care about liquidity: the same order can cost a few rupees in one stock and thousands in another.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. Who gets paid in a bankruptcy?</h2>
+    <p>XYZ Ltd raised ₹40 crore from stockholders and borrowed ₹60 crore from bondholders. Things went badly, and now everything it owns is being sold. Drag to set how much the sale raises.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Money raised from selling the company: <strong id="wf-v" style="font-family:var(--mono)"></strong></div>
+      <input type="range" id="wf-val" min="0" max="150" step="5" value="35">
+      <div class="hbar" id="wf-bar"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Bondholders (paid first, up to ₹60 Cr) <span class="sw" style="background:var(--good)"></span>Stockholders (get whatever is left)</div>
+      <div class="out">
+        <div class="stat"><div class="k">Bondholders get</div><div class="v" id="wf-bond"></div></div>
+        <div class="stat"><div class="k">Bondholders recover</div><div class="v" id="wf-rec"></div></div>
+        <div class="stat"><div class="k">Stockholders get (put in ₹40 Cr)</div><div class="v" id="wf-stock"></div></div>
+      </div>
+      <div class="result" id="wf-msg"></div>
+    </div>
+    <p class="takeaway">Bondholders have a capped upside but are protected first. Stockholders are last in line but keep <em>everything</em> above the debt. That's why stocks are riskier, with bigger upside.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Total return calculator</h2>
+    <p>A stock earns you money in two ways: the <strong>price going up</strong> and the <strong>dividends</strong> it pays. Their sum is the <strong>total return</strong>.</p>
+    <div class="card widget">
+      <label>Buy price (₹) <input type="number" id="tr-buy" value="500" step="1"></label>
+      <label>Sell price (₹) <input type="number" id="tr-sell" value="560" step="1"></label>
+      <label>Dividends per share (₹) <input type="number" id="tr-div" value="15" step="1"></label>
+      <label>Shares <input type="number" id="tr-n" value="100" step="1"></label>
+      <div class="out">
+        <div class="stat"><div class="k">Price gain/loss</div><div class="v" id="tr-pg"></div></div>
+        <div class="stat"><div class="k">Dividends received</div><div class="v pos" id="tr-dv"></div></div>
+        <div class="stat"><div class="k">Total profit</div><div class="v" id="tr-tot"></div></div>
+        <div class="stat"><div class="k">Total return</div><div class="v" id="tr-pct"></div></div>
+      </div>
+      <p id="tr-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+    </div>
+    <p class="takeaway">Try setting the sell price <em>below</em> the buy price. Dividends can soften a loss, but they can't always cover it.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. Don't put all your eggs in one basket</h2>
+    <p>500 investors each have ₹1,00,000. Each company they could buy has the same odds over a year: 10% go bust (₹0), 30% fall 30%, 50% rise 20%, and 10% triple. Choose how many companies each investor splits their money across.</p>
+    <div class="card widget">
+      <div class="btn-row" id="dv-btns">
+        <button class="ghost" data-n="1">1 company</button>
+        <button class="ghost" data-n="5">5 companies</button>
+        <button class="ghost" data-n="20">20 companies</button>
+        <button class="ghost" data-n="100">100 companies</button>
+      </div>
+      <div class="bars" id="dv-bars"></div>
+      <div class="axis-labels"><span>₹0</span><span>₹1,00,000 (break-even)</span><span>₹3,00,000</span></div>
+      <div class="legend"><span class="sw" style="background:var(--bad)"></span>Lost money <span class="sw" style="background:var(--good)"></span>Made money · bar height = number of investors</div>
+      <div class="out">
+        <div class="stat"><div class="k">Average ending value</div><div class="v" id="dv-avg">–</div></div>
+        <div class="stat"><div class="k">Worst investor</div><div class="v" id="dv-min">–</div></div>
+        <div class="stat"><div class="k">Best investor</div><div class="v" id="dv-max">–</div></div>
+        <div class="stat"><div class="k">Investors who lost money</div><div class="v" id="dv-lost">–</div></div>
+      </div>
+      <div class="result" id="dv-msg"></div>
+    </div>
+    <p class="takeaway">The <em>average</em> barely changes, but the spread of outcomes shrinks a lot. Spreading money across many assets is called <strong>diversification</strong>. It's often called the only free lunch in finance.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Hedge an exporter's dollars</h2>
+    <p>An Indian exporter will receive <strong>$10,000</strong> in 3 months. Today $1 = ₹83.00. A bank offers to lock in ₹83.20 per dollar for that date. Compare doing nothing with locking in the rate.</p>
+    <div class="card widget">
+      <div class="btn-row">
+        <button class="primary" id="fx-one">⏩ 3 months pass</button>
+        <button class="ghost" id="fx-50">Simulate 50 quarters</button>
+        <button class="ghost" id="fx-reset">Reset</button>
+      </div>
+      <div class="two-col">
+        <div><h4>🎲 Unhedged (take whatever rate comes)</h4><div id="fx-a"><span style="color:var(--muted);font-size:14px">No quarters yet</span></div></div>
+        <div><h4 class="pos">🛡️ Hedged (locked at ₹83.20)</h4><div id="fx-b"><span style="color:var(--muted);font-size:14px">No quarters yet</span></div></div>
+      </div>
+      <div id="fx-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Unhedged rupees received <span class="sw" style="background:var(--good)"></span>Hedged: always ₹8,32,000</div>
+      <div class="result" id="fx-msg"></div>
+    </div>
+    <p class="takeaway">Hedging doesn't make the exporter richer on average. It makes their income <em>predictable</em>, so they can plan salaries and costs. Someone else (a speculator or bank) takes the currency risk.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Who's who in the market</h2>
+    <p>Match each description to the market participant it describes.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Who is it?</span><strong id="pp-score">0 / 0</strong></div>
+      <div id="pp"></div>
+      <div class="btn-row"><button class="ghost" id="pp-reset">Start over</button></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. Match the quant job</h2>
+    <p>Each task below is someone's daily work. Which quant role does it?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Whose job is it?</span><strong id="qr-score">0 / 0</strong></div>
+      <div id="qr"></div>
+      <div class="btn-row"><button class="ghost" id="qr-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Notice how many tasks are <strong>quant developer</strong> work: the systems, pipelines and tools everyone else depends on.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. The hidden cost of trading often</h2>
+    <p>Every time you buy and then sell, you lose the spread. That looks tiny for one trade. See what it adds up to over a year.</p>
+    <div class="card widget">
+      <label>Money you trade with (₹) <input type="number" id="tc-cap" value="100000" step="10000"></label>
+      <div style="margin-top:10px;font-size:15px">Spread as % of price: <strong id="tc-sp-v"></strong></div>
+      <input type="range" id="tc-sp" min="0.02" max="1" step="0.02" value="0.1">
+      <div style="margin-top:10px;font-size:15px">Round trips (buy + sell) per month: <strong id="tc-n-v"></strong></div>
+      <input type="range" id="tc-n" min="1" max="60" step="1" value="10">
+      <div class="out">
+        <div class="stat"><div class="k">Cost per round trip</div><div class="v" id="tc-one"></div></div>
+        <div class="stat"><div class="k">Cost per year</div><div class="v neg" id="tc-yr"></div></div>
+        <div class="stat"><div class="k">As % of your money</div><div class="v neg" id="tc-pct"></div></div>
+        <div class="stat"><div class="k">Left of a 12% yearly return</div><div class="v" id="tc-net"></div></div>
+      </div>
+      <p id="tc-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+    </div>
+    <p class="takeaway">A strategy that trades often must earn more than its trading costs before it makes a single rupee. Quants model these costs carefully.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Can you predict the next move?</h2>
+    <p>Here's a stock price chart. Will the next move be up or down? Play 20 rounds and see how often you're right.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>Round <strong id="ud-round">0</strong> / 20</span>
+        <span>Correct: <strong id="ud-score">0</strong></span>
+      </div>
+      <div id="ud-chart"></div>
+      <div class="btn-row">
+        <button class="primary" id="ud-up" style="background:var(--good)">▲ Up</button>
+        <button class="primary" id="ud-down" style="background:var(--bad)">▼ Down</button>
+        <button class="ghost" id="ud-reset">New chart</button>
+      </div>
+      <div class="result" id="ud-msg"></div>
+    </div>
+    <p class="takeaway">Most people score close to 50%, about the same as a coin flip. Short-term price moves are very hard to predict. Quant researchers hunt for tiny edges, like being right 51% of the time, and then make many trades.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="01-what-is-finance.html"><div class="k">← Back to lesson</div><div class="t">What Is Finance?</div></a>
+    <a class="nav-card next" href="01-what-is-finance.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 1 quiz →</div></a>
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const inr = (n, d = 0) => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = (n, d = 0) => (n >= 0 ? "+" : "−") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (x, d = 1) => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(d) + "%";
+  const cls = n => n > 0 ? "v pos" : n < 0 ? "v neg" : "v";
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const kv = rows => rows.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
+
+  // Simple SVG line chart
+  function lineChart(series, { w = 640, h = 200, hlines = [], colors = ["var(--accent)"], dots = [], pad = 12 } = {}) {
+    const all = series.flat().concat(hlines.map(l => l.y));
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    const n = Math.max(...series.map(s => s.length)) - 1 || 1;
+    const X = i => pad + i / n * (w - 2 * pad), Y = v => h - pad - (v - lo) / (hi - lo) * (h - 2 * pad);
+    const hl = hlines.map(l => `<line x1="0" x2="${w}" y1="${Y(l.y)}" y2="${Y(l.y)}" style="stroke:${l.color};stroke-dasharray:6 5;stroke-width:1.5"/>`).join("");
+    const pl = series.map((s, k) => `<polyline fill="none" style="stroke:${colors[k % colors.length]};stroke-width:2.2;stroke-linejoin:round" points="${s.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}"/>`).join("");
+    const dt = dots.map(d => `<circle cx="${X(d.i)}" cy="${Y(d.v)}" r="5" style="fill:${d.color}"/>`).join("");
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}">${hl}${pl}${dt}</svg>`;
+  }
+
+  // Reusable "pick the right category" game
+  function classifier(boxId, scoreId, items, choices) {
+    function render() {
+      let right = 0, done = 0;
+      $(scoreId).textContent = "0 / 0";
+      const order = shuffle(items.map((_, i) => i));
+      $(boxId).innerHTML = order.map((i, n) => `
+        <div class="scen" data-i="${i}">
+          <div>${n + 1}. ${items[i][0]}</div>
+          <div class="btn-row">${choices.map(([k, l]) => `<button class="ghost" data-a="${k}">${l}</button>`).join("")}</div>
+          <div class="fb"></div>
+        </div>`).join("");
+      $(boxId).querySelectorAll(".scen").forEach(card => card.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+        const [, ans, why] = items[+card.dataset.i], ok = btn.dataset.a === ans;
+        card.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.a === ans) b.classList.add("right"); });
+        if (!ok) btn.classList.add("wrong");
+        card.classList.add("done");
+        card.querySelector(".fb").innerHTML = (ok ? "✅ Correct. " : "❌ Not quite. ") + why;
+        done++; if (ok) right++;
+        $(scoreId).textContent = `${right} / ${done}`;
+      }));
+    }
+    render();
+    return render;
+  }
+
+  /* ---------- Lab progress tracker ---------- */
+  const LAB_KEY = "qf-lab-t01";
+  let tried = new Set(JSON.parse(localStorage.getItem(LAB_KEY) || "[]"));
+  const acts = [...document.querySelectorAll(".lab-act")];
+  function labPaint() {
+    acts.forEach(s => s.classList.toggle("tried", tried.has(s.dataset.act)));
+    $("lab-count").textContent = `${tried.size} / ${acts.length}`;
+    $("lab-bar").style.width = (tried.size / acts.length * 100) + "%";
+  }
+  acts.forEach(s => {
+    const mark = () => { if (tried.has(s.dataset.act)) return; tried.add(s.dataset.act); localStorage.setItem(LAB_KEY, JSON.stringify([...tried])); labPaint(); };
+    s.addEventListener("click", e => { if (e.target.closest("button")) mark(); });
+    s.addEventListener("input", mark);
+  });
+  $("lab-reset").onclick = () => { tried = new Set(); localStorage.removeItem(LAB_KEY); labPaint(); };
+  labPaint();
+
+  /* ---------- 1. Asset classes ---------- */
+  const ac = classifier("ac", "ac-score", [
+    ["100 shares of Tata Motors", "st", "A share is a slice of ownership in the company."],
+    ["A 10-year Government of India bond", "bd", "You are lending money to the government for 10 years and receiving interest."],
+    ["₹50,000 in a 1-year bank fixed deposit", "cs", "Short-term, very safe lending to a bank: a cash / money-market investment."],
+    ["1 kg of gold", "cm", "Gold is a physical raw material, a commodity."],
+    ["$2,000 you bought for a US trip", "fx", "Holding another country's money is a currency position."],
+    ["A contract giving you the right to buy the Nifty 50 index at 24,000 next month", "dv", "An option: its value comes from the Nifty index, so it's a derivative."],
+    ["A 91-day Treasury bill", "cs", "Very short-term government lending, a classic money-market instrument."],
+    ["An 8% debenture issued by a large company", "bd", "A debenture is a company bond: you lend, it pays you interest."],
+    ["1,000 barrels of crude oil", "cm", "Oil is a physical raw material."],
+    ["A futures contract on USD/INR", "dv", "Tricky! You don't own dollars, you own a contract whose value depends on the exchange rate. That makes it a derivative."]
+  ], [["st", "📈 Stock"], ["bd", "📜 Bond"], ["cs", "💵 Cash"], ["fx", "💱 Currency"], ["cm", "🛢️ Commodity"], ["dv", "🧩 Derivative"]]);
+  $("ac-reset").onclick = ac;
+
+  /* ---------- 2. Growth ---------- */
+  function gUpdate() {
+    const P = Math.max(0, +$("g-amt").value || 0), r = +$("g-rate").value / 100, n = +$("g-yrs").value;
+    $("g-rate-v").textContent = (r * 100).toFixed(1) + "%";
+    $("g-yrs-v").textContent = n;
+    const vals = Array.from({ length: n + 1 }, (_, t) => P * (1 + r) ** t), end = vals[n];
+    $("g-final").textContent = inr(end);
+    $("g-gain").textContent = inr(end - P);
+    $("g-double").textContent = r > 0 ? Math.log(2) / Math.log(1 + r) > 100 ? "100+ yrs" : (Math.log(2) / Math.log(1 + r)).toFixed(1) + " yrs" : "never";
+    $("g-bars").innerHTML = end > 0 ? vals.map((v, t) =>
+      `<div class="bar" style="height:${v / end * 100}%" title="Year ${t}: ${inr(v)}"><div class="base" style="height:${P / v * 100}%"></div></div>`).join("") : "";
+  }
+  ["g-amt", "g-rate", "g-yrs"].forEach(id => $(id).addEventListener("input", gUpdate));
+  gUpdate();
+
+  /* ---------- 3. Auction ---------- */
+  const AU_BUY = [105, 103, 102, 101, 100, 99, 98, 96], AU_SELL = [95, 97, 98, 99, 100, 101, 103, 104];
+  function auUpdate() {
+    const p = +$("au-p").value;
+    const b = AU_BUY.filter(x => x >= p).length, s = AU_SELL.filter(x => x <= p).length, t = Math.min(b, s);
+    $("au-p-v").textContent = "₹" + p;
+    $("au-buy").innerHTML = AU_BUY.map(x => `<span class="pill ${x >= p ? "on-g" : ""}">max ₹${x}</span>`).join("");
+    $("au-sell").innerHTML = AU_SELL.map(x => `<span class="pill ${x <= p ? "on-r" : ""}">min ₹${x}</span>`).join("");
+    $("au-b").textContent = b; $("au-s").textContent = s; $("au-t").textContent = t;
+    $("au-msg").innerHTML =
+      b > s ? `📈 <strong>More buyers than sellers</strong> (${b} vs ${s}). ${b - s} buyers go home empty-handed, so they'd offer more. <strong>The price gets pushed up.</strong>`
+    : s > b ? `📉 <strong>More sellers than buyers</strong> (${s} vs ${b}). ${s - b} sellers can't find a buyer, so they'd accept less. <strong>The price gets pushed down.</strong>`
+    : `🎯 <strong>The market clears!</strong> At ₹${p}, exactly ${t} buyers and ${t} sellers agree, the most trades possible. This is the <strong>clearing price</strong>.`;
+  }
+  $("au-p").addEventListener("input", auUpdate);
+  auUpdate();
+
+  /* ---------- 4. Market maker ---------- */
+  function mmDay(h, N = 200, lot = 100) {
+    let fair = 100, cash = 0, inv = 0, trades = 0;
+    for (let i = 0; i < N; i++) {
+      fair += gauss() * 0.05;
+      if (h <= Math.random() * 1.5) {            // customer accepts the spread
+        trades++;
+        if (Math.random() < 0.5) { cash += (fair + h) * lot; inv -= lot; }   // customer buys from you at your ask
+        else { cash -= (fair - h) * lot; inv += lot; }                       // customer sells to you at your bid
+      }
+    }
+    const pnl = cash + inv * fair, spread = trades * h * lot;
+    return { trades, spread, invPnl: pnl - spread, pnl, inv };
+  }
+  const mmS = () => +$("mm-s").value;
+  $("mm-s").addEventListener("input", () => $("mm-s-v").textContent = "₹" + mmS().toFixed(2));
+  $("mm-s-v").textContent = "₹" + mmS().toFixed(2);
+  $("mm-run").onclick = () => {
+    const h = mmS(), r = mmDay(h);
+    $("mm-trades").textContent = r.trades + " / 200";
+    $("mm-spread").textContent = inr(r.spread);
+    $("mm-inv").textContent = signed(r.invPnl); $("mm-inv").className = cls(r.invPnl);
+    $("mm-pnl").textContent = signed(r.pnl); $("mm-pnl").className = cls(r.pnl);
+    $("mm-msg").innerHTML = `Your quotes: bid = fair − ₹${h.toFixed(2)}, ask = fair + ₹${h.toFixed(2)}. ${r.trades} customers accepted.
+      You ended the day holding ${r.inv >= 0 ? r.inv : "a short position of " + (-r.inv)} shares, and price moves on them gave you ${signed(r.invPnl)}.
+      ${h < 0.3 ? "Lots of customers, but you earn very little on each." : h > 1.1 ? "You earn a lot per trade, but most customers walked away." : "A decent balance between volume and profit per trade."}
+      <br><em>Try "Test every spread" to find the sweet spot.</em>`;
+  };
+  $("mm-sweep").onclick = () => {
+    const hs = Array.from({ length: 30 }, (_, i) => +(0.05 * (i + 1)).toFixed(2));
+    const avg = hs.map(h => { let s = 0; for (let k = 0; k < 30; k++) s += mmDay(h).pnl; return s / 30; });
+    const max = Math.max(...avg), best = hs[avg.indexOf(max)], cur = mmS();
+    $("mm-chart").innerHTML = `<div class="bars">${avg.map((v, i) => `<div class="bar${Math.abs(hs[i] - cur) < 1e-6 ? " hl" : ""}" style="height:${Math.max(0, v) / max * 100}%" title="X = ₹${hs[i].toFixed(2)}: ${inr(v)}"></div>`).join("")}</div>
+      <div class="axis-labels"><span>X = ₹0.05 (tight)</span><span>X = ₹1.50 (wide)</span></div>`;
+    $("mm-msg").innerHTML = `Each bar is the average daily profit over 30 days for one half-spread. The best was around <strong>X = ₹${best.toFixed(2)}</strong> (about ${inr(max)} a day). Your current choice is outlined in yellow.
+      Too tight and you give your service away. Too wide and customers leave. Real market makers solve this with data, and competition from other market makers pushes spreads tighter.`;
+  };
+
+  /* ---------- 5. Limit vs market ---------- */
+  const loLim = () => +$("lo-lim").value;
+  const loPath = () => { const p = [100.10]; for (let i = 0; i < 60; i++) p.push(+(p[p.length - 1] + gauss() * 0.08).toFixed(2)); return p; };
+  function loLabel() { $("lo-v").textContent = "₹" + loLim().toFixed(2) + (loLim() >= 100.1 ? " (same as a market order)" : ""); }
+  $("lo-lim").addEventListener("input", loLabel); loLabel();
+  $("lo-one").onclick = () => {
+    const lim = loLim(), p = loPath(), hit = p.findIndex(x => x <= lim + 1e-9), end = p[p.length - 1];
+    $("lo-chart").innerHTML = lineChart([p], { hlines: [{ y: lim, color: "var(--good)" }, { y: 100.10, color: "var(--faint)" }], dots: hit >= 0 ? [{ i: hit, v: p[hit], color: "var(--good)" }] : [{ i: 60, v: end, color: "var(--bad)" }] });
+    $("lo-msg").innerHTML = hit >= 0
+      ? `✅ <strong class="pos">Filled!</strong> The price touched your limit, so you bought 100 shares at ₹${lim.toFixed(2)}. Compared with a market order at ₹100.10, you saved <strong>${inr((100.10 - lim) * 100, 2)}</strong>.`
+      : `❌ <strong class="neg">Not filled.</strong> The price never dropped to ₹${lim.toFixed(2)}. It closed at ₹${end.toFixed(2)}. If you buy now, you pay ${end >= 100.10 ? `<strong class="neg">${inr((end - 100.10) * 100, 2)} more</strong>` : `<strong class="pos">${inr((100.10 - end) * 100, 2)} less</strong>`} than a market order this morning would have cost.`;
+  };
+  $("lo-many").onclick = () => {
+    const lim = loLim(); let fills = 0, missCost = 0, misses = 0;
+    for (let d = 0; d < 200; d++) {
+      const p = loPath();
+      if (p.some(x => x <= lim + 1e-9)) fills++; else { misses++; missCost += (p[p.length - 1] - 100.10) * 100; }
+    }
+    $("lo-chart").innerHTML = "";
+    $("lo-msg").innerHTML = `Over 200 days with a limit of ₹${lim.toFixed(2)}:<br>
+      ✅ Filled on <strong>${fills}</strong> days (${(fills / 2).toFixed(0)}%), saving <strong class="pos">${inr((100.10 - lim) * 100, 2)}</strong> each time versus a market order.<br>
+      ❌ Missed on <strong>${misses}</strong> days${misses ? `. Buying later on those days cost on average <strong class="${missCost > 0 ? "neg" : "pos"}">${signed(missCost / misses, 2)}</strong> versus buying at the start` : ""}.<br>
+      <em>Move the limit lower and run it again. Notice how the fill rate falls.</em>`;
+  };
+
+  /* ---------- 6. Liquidity ---------- */
+  const LQ_A = [[100.05, 5000], [100.10, 8000], [100.15, 12000], [100.20, 20000]];
+  const LQ_B = [[100.50, 100], [101.00, 200], [102.00, 300], [103.50, 400], [105.00, 500]];
+  function walk(book, q) {
+    let left = q, cost = 0, levels = 0;
+    for (const [p, s] of book) { if (left <= 0) break; const t = Math.min(left, s); cost += t * p; left -= t; levels++; }
+    const filled = q - left;
+    return { filled, avg: filled ? cost / filled : NaN, extra: cost - filled * 100, levels, left };
+  }
+  function lqUpdate() {
+    const q = +$("lq-q").value, a = walk(LQ_A, q), b = walk(LQ_B, q);
+    $("lq-v").textContent = q.toLocaleString("en-IN");
+    const show = r => kv([
+      ["Shares bought", r.filled.toLocaleString("en-IN")],
+      ["Average price", "₹" + r.avg.toFixed(3)],
+      ["Extra paid vs ₹100 mid", `<span class="neg">${inr(r.extra, 2)}</span>`],
+      ["Price levels used", r.levels],
+      ["Couldn't buy", r.left ? `<span class="neg">${r.left.toLocaleString("en-IN")}</span>` : "0"]
+    ]);
+    $("lq-a").innerHTML = show(a); $("lq-b").innerHTML = show(b);
+    $("lq-msg").innerHTML = `Same order, very different costs: the illiquid stock cost <strong class="neg">${(b.extra / a.extra).toFixed(0)}×</strong> more in extra charges${b.left ? `, and ${b.left.toLocaleString("en-IN")} shares couldn't be bought at all because there weren't enough sellers` : ""}.`;
+  }
+  $("lq-q").addEventListener("input", lqUpdate);
+  lqUpdate();
+
+  /* ---------- 7. Bankruptcy waterfall ---------- */
+  function wfUpdate() {
+    const V = +$("wf-val").value, bond = Math.min(V, 60), stock = Math.max(V - 60, 0);
+    $("wf-v").textContent = "₹" + V + " Cr";
+    $("wf-bar").innerHTML = `<div style="width:${bond / 150 * 100}%;background:var(--accent)">${bond >= 12 ? "₹" + bond + " Cr" : ""}</div><div style="width:${stock / 150 * 100}%;background:var(--good)">${stock >= 12 ? "₹" + stock + " Cr" : ""}</div>`;
+    $("wf-bond").textContent = "₹" + bond + " Cr";
+    $("wf-rec").textContent = (bond / 60 * 100).toFixed(0) + "%";
+    $("wf-rec").className = bond < 60 ? "v neg" : "v pos";
+    $("wf-stock").textContent = "₹" + stock + " Cr";
+    $("wf-stock").className = stock < 40 ? "v neg" : stock > 40 ? "v pos" : "v";
+    $("wf-msg").innerHTML =
+      V === 0 ? "💥 Nothing left at all. Everyone loses everything."
+    : V < 60 ? `💥 <strong>Bankrupt.</strong> The ₹${V} Cr isn't enough to repay the ₹60 Cr debt, so <strong>bondholders take all of it</strong> and recover ${(V / 60 * 100).toFixed(0)}%. Stockholders get <strong class="neg">₹0</strong>.`
+    : V < 100 ? `😐 The debt is fully repaid. Stockholders get the leftover ₹${stock} Cr, which is less than the ₹40 Cr they put in, so they still lose ₹${40 - stock} Cr.`
+    : V === 100 ? "🙂 Exactly break-even: bondholders get their ₹60 Cr back and stockholders get their ₹40 Cr back."
+    : `🚀 Bondholders still get just ₹60 Cr, and <strong>all the extra goes to stockholders</strong>: ₹${stock} Cr on their ₹40 Cr (${((stock / 40 - 1) * 100).toFixed(0)}% profit).`;
+  }
+  $("wf-val").addEventListener("input", wfUpdate);
+  wfUpdate();
+
+  /* ---------- 8. Total return ---------- */
+  function trUpdate() {
+    const b = +$("tr-buy").value, s = +$("tr-sell").value, d = +$("tr-div").value || 0, n = +$("tr-n").value || 0;
+    if (!(b > 0)) { ["tr-pg", "tr-dv", "tr-tot", "tr-pct"].forEach(id => $(id).textContent = "–"); $("tr-note").textContent = "Enter a buy price above zero."; return; }
+    const pg = (s - b) * n, dv = d * n, tot = pg + dv, r = (s - b + d) / b;
+    $("tr-pg").textContent = signed(pg); $("tr-pg").className = cls(pg);
+    $("tr-dv").textContent = inr(dv);
+    $("tr-tot").textContent = signed(tot); $("tr-tot").className = cls(tot);
+    $("tr-pct").textContent = pct(r); $("tr-pct").className = cls(r);
+    $("tr-note").innerHTML = `You invested ${inr(b * n)}. Price return = ${pct((s - b) / b)}, dividend yield = ${pct(d / b)}. Total return = price return + dividend yield = <strong>${pct(r)}</strong>.`;
+  }
+  ["tr-buy", "tr-sell", "tr-div", "tr-n"].forEach(id => $(id).addEventListener("input", trUpdate));
+  trUpdate();
+
+  /* ---------- 9. Diversification ---------- */
+  const company = () => { const u = Math.random(); return u < 0.10 ? 0 : u < 0.40 ? 0.7 : u < 0.90 ? 1.2 : 3.0; };
+  function dvRun(N) {
+    const results = Array.from({ length: 500 }, () => { let s = 0; for (let k = 0; k < N; k++) s += company(); return 100000 * s / N; });
+    const bins = Array(15).fill(0);
+    results.forEach(v => bins[Math.min(14, Math.floor(v / 20000))]++);
+    const max = Math.max(...bins);
+    $("dv-bars").innerHTML = bins.map((c, i) => `<div class="bar${i < 5 ? " neg-bar" : ""}" style="height:${c / max * 100}%" title="₹${(i * 20).toLocaleString("en-IN")}k–₹${((i + 1) * 20).toLocaleString("en-IN")}k: ${c} investors"></div>`).join("");
+    const avg = results.reduce((a, b) => a + b, 0) / 500, lost = results.filter(v => v < 100000).length;
+    $("dv-avg").textContent = inr(avg);
+    $("dv-min").textContent = inr(Math.min(...results)); $("dv-min").className = "v neg";
+    $("dv-max").textContent = inr(Math.max(...results)); $("dv-max").className = "v pos";
+    $("dv-lost").textContent = (lost / 5).toFixed(0) + "%";
+    const wiped = results.filter(v => v === 0).length;
+    $("dv-msg").innerHTML = N === 1
+      ? `With 1 company, outcomes are all-or-nothing: <strong class="neg">${wiped} investors lost everything</strong>, while a lucky few tripled their money. Now try 5, 20 and 100.`
+      : `With ${N} companies, the average is still about ${inr(avg)}, but the outcomes bunch together. ${wiped ? wiped + " investors were wiped out." : "Nobody was wiped out."} ${N >= 20 ? "Almost everyone ends up near the average: <strong>the risk shrank, but the expected return didn't.</strong>" : ""}`;
+  }
+  document.querySelectorAll("#dv-btns button").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("#dv-btns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    dvRun(+btn.dataset.n);
+  });
+
+  /* ---------- 10. FX hedge ---------- */
+  let fxLog = [];
+  const HEDGED = 10000 * 83.20;
+  function fxPaint() {
+    if (!fxLog.length) {
+      $("fx-a").innerHTML = $("fx-b").innerHTML = `<span style="color:var(--muted);font-size:14px">No quarters yet</span>`;
+      $("fx-chart").innerHTML = $("fx-msg").innerHTML = ""; return;
+    }
+    const last = fxLog[fxLog.length - 1], un = fxLog.map(r => r * 10000);
+    const lo = Math.min(...un), hi = Math.max(...un), avg = un.reduce((a, b) => a + b, 0) / un.length;
+    $("fx-a").innerHTML = kv([["Last quarter's rate", "₹" + last.toFixed(2)], ["Last quarter received", inr(last * 10000)], ["Worst quarter", `<span class="neg">${inr(lo)}</span>`], ["Best quarter", `<span class="pos">${inr(hi)}</span>`], ["Average", inr(avg)]]);
+    $("fx-b").innerHTML = kv([["Locked rate", "₹83.20"], ["Last quarter received", inr(HEDGED)], ["Worst quarter", inr(HEDGED)], ["Best quarter", inr(HEDGED)], ["Average", inr(HEDGED)]]);
+    $("fx-chart").innerHTML = fxLog.length > 1 ? lineChart([un], { hlines: [{ y: HEDGED, color: "var(--good)" }] }) : "";
+    const diff = last * 10000 - HEDGED;
+    $("fx-msg").innerHTML = `After ${fxLog.length} quarter${fxLog.length > 1 ? "s" : ""}: last time, not hedging turned out ${diff >= 0 ? `<strong class="pos">${inr(diff)} better</strong>` : `<strong class="neg">${inr(-diff)} worse</strong>`}.
+      The unhedged results swing across a range of <strong>${inr(hi - lo)}</strong>, while the hedged result never changes.`;
+  }
+  const fxStep = () => fxLog.push(+(83 * (1 + gauss() * 0.03)).toFixed(2));
+  $("fx-one").onclick = () => { fxStep(); fxPaint(); };
+  $("fx-50").onclick = () => { for (let i = 0; i < 50; i++) fxStep(); fxPaint(); };
+  $("fx-reset").onclick = () => { fxLog = []; fxPaint(); };
+
+  /* ---------- 11. Participants ---------- */
+  const pp = classifier("pp", "pp-score", [
+    ["SEBI fines a company for misleading its investors.", "reg", "SEBI is India's market regulator. It sets and enforces the rules and doesn't trade."],
+    ["Your aunt buys ₹5,000 of an index fund every month through a phone app.", "ret", "An individual investing their own savings is a retail investor."],
+    ["A firm posts both a buy price and a sell price for Infosys all day, making a tiny profit on each trade.", "mm", "Always quoting both sides and earning the spread is market making."],
+    ["An insurance company invests crores of policyholders' premiums in government bonds for 20 years.", "ins", "Big pools of other people's money invested for the long term: an institutional investor."],
+    ["An investment bank helps a startup sell its shares to the public for the first time (an IPO).", "bank", "Helping companies raise money is a core investment-banking job."],
+    ["A fund open only to wealthy clients runs a computer model that bets on hundreds of stocks at once.", "hf", "Lightly regulated, for wealthy clients, often quantitative: a hedge fund."],
+    ["An airline locks in the price of next year's jet fuel.", "hdg", "It already has fuel-price risk from its business and is reducing it: a hedger."],
+    ["A mutual fund manages ₹50,000 crore of savers' money in large Indian stocks.", "ins", "Mutual funds are institutional investors managing pooled money."]
+  ], [["ret", "🙋 Retail"], ["ins", "🏛️ Institution"], ["hf", "🦅 Hedge fund"], ["mm", "⚖️ Market maker"], ["hdg", "🛡️ Hedger"], ["bank", "🏦 Bank"], ["reg", "👮 Regulator"]]);
+  $("pp-reset").onclick = pp;
+
+  /* ---------- 12. Quant roles ---------- */
+  const qr = classifier("qr", "qr-score", [
+    ["Writes a fast C++ system that sends orders to the exchange in microseconds.", "dev", "Building low-latency trading software is quant developer work."],
+    ["Studies 10 years of data to test whether stocks that rose last month keep rising.", "res", "Testing ideas against data to find patterns is quant research."],
+    ["Calculates how much the bank could lose on a really bad day and checks it's within limits.", "risk", "Measuring potential losses is the risk quant's job."],
+    ["Works out a fair price for a complicated option a client wants to buy.", "prc", "Valuing complex derivatives is what a pricing (desk) quant does."],
+    ["Watches live strategies during market hours and switches one off when markets go haywire.", "trd", "Running and adjusting live strategies is the quant trader's role."],
+    ["Builds the data pipeline that cleans and stores every price tick each night.", "dev", "Data infrastructure is engineering, so it's quant developer work."],
+    ["Builds a backtesting engine so researchers can test ideas on historical data.", "dev", "Researchers use the tool, but developers build it."],
+    ["Looks for a signal in news headlines that might predict tomorrow's returns.", "res", "Searching for new predictive signals is quant research."]
+  ], [["res", "🔬 Researcher"], ["dev", "💻 Developer"], ["trd", "📊 Trader"], ["risk", "🧯 Risk quant"], ["prc", "🧮 Pricing quant"]]);
+  $("qr-reset").onclick = qr;
+
+  /* ---------- 13. Trading costs ---------- */
+  function tcUpdate() {
+    const cap = Math.max(0, +$("tc-cap").value || 0), sp = +$("tc-sp").value / 100, n = +$("tc-n").value;
+    $("tc-sp-v").textContent = (sp * 100).toFixed(2) + "%";
+    $("tc-n-v").textContent = n;
+    const one = cap * sp, yr = one * n * 12, frac = sp * n * 12, net = 0.12 - frac;
+    $("tc-one").textContent = inr(one, 2);
+    $("tc-yr").textContent = inr(yr);
+    $("tc-pct").textContent = (frac * 100).toFixed(1) + "%";
+    $("tc-net").textContent = pct(net); $("tc-net").className = cls(net);
+    $("tc-note").innerHTML = `${n * 12} round trips a year × ${inr(one, 2)} each. ` + (net < 0
+      ? `<strong class="neg">The costs are bigger than a 12% return!</strong> Even a good strategy would lose money after costs.`
+      : frac > 0.04 ? `Costs are eating <strong>${(frac / 0.12 * 100).toFixed(0)}%</strong> of your return.`
+      : `Costs are small here. Try more trades or a wider spread.`);
+  }
+  ["tc-cap", "tc-sp", "tc-n"].forEach(id => $(id).addEventListener("input", tcUpdate));
+  tcUpdate();
+
+  /* ---------- 14. Up or down ---------- */
+  let ud, udRound, udRight;
+  function udDraw(dot) { $("ud-chart").innerHTML = lineChart([ud.slice(-40)], { dots: dot ? [dot] : [] }); }
+  function udReset() {
+    ud = [100]; for (let i = 0; i < 39; i++) ud.push(ud[ud.length - 1] * (1 + gauss() * 0.01));
+    udRound = 0; udRight = 0;
+    $("ud-round").textContent = 0; $("ud-score").textContent = 0;
+    $("ud-up").disabled = $("ud-down").disabled = false;
+    udDraw();
+    $("ud-msg").innerHTML = "Look at the chart. Do you see a trend? Make your guess.";
+  }
+  function udGuess(up) {
+    if (udRound >= 20) return;
+    const prev = ud[ud.length - 1], next = prev * (1 + gauss() * 0.01), wentUp = next > prev, ok = wentUp === up;
+    ud.push(next); udRound++; if (ok) udRight++;
+    $("ud-round").textContent = udRound; $("ud-score").textContent = udRight;
+    udDraw({ i: 39, v: next, color: ok ? "var(--good)" : "var(--bad)" });
+    $("ud-msg").innerHTML = `${ok ? "✅" : "❌"} It went <strong class="${wentUp ? "pos" : "neg"}">${wentUp ? "up" : "down"}</strong> ${pct(next / prev - 1, 2)} to ₹${next.toFixed(2)}.`;
+    if (udRound === 20) {
+      $("ud-up").disabled = $("ud-down").disabled = true;
+      $("ud-msg").innerHTML += `<br><br>🏁 <strong>Final: ${udRight} / 20 (${udRight * 5}%).</strong> Here's the secret: this chart was made by flipping a fair coin for each move, so no pattern could help. Any trend you saw was chance. Real prices aren't purely random, but they're close enough that 50% is hard to beat. Click <em>New chart</em> to play again.`;
+    }
+  }
+  $("ud-up").onclick = () => udGuess(true);
+  $("ud-down").onclick = () => udGuess(false);
+  $("ud-reset").onclick = udReset;
+  udReset();
+
+  /* ---------- 15. Speed round ---------- */
+  const TF = [
+    ["A stock makes you a part-owner of a company.", true, "Stocks are ownership."],
+    ["Bondholders are paid after stockholders if a company goes bankrupt.", false, "Bondholders (lenders) are paid first. Stockholders are last."],
+    ["The ask is the highest price a buyer will pay.", false, "That's the bid. The ask is the lowest price a seller will accept."],
+    ["The spread is the ask minus the bid.", true, "Spread = Ask − Bid."],
+    ["Buying a share and selling it instantly costs you the spread.", true, "You buy at the ask and sell at the bid."],
+    ["A liquid market usually has wide spreads.", false, "Liquid markets have tight spreads and deep order books."],
+    ["A derivative's value depends on another asset.", true, "That's the definition: its value derives from something else."],
+    ["An airline buying fuel-price protection is speculating.", false, "It's hedging, because it already has fuel-price risk."],
+    ["Market makers earn money mainly from the spread.", true, "They buy at the bid and sell at the ask, many times a day."],
+    ["Riskier assets must offer higher expected returns to attract buyers.", true, "That extra expected return is the risk premium."],
+    ["SEBI is a hedge fund.", false, "SEBI is India's market regulator."],
+    ["A large market order can move the price.", true, "It walks the book and uses up the best prices."],
+    ["Gold is a commodity.", true, "It's a physical raw material."],
+    ["A bank fixed deposit is usually riskier than a stock.", false, "Fixed deposits are among the safest investments. Stocks can fall a lot."]
+  ];
+  let tfQ = [], tfI = 0, tfScore = 0, tfLeft = 60, tfTimer = null, tfMissed = [];
+  function tfPaint() {
+    $("tf-time").textContent = tfLeft + "s";
+    $("tf-bar").style.width = (tfLeft / 60 * 100) + "%";
+    $("tf-score").textContent = `${tfScore} / ${tfI}`;
+  }
+  function tfStart() {
+    tfQ = shuffle([...TF]); tfI = 0; tfScore = 0; tfLeft = 60; tfMissed = [];
+    clearInterval(tfTimer);
+    tfTimer = setInterval(() => { tfLeft--; tfPaint(); if (tfLeft <= 0) tfEnd(); }, 1000);
+    $("tf-start").hidden = true; $("tf-btns").hidden = false;
+    $("tf-fb").innerHTML = "";
+    $("tf-q").textContent = tfQ[0][0];
+    tfPaint();
+  }
+  function tfAnswer(a) {
+    if (!tfTimer) return;
+    const [t, ans, why] = tfQ[tfI];
+    if (a === ans) { tfScore++; $("tf-fb").innerHTML = "✅ Correct"; }
+    else { tfMissed.push(tfQ[tfI]); $("tf-fb").innerHTML = `❌ ${why}`; }
+    tfI++; tfPaint();
+    if (tfI >= tfQ.length) tfEnd(); else $("tf-q").textContent = tfQ[tfI][0];
+  }
+  function tfEnd() {
+    clearInterval(tfTimer); tfTimer = null; tfPaint();
+    $("tf-btns").hidden = true; $("tf-start").hidden = false; $("tf-start").textContent = "Play again";
+    const skipped = tfQ.length - tfI;
+    $("tf-q").innerHTML = `🏁 <strong>${tfScore} / ${tfQ.length}</strong> correct${skipped ? ` (${skipped} not answered in time)` : ""}${tfScore === tfQ.length ? " · Perfect! 🎉" : ""}`;
+    $("tf-fb").innerHTML = tfMissed.length
+      ? "<strong>Review the ones you missed:</strong><br>" + tfMissed.map(([t, ans, why]) => `• "${t}" → <strong>${ans ? "True" : "False"}</strong>. ${why}`).join("<br>")
+      : "";
+  }
+  $("tf-start").onclick = tfStart;
+  $("tf-t").onclick = () => tfAnswer(true);
+  $("tf-f").onclick = () => tfAnswer(false);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>
