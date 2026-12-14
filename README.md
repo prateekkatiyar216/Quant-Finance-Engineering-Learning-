@@ -19,8 +19,8 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 | # | Module | Topics | Status |
 |---|--------|--------|--------|
 | 1 | **Finance Foundations** | 1. What Is Finance? Markets, Assets & Who Trades | ✅ Done |
-|   |                         | 2. Time Value of Money & Interest | ⏳ Coming soon |
-|   |                         | 3. Returns & Risk | ⏳ |
+|   |                         | 2. Time Value of Money & Interest | ✅ Done |
+|   |                         | 3. Returns & Risk | ⏳ Coming soon |
 |   |                         | 4. Python for Finance | ⏳ |
 | 2 | **The Math Toolkit** | 5. Probability Basics · 6. Statistics & Distributions · 7. Linear Algebra · 8. Calculus | ⏳ |
 | 3 | **Financial Instruments** | 9. Bonds & Yields · 10. Stocks & Valuation · 11. Forwards & Futures · 12. Options Basics | ⏳ |
@@ -41,6 +41,20 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 - **Practice Lab** (15 more activities, opened with the *More activities* button): asset-class sorter, compounding growth chart, clearing-price auction, market-maker simulator, market vs limit orders, liquid vs illiquid order books, bankruptcy waterfall, total-return calculator, diversification simulator, currency hedging, participant and quant-role matching, trading-cost calculator, "predict the next move" game, and a 60-second speed round
 - **Quiz:** 12 questions with an explanation for every answer
 
+## 🎮 What's inside Topic 2
+
+- **Lesson:** why money has a time value, simple vs compound interest, compounding frequency and continuous compounding, present value and discount factors, inflation and real returns, NPV, IRR, SIPs and EMIs, and where quants use all this
+- **Interactive activities:**
+  - ⏳ "Today or later?" offer comparison
+  - 🏁 Simple vs compound interest race chart
+  - 🔁 Compounding frequency table with effective annual rates
+  - ⏪ Present value and discount factor calculator
+  - 🍛 Inflation and purchasing power simulator
+  - 🏠 EMI calculator with an interest vs principal breakdown
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): formula picker, Rule of 72 challenge, lottery lump sum vs payments, start-early SIP comparison, NPV project chooser, IRR hunter, discount factor curve, credit-card debt trap, first bond pricer, FD vs inflation and tax, mental-math quiz, discovering e, home-loan prepayment, goal planner, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
 ## 📁 Project structure
 
 ```
@@ -48,10 +62,13 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 ├── assets/
 │   ├── style.css       # Shared dark theme and component styles
 │   ├── quiz.js         # Shared quiz engine, progress saving, confetti
+│   ├── lab.js          # Shared helpers for activities: charts, games, lab progress, speed round
 │   └── ui.js           # Sidebar menu, reading progress, back-to-top, scroll animations
 └── topics/
     ├── 01-what-is-finance.html       # Lesson + quiz
-    └── 01-what-is-finance-lab.html   # Practice Lab: 15 extra activities
+    ├── 01-what-is-finance-lab.html   # Practice Lab: 15 extra activities
+    ├── 02-time-value-of-money.html
+    └── 02-time-value-of-money-lab.html
 ```
 
 ## ➕ Adding a new topic

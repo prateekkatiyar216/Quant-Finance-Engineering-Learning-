@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 2 Practice Lab: Time Value of Money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="lab" data-lab="t02">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 2 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Topic 2 · Practice Lab</span>
+  <h1>Practice Lab: Time Value of Money</h1>
+  <p class="lead">15 extra hands-on activities for Topic 2. Move money through time, compare offers, plan goals, escape debt and price your first bond.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Which tool do you need?</a></li>
+      <li><a href="#a2">Rule of 72 challenge</a></li>
+      <li><a href="#a3">The lottery dilemma</a></li>
+      <li><a href="#a4">Start early or start big?</a></li>
+      <li><a href="#a5">Pick the better project</a></li>
+      <li><a href="#a6">IRR hunter</a></li>
+      <li><a href="#a7">Discount factor curve</a></li>
+      <li><a href="#a8">The credit-card trap</a></li>
+      <li><a href="#a9">Price your first bond</a></li>
+      <li><a href="#a10">Is your FD beating inflation?</a></li>
+      <li><a href="#a11">Compound interest mental math</a></li>
+      <li><a href="#a12">Discovering e</a></li>
+      <li><a href="#a13">Prepay your home loan</a></li>
+      <li><a href="#a14">Goal planner</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Which tool do you need?</h2>
+    <p>The hardest part of a money problem is spotting which formula it needs. Pick the right tool for each situation.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Choose a tool</span><strong id="wt-score">0 / 0</strong></div>
+      <div id="wt"></div>
+      <div class="btn-row"><button class="ghost" id="wt-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Ask two questions. Is it one amount or a stream of equal payments? Are you moving money forward (future value) or backward (present value)?</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Rule of 72 challenge</h2>
+    <p>You get an interest rate. Estimate how many years it takes money to double using 72 ÷ rate. You score a point if you're within 10% of the exact answer.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Round <strong id="r72-round">1</strong> / 6</span><span>Score: <strong id="r72-score">0</strong></span></div>
+      <div class="big-q" id="r72-q" style="margin-top:10px"></div>
+      <label>Your guess (years) <input type="number" id="r72-guess" step="0.5" min="0"></label>
+      <div class="btn-row"><button class="primary" id="r72-check">Check</button><button class="ghost" id="r72-next">Next rate</button><button class="ghost" id="r72-reset">Restart</button></div>
+      <div class="result" id="r72-msg"></div>
+    </div>
+    <p class="takeaway">The rule is most accurate around 6–10%. At very high rates it starts to drift, but it's always close enough for a quick mental check.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. The lottery dilemma</h2>
+    <p>You've won! Choose: <strong>₹1 crore today</strong>, or <strong>₹8 lakh every year for 20 years</strong> (₹1.6 crore in total, first payment in one year). Which is really bigger? It depends on the interest rate you could earn.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Interest rate you could earn: <strong id="lot-r-v"></strong></div>
+      <input type="range" id="lot-r" min="0" max="15" step="0.25" value="7">
+      <div class="out">
+        <div class="stat"><div class="k">Lump sum today</div><div class="v">₹1,00,00,000</div></div>
+        <div class="stat"><div class="k">20 × ₹8 lakh, in today's money</div><div class="v" id="lot-pv"></div></div>
+        <div class="stat"><div class="k">Better choice</div><div class="v" id="lot-best"></div></div>
+      </div>
+      <div id="lot-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Present value of the yearly payments at each rate (0% → 15%) <span class="sw" style="background:var(--good)"></span>₹1 crore lump sum</div>
+      <div class="result" id="lot-msg"></div>
+    </div>
+    <p class="takeaway">"₹1.6 crore in total" sounds bigger, but adding up money from different years without discounting is a classic mistake. Always compare present values.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. Start early or start big?</h2>
+    <p><strong>Riya</strong> invests ₹5,000 a month from age 25 to 35, then stops and never adds another rupee. <strong>Arjun</strong> waits, then invests ₹5,000 a month from 35 all the way to 60. Who has more at 60?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Yearly return: <strong id="se-r-v"></strong></div>
+      <input type="range" id="se-r" min="2" max="16" step="0.5" value="12">
+      <div class="two-col">
+        <div><h4 class="pos">🌱 Riya (age 25–35, 10 years)</h4><div id="se-a"></div></div>
+        <div><h4 style="color:var(--accent-2)">⏰ Arjun (age 35–60, 25 years)</h4><div id="se-b"></div></div>
+      </div>
+      <div id="se-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--good)"></span>Riya's balance <span class="sw" style="background:var(--accent-2)"></span>Arjun's balance · age 25 → 60</div>
+      <div class="result" id="se-msg"></div>
+    </div>
+    <p class="takeaway">Time is the most powerful ingredient in compounding. Ten extra years of growth can beat putting in 2.5× more money.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. Pick the better project</h2>
+    <p>Both projects cost ₹100 lakh today. <strong>Project A</strong> pays ₹30 lakh every year for 5 years. <strong>Project B</strong> pays nothing until year 5, then ₹200 lakh at once. Which is better? Change the discount rate.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Discount rate: <strong id="pj-r-v"></strong></div>
+      <input type="range" id="pj-r" min="0" max="25" step="0.5" value="10">
+      <div class="out">
+        <div class="stat"><div class="k">NPV of A (steady)</div><div class="v" id="pj-a"></div></div>
+        <div class="stat"><div class="k">NPV of B (all at the end)</div><div class="v" id="pj-b"></div></div>
+        <div class="stat"><div class="k">Choose</div><div class="v" id="pj-best"></div></div>
+      </div>
+      <div id="pj-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>NPV of A <span class="sw" style="background:var(--warn)"></span>NPV of B, across rates 0% → 25% <span class="sw" style="background:var(--faint)"></span>NPV = 0</div>
+      <div class="result" id="pj-msg"></div>
+    </div>
+    <p class="takeaway">Cash that arrives late is hit hardest by discounting. That's why B's NPV falls faster as rates rise. Long-dated cash flows are more <strong>sensitive to interest rates</strong>, an idea you'll meet again as bond <em>duration</em>.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. IRR hunter</h2>
+    <p>The IRR is the discount rate that makes NPV exactly zero. Slide the rate until NPV hits zero, then lock in your answer. You score if you're within 0.5%.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Project cash flows (₹ lakh)</span><span>Score: <strong id="irr-score">0 / 0</strong></span></div>
+      <div class="pills" id="irr-cfs" style="margin-top:8px"></div>
+      <div style="margin-top:10px;font-size:15px">Your rate: <strong id="irr-r-v" style="font-family:var(--mono)"></strong></div>
+      <input type="range" id="irr-r" min="0" max="40" step="0.1" value="5">
+      <div class="out">
+        <div class="stat"><div class="k">NPV at your rate</div><div class="v" id="irr-npv"></div></div>
+        <div class="stat"><div class="k">Hint</div><div class="v" id="irr-hint" style="font-size:1rem;font-family:var(--font)"></div></div>
+      </div>
+      <div class="btn-row"><button class="primary" id="irr-lock">🔒 Lock in my IRR</button><button class="ghost" id="irr-new">New project</button></div>
+      <div id="irr-chart"></div>
+      <div class="result" id="irr-msg"></div>
+    </div>
+    <p class="takeaway">There's no neat formula for IRR, so computers find it by searching exactly like you just did, only faster. That search algorithm (bisection or Newton's method) is a classic quant developer task.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. Discount factor curve</h2>
+    <p>The discount factor tells you what ₹1 received in <em>t</em> years is worth today. Banks keep a curve of these for every date. See how the rate shapes the curve.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Interest rate: <strong id="df-r-v"></strong></div>
+      <input type="range" id="df-r" min="0.5" max="20" step="0.5" value="6">
+      <div id="df-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Yearly compounding: 1/(1+r)ᵗ <span class="sw" style="background:var(--accent-2)"></span>Continuous: e⁻ʳᵗ · years 0 → 40</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Years away</th><th class="num">Discount factor</th><th class="num">₹1,00,000 then is worth today</th></tr></thead>
+        <tbody id="df-body"></tbody>
+      </table></div>
+    </div>
+    <p class="takeaway">The two curves nearly overlap. Continuous discounting is a tiny bit steeper, and much easier to work with mathematically.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. The credit-card trap</h2>
+    <p>You owe <strong>₹50,000</strong> on a credit card charging <strong>3.5% a month</strong> (about 51% a year once compounded). Compare paying only the "minimum due" with a fixed monthly payment.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Your fixed monthly payment: <strong id="cc-pay-v"></strong></div>
+      <input type="range" id="cc-pay" min="2000" max="15000" step="500" value="4000">
+      <div class="two-col">
+        <div><h4 class="neg">😰 Minimum due (5% of balance, at least ₹500)</h4><div id="cc-a"></div></div>
+        <div><h4 class="pos">💪 Fixed payment</h4><div id="cc-b"></div></div>
+      </div>
+      <div id="cc-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--bad)"></span>Balance paying the minimum <span class="sw" style="background:var(--good)"></span>Balance with the fixed payment · first 10 years</div>
+      <div class="result" id="cc-msg"></div>
+    </div>
+    <p class="takeaway">Compounding works against you when you borrow. At 3.5% a month, the "minimum due" barely covers the interest, so the debt lasts for years.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. Price your first bond</h2>
+    <p>A bond with a face value of ₹1,000 pays a yearly coupon and returns ₹1,000 at the end. Its fair price is just the present value of all those payments. (Topic 9 goes deeper.)</p>
+    <div class="card widget">
+      <div style="font-size:15px">Coupon rate: <strong id="bd-c-v"></strong> → ₹<span id="bd-c-amt"></span> a year</div>
+      <input type="range" id="bd-c" min="0" max="15" step="0.5" value="7">
+      <div style="margin-top:10px;font-size:15px">Years to maturity: <strong id="bd-n-v"></strong></div>
+      <input type="range" id="bd-n" min="1" max="15" step="1" value="5">
+      <div style="margin-top:10px;font-size:15px">Market interest rate today: <strong id="bd-y-v"></strong></div>
+      <input type="range" id="bd-y" min="1" max="15" step="0.25" value="8">
+      <div class="bars" id="bd-bars"></div>
+      <div class="axis-labels"><span>Year 1</span><span id="bd-last"></span></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Present value of each payment (the last bar includes the ₹1,000 repayment)</div>
+      <div class="out">
+        <div class="stat"><div class="k">Fair price of the bond</div><div class="v" id="bd-price"></div></div>
+        <div class="stat"><div class="k">Trades at</div><div class="v" id="bd-type"></div></div>
+      </div>
+      <div class="result" id="bd-msg"></div>
+    </div>
+    <p class="takeaway">When market rates rise above the coupon, the bond's price falls below ₹1,000. <strong>Bond prices and interest rates move in opposite directions.</strong></p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Is your FD beating inflation?</h2>
+    <p>Interest is taxed, and inflation eats what's left. Find out what ₹1,00,000 in a fixed deposit is really worth after both.</p>
+    <div class="card widget">
+      <div style="font-size:15px">FD interest rate: <strong id="rr-fd-v"></strong></div>
+      <input type="range" id="rr-fd" min="2" max="12" step="0.25" value="7">
+      <div style="margin-top:10px;font-size:15px">Your tax rate on interest: <strong id="rr-tax-v"></strong></div>
+      <input type="range" id="rr-tax" min="0" max="30" step="5" value="20">
+      <div style="margin-top:10px;font-size:15px">Inflation: <strong id="rr-inf-v"></strong></div>
+      <input type="range" id="rr-inf" min="0" max="12" step="0.25" value="5.5">
+      <div style="margin-top:10px;font-size:15px">Years: <strong id="rr-n-v"></strong></div>
+      <input type="range" id="rr-n" min="1" max="30" step="1" value="10">
+      <div class="out">
+        <div class="stat"><div class="k">Balance after tax</div><div class="v" id="rr-bal"></div></div>
+        <div class="stat"><div class="k">Real return per year</div><div class="v" id="rr-real"></div></div>
+        <div class="stat"><div class="k">Worth in today's prices</div><div class="v" id="rr-worth"></div></div>
+      </div>
+      <div class="result" id="rr-msg"></div>
+    </div>
+    <p class="takeaway">A number going up on your bank statement isn't the same as getting richer. Quants always think in <strong>real, after-cost</strong> terms.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Compound interest mental math</h2>
+    <p>Pick the correct future value. Watch out: some wrong answers are what you'd get by using simple interest or the wrong number of years.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Question <strong id="mm-round">1</strong> / 8</span><span>Score: <strong id="mm-score">0</strong></span></div>
+      <div class="big-q" id="mm-q" style="margin-top:10px"></div>
+      <div class="btn-row" id="mm-opts"></div>
+      <div class="result" id="mm-msg"></div>
+      <div class="btn-row"><button class="ghost" id="mm-next">Next question</button><button class="ghost" id="mm-reset">Restart</button></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. Discovering e</h2>
+    <p>In 1683, Jacob Bernoulli asked: if a bank paid 100% interest a year, compounded more and more often, how much would ₹1 become? Find out by compounding faster.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Yearly rate: <strong id="e-r-v"></strong></div>
+      <input type="range" id="e-r" min="5" max="100" step="5" value="100">
+      <div class="btn-row" id="e-btns">
+        <button class="ghost" data-m="1">Yearly</button>
+        <button class="ghost" data-m="2">Half-yearly</button>
+        <button class="ghost" data-m="4">Quarterly</button>
+        <button class="ghost" data-m="12">Monthly</button>
+        <button class="ghost" data-m="52">Weekly</button>
+        <button class="ghost" data-m="365">Daily</button>
+        <button class="ghost" data-m="8760">Hourly</button>
+        <button class="ghost" data-m="525600">Every minute</button>
+      </div>
+      <div class="out">
+        <div class="stat"><div class="k">₹1 after one year</div><div class="v" id="e-val"></div></div>
+        <div class="stat"><div class="k">Continuous limit eʳ</div><div class="v pos" id="e-lim"></div></div>
+        <div class="stat"><div class="k">Gap to the limit</div><div class="v" id="e-gap"></div></div>
+      </div>
+      <div id="e-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Value of ₹1 at each frequency above (yearly → every minute) <span class="sw" style="background:var(--good)"></span>Limit eʳ</div>
+    </div>
+    <p class="takeaway">At 100%, the answer creeps up to 2.71828… and stops there. That number is <strong>e</strong>, and it was discovered through a question about compound interest.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. Prepay your home loan</h2>
+    <p>A ₹30 lakh home loan at 8.5% for 20 years has an EMI of about ₹26,035. What happens if you pay a little extra each month?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Extra payment each month: <strong id="hl-x-v"></strong></div>
+      <input type="range" id="hl-x" min="0" max="30000" step="1000" value="5000">
+      <div class="two-col">
+        <div><h4>🐢 Regular EMI only</h4><div id="hl-a"></div></div>
+        <div><h4 class="pos">🚀 EMI + extra</h4><div id="hl-b"></div></div>
+      </div>
+      <div id="hl-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--faint)"></span>Loan balance, regular <span class="sw" style="background:var(--good)"></span>With the extra payment · 20 years</div>
+      <div class="result" id="hl-msg"></div>
+    </div>
+    <p class="takeaway">Extra payments go straight to the principal, so every future month's interest is smaller. Small prepayments early in a loan save the most.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Goal planner</h2>
+    <p>Pick a goal. How much do you need to invest, either every month or as one amount today?</p>
+    <div class="card widget">
+      <div class="btn-row" id="gp-presets">
+        <button class="ghost" data-g="2500000" data-y="10">🎓 Child's education</button>
+        <button class="ghost" data-g="1500000" data-y="5">🏠 Home down payment</button>
+        <button class="ghost" data-g="50000000" data-y="30">🌴 Retirement</button>
+        <button class="ghost" data-g="300000" data-y="2">✈️ Dream trip</button>
+      </div>
+      <label style="margin-top:12px">Goal amount (₹) <input type="number" id="gp-goal" value="2500000" min="0" step="100000"></label>
+      <div style="margin-top:10px;font-size:15px">Years to goal: <strong id="gp-n-v"></strong></div>
+      <input type="range" id="gp-n" min="1" max="40" step="1" value="10">
+      <div style="margin-top:10px;font-size:15px">Expected yearly return: <strong id="gp-r-v"></strong></div>
+      <input type="range" id="gp-r" min="0" max="16" step="0.5" value="10">
+      <div class="out">
+        <div class="stat"><div class="k">Monthly SIP needed</div><div class="v" id="gp-sip"></div></div>
+        <div class="stat"><div class="k">Or lump sum today</div><div class="v" id="gp-lump"></div></div>
+        <div class="stat"><div class="k">SIP: your money vs growth</div><div class="v" id="gp-split" style="font-size:1rem"></div></div>
+      </div>
+      <div class="hbar" id="gp-bar"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>What you put in <span class="sw" style="background:var(--good)"></span>What compounding adds</div>
+    </div>
+    <p class="takeaway">The longer the time to the goal, the more of the final amount comes from compounding instead of your own pocket.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="02-time-value-of-money.html"><div class="k">← Back to lesson</div><div class="t">Time Value of Money</div></a>
+    <a class="nav-card next" href="02-time-value-of-money.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 2 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const npv = (cfs, r) => cfs.reduce((s, c, t) => s + c / (1 + r) ** t, 0);
+  const lakh = n => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toFixed(2) + " L";
+  const rates = (lo, hi, step) => Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
+
+  /* ---------- 1. Which tool ---------- */
+  const wt = classifier("wt", "wt-score", [
+    ["You put ₹50,000 in an FD today. How much will it be in 5 years?", "fv", "One amount today, moved forward in time: future value."],
+    ["You'll need ₹20 lakh for college in 10 years. How much must you invest today, as one lump sum?", "pv", "One future amount, moved back to today: present value."],
+    ["You invest ₹5,000 every month in a SIP for 15 years. What will it be worth?", "ann", "Equal regular payments: an annuity (its future value)."],
+    ["A factory costs ₹2 crore today and will earn different amounts each year for 6 years. Is it worth building?", "npv", "An upfront cost plus a stream of uneven cash flows: discount each and add them up (NPV)."],
+    ["Your salary rose 8% but prices rose 6%. How much better off are you really?", "real", "Adjusting for inflation gives the real return: about 2%."],
+    ["A bank lends you ₹8 lakh, repaid in equal monthly instalments. What is the EMI?", "ann", "Equal monthly payments whose present value equals the loan: an annuity."],
+    ["A bond pays ₹1,000 in 3 years. What should you pay for it today?", "pv", "One future amount brought back to today: present value."],
+    ["Your grandparents put ₹1,000 away in 1980 at 10% a year. What is it worth now?", "fv", "A single amount compounded forward: future value."]
+  ], [["fv", "📈 Future value"], ["pv", "⏪ Present value"], ["ann", "🔁 Annuity (SIP / EMI)"], ["npv", "🧮 NPV"], ["real", "🎈 Real return"]]);
+  $("wt-reset").onclick = wt;
+
+  /* ---------- 2. Rule of 72 ---------- */
+  let r72Rates, r72i, r72Score, r72Done;
+  function r72Reset() { r72Rates = shuffle([2, 3, 4, 6, 8, 9, 10, 12, 15, 18, 24]).slice(0, 6); r72i = 0; r72Score = 0; r72Show(); }
+  function r72Show() {
+    r72Done = false;
+    $("r72-round").textContent = r72i + 1; $("r72-score").textContent = r72Score;
+    $("r72-q").innerHTML = `At <strong>${r72Rates[r72i]}%</strong> a year, roughly how many years until your money doubles?`;
+    $("r72-guess").value = ""; $("r72-msg").innerHTML = "";
+    $("r72-check").disabled = false;
+  }
+  $("r72-check").onclick = () => {
+    const g = +$("r72-guess").value;
+    if (r72Done || !(g > 0)) { if (!(g > 0)) $("r72-msg").innerHTML = "Type a number of years first."; return; }
+    r72Done = true; $("r72-check").disabled = true;
+    const r = r72Rates[r72i], exact = Math.log(2) / Math.log(1 + r / 100), rule = 72 / r, ok = Math.abs(g - exact) / exact <= 0.1;
+    if (ok) r72Score++;
+    $("r72-score").textContent = r72Score;
+    $("r72-msg").innerHTML = `${ok ? "✅ <strong class='pos'>Nice!</strong>" : "❌ <strong class='neg'>Not within 10%.</strong>"} Rule of 72: 72 ÷ ${r} = <strong>${rule.toFixed(1)}</strong> years. Exact: <strong>${exact.toFixed(2)}</strong> years (rule is off by ${(Math.abs(rule - exact) / exact * 100).toFixed(1)}%).` +
+      (r72i === 5 ? `<br><br>🏁 <strong>Final score: ${r72Score} / 6.</strong> Press Restart for new rates.` : "");
+  };
+  $("r72-next").onclick = () => { if (r72i < 5) { r72i++; r72Show(); } };
+  $("r72-reset").onclick = r72Reset;
+  $("r72-guess").addEventListener("keydown", e => { if (e.key === "Enter") $("r72-check").click(); });
+  r72Reset();
+
+  /* ---------- 3. Lottery ---------- */
+  const lotPV = r => r === 0 ? 800000 * 20 : 800000 * (1 - (1 + r) ** -20) / r;
+  function lotUpdate() {
+    const r = +$("lot-r").value / 100, pv = lotPV(r), better = pv > 1e7;
+    $("lot-r-v").textContent = (r * 100).toFixed(2) + "%";
+    $("lot-pv").textContent = inr(pv); $("lot-pv").className = better ? "v pos" : "v neg";
+    $("lot-best").textContent = Math.abs(pv - 1e7) < 5e4 ? "≈ Tie" : better ? "Yearly" : "Lump sum";
+    const rs = rates(0, 0.15, 0.0025), pvs = rs.map(lotPV);
+    const idx = Math.round(r / 0.0025);
+    $("lot-chart").innerHTML = lineChart([pvs], { hlines: [{ y: 1e7, color: "var(--good)" }], dots: [{ i: idx, v: pv, color: "var(--warn)" }], yfmt: v => "₹" + (v / 1e7).toFixed(2) + " Cr" });
+    $("lot-msg").innerHTML = (better
+      ? `At ${(r * 100).toFixed(2)}%, the yearly payments are worth ${inr(pv)} today, <strong class="pos">more than ₹1 crore</strong>. Take the yearly payments.`
+      : `At ${(r * 100).toFixed(2)}%, the 20 payments are only worth ${inr(pv)} today. <strong class="neg">The ₹1 crore lump sum wins</strong>, because you could invest it and do better.`)
+      + ` The break-even rate is about <strong>4.96%</strong>.`;
+  }
+  $("lot-r").addEventListener("input", lotUpdate);
+  lotUpdate();
+
+  /* ---------- 4. Start early ---------- */
+  function seUpdate() {
+    const R = +$("se-r").value / 100, r = R / 12;
+    $("se-r-v").textContent = (R * 100).toFixed(1) + "%";
+    const riya = [], arjun = []; let a = 0, b = 0;
+    for (let m = 0; m <= 420; m++) {
+      if (m % 12 === 0) { riya.push(a); arjun.push(b); }
+      a = a * (1 + r) + (m < 120 ? 5000 : 0);
+      b = b * (1 + r) + (m >= 120 ? 5000 : 0);
+    }
+    const ra = riya[35], ar = arjun[35];
+    $("se-a").innerHTML = kv([["Invested", inr(600000)], ["Value at 60", `<span class="pos">${inr(ra)}</span>`], ["Growth multiple", (ra / 600000).toFixed(1) + "×"]]);
+    $("se-b").innerHTML = kv([["Invested", inr(1500000)], ["Value at 60", inr(ar)], ["Growth multiple", (ar / 1500000).toFixed(1) + "×"]]);
+    $("se-chart").innerHTML = lineChart([riya, arjun], { colors: ["var(--good)", "var(--accent-2)"], yfmt: v => "₹" + (v / 1e7).toFixed(2) + " Cr" });
+    $("se-msg").innerHTML = ra > ar
+      ? `🌱 <strong>Riya wins by ${inr(ra - ar)}</strong>, even though she put in ₹9 lakh <em>less</em>. Her money had 10 more years to compound.`
+      : `⏰ At ${(R * 100).toFixed(1)}%, <strong>Arjun wins by ${inr(ar - ra)}</strong>. With low returns, compounding is weak, so putting in more money matters more. Slide the rate up and watch Riya pull ahead.`;
+  }
+  $("se-r").addEventListener("input", seUpdate);
+  seUpdate();
+
+  /* ---------- 5. Two projects ---------- */
+  const PA = [-100, 30, 30, 30, 30, 30], PB = [-100, 0, 0, 0, 0, 200];
+  function pjUpdate() {
+    const r = +$("pj-r").value / 100, a = npv(PA, r), b = npv(PB, r);
+    $("pj-r-v").textContent = (r * 100).toFixed(1) + "%";
+    $("pj-a").textContent = lakh(a); $("pj-a").className = cls(a);
+    $("pj-b").textContent = lakh(b); $("pj-b").className = cls(b);
+    $("pj-best").textContent = a < 0 && b < 0 ? "Neither" : a > b ? "A" : "B";
+    const rs = rates(0, 0.25, 0.005), idx = Math.round(r / 0.005);
+    $("pj-chart").innerHTML = lineChart([rs.map(x => npv(PA, x)), rs.map(x => npv(PB, x))], { colors: ["var(--accent)", "var(--warn)"], hlines: [{ y: 0, color: "var(--faint)" }], dots: [{ i: idx, v: a, color: "var(--accent)" }, { i: idx, v: b, color: "var(--warn)" }], yfmt: v => lakh(v) });
+    $("pj-msg").innerHTML = a < 0 && b < 0
+      ? `At ${(r * 100).toFixed(1)}%, <strong class="neg">both NPVs are negative</strong>. Neither project beats simply investing at this rate.`
+      : r < 0.146
+      ? `At low rates, B's big payment isn't discounted much, so <strong>B wins</strong>. The lines cross at about <strong>14.6%</strong>.`
+      : `Above about 14.6%, B's distant ₹200 lakh shrinks a lot, so <strong>A wins</strong>. A's IRR is 15.2% and B's is 14.9%.`;
+  }
+  $("pj-r").addEventListener("input", pjUpdate);
+  pjUpdate();
+
+  /* ---------- 6. IRR hunter ---------- */
+  let irrCF, irrTrue, irrRight = 0, irrTries = 0, irrLocked;
+  function irrSolve(cfs) { let lo = -0.99, hi = 1; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; npv(cfs, m) > 0 ? lo = m : hi = m; } return (lo + hi) / 2; }
+  function irrNew() {
+    do {
+      const n = 3 + Math.floor(Math.random() * 4);
+      irrCF = [-100, ...Array.from({ length: n }, () => 15 + Math.round(Math.random() * 35))];
+      irrTrue = irrSolve(irrCF);
+    } while (irrTrue < 0.02 || irrTrue > 0.38);
+    irrLocked = false;
+    $("irr-cfs").innerHTML = irrCF.map((c, t) => `<span class="pill ${c < 0 ? "on-r" : "on-g"}">Year ${t}: ${c > 0 ? "+" : ""}${c}</span>`).join("");
+    $("irr-chart").innerHTML = ""; $("irr-msg").innerHTML = "";
+    $("irr-lock").disabled = false;
+    irrUpdate();
+  }
+  function irrUpdate() {
+    const r = +$("irr-r").value / 100, v = npv(irrCF, r);
+    $("irr-r-v").textContent = (r * 100).toFixed(1) + "%";
+    $("irr-npv").textContent = lakh(v); $("irr-npv").className = Math.abs(v) < 0.5 ? "v pos" : "v";
+    $("irr-hint").textContent = Math.abs(v) < 0.5 ? "🎯 Very close to zero!" : v > 0 ? "NPV > 0 → raise the rate" : "NPV < 0 → lower the rate";
+  }
+  $("irr-r").addEventListener("input", irrUpdate);
+  $("irr-lock").onclick = () => {
+    if (irrLocked) return;
+    irrLocked = true; $("irr-lock").disabled = true;
+    const g = +$("irr-r").value / 100, ok = Math.abs(g - irrTrue) <= 0.005;
+    irrTries++; if (ok) irrRight++;
+    $("irr-score").textContent = `${irrRight} / ${irrTries}`;
+    const rs = rates(0, 0.4, 0.005);
+    $("irr-chart").innerHTML = lineChart([rs.map(x => npv(irrCF, x))], { hlines: [{ y: 0, color: "var(--faint)" }], dots: [{ i: irrTrue / 0.005, v: 0, color: "var(--good)" }, { i: g / 0.005, v: npv(irrCF, g), color: ok ? "var(--good)" : "var(--bad)" }], yfmt: v => lakh(v) });
+    $("irr-msg").innerHTML = `${ok ? "✅ <strong class='pos'>Got it!</strong>" : "❌ <strong class='neg'>Not quite.</strong>"} The true IRR is <strong>${(irrTrue * 100).toFixed(2)}%</strong>, and you said ${(g * 100).toFixed(1)}%. The chart shows NPV at every rate from 0% to 40%: the IRR is where the curve crosses zero. Click <em>New project</em> to go again.`;
+  };
+  $("irr-new").onclick = irrNew;
+  irrNew();
+
+  /* ---------- 7. Discount factor curve ---------- */
+  function dfUpdate() {
+    const r = +$("df-r").value / 100;
+    $("df-r-v").textContent = (r * 100).toFixed(1) + "%";
+    const ts = Array.from({ length: 41 }, (_, t) => t);
+    $("df-chart").innerHTML = lineChart([ts.map(t => (1 + r) ** -t), ts.map(t => Math.exp(-r * t))], { colors: ["var(--accent)", "var(--accent-2)"], dashed: [false, true], yfmt: v => v.toFixed(2) });
+    $("df-body").innerHTML = [1, 5, 10, 20, 30, 40].map(t => { const d = (1 + r) ** -t; return `<tr><td>${t}</td><td class="num">${d.toFixed(4)}</td><td class="num">${inr(100000 * d)}</td></tr>`; }).join("");
+  }
+  $("df-r").addEventListener("input", dfUpdate);
+  dfUpdate();
+
+  /* ---------- 8. Credit card ---------- */
+  function ccSim(payFn) {
+    let bal = 50000, months = 0, interest = 0; const path = [bal];
+    while (bal > 0.5 && months < 600) {
+      const it = bal * 0.035; interest += it; bal += it;
+      bal -= Math.min(bal, payFn(bal)); months++;
+      if (months <= 120) path.push(bal);
+    }
+    while (path.length < 121) path.push(0);
+    return { months, interest, path, done: bal <= 0.5 };
+  }
+  const yrsMo = m => `${Math.floor(m / 12)} yr ${m % 12} mo`;
+  function ccUpdate() {
+    const pay = +$("cc-pay").value;
+    $("cc-pay-v").textContent = inr(pay);
+    const a = ccSim(b => Math.max(0.05 * b, 500)), b = ccSim(() => pay);
+    $("cc-a").innerHTML = kv([["Time to clear", a.done ? yrsMo(a.months) : "50+ years"], ["Interest paid", `<span class="neg">${inr(a.interest)}</span>`], ["Total paid", inr(50000 + a.interest)]]);
+    $("cc-b").innerHTML = kv([["Time to clear", yrsMo(b.months)], ["Interest paid", `<span class="neg">${inr(b.interest)}</span>`], ["Total paid", inr(50000 + b.interest)]]);
+    $("cc-chart").innerHTML = lineChart([a.path, b.path], { colors: ["var(--bad)", "var(--good)"], yfmt: v => inr(v) });
+    $("cc-msg").innerHTML = `Paying only the minimum costs <strong class="neg">${inr(a.interest)}</strong> in interest. A fixed ${inr(pay)} a month saves you <strong class="pos">${inr(a.interest - b.interest)}</strong> and clears the debt ${a.months - b.months} months sooner. The month-1 interest alone is ₹1,750.`;
+  }
+  $("cc-pay").addEventListener("input", ccUpdate);
+  ccUpdate();
+
+  /* ---------- 9. Bond ---------- */
+  function bdUpdate() {
+    const c = +$("bd-c").value / 100, n = +$("bd-n").value, y = +$("bd-y").value / 100, cpn = 1000 * c;
+    $("bd-c-v").textContent = (c * 100).toFixed(1) + "%"; $("bd-c-amt").textContent = cpn.toFixed(0);
+    $("bd-n-v").textContent = n; $("bd-y-v").textContent = (y * 100).toFixed(2) + "%";
+    $("bd-last").textContent = "Year " + n;
+    const pvs = Array.from({ length: n }, (_, k) => (cpn + (k === n - 1 ? 1000 : 0)) / (1 + y) ** (k + 1));
+    const price = pvs.reduce((s, v) => s + v, 0), max = Math.max(...pvs);
+    $("bd-bars").innerHTML = pvs.map((v, k) => `<div class="bar" style="height:${v / max * 100}%;background:var(--accent)" title="Year ${k + 1}: PV ${inr(v, 2)}"></div>`).join("");
+    $("bd-price").textContent = inr(price, 2);
+    const type = Math.abs(price - 1000) < 0.5 ? "Par (₹1,000)" : price > 1000 ? "Premium" : "Discount";
+    $("bd-type").textContent = type; $("bd-type").className = price > 1000.5 ? "v pos" : price < 999.5 ? "v neg" : "v";
+    $("bd-msg").innerHTML = Math.abs(c - y) < 1e-9
+      ? `The coupon equals the market rate, so the bond is worth exactly its face value: <strong>₹1,000</strong>.`
+      : c > y
+      ? `The bond pays ${(c * 100).toFixed(1)}%, more than the ${(y * 100).toFixed(2)}% available elsewhere, so buyers will pay <strong>more than ₹1,000</strong> for it.`
+      : `The bond pays only ${(c * 100).toFixed(1)}% when the market offers ${(y * 100).toFixed(2)}%, so it must sell for <strong>less than ₹1,000</strong> to attract buyers.`;
+  }
+  ["bd-c", "bd-n", "bd-y"].forEach(id => $(id).addEventListener("input", bdUpdate));
+  bdUpdate();
+
+  /* ---------- 10. Real return ---------- */
+  function rrUpdate() {
+    const fd = +$("rr-fd").value / 100, tax = +$("rr-tax").value / 100, inf = +$("rr-inf").value / 100, n = +$("rr-n").value;
+    $("rr-fd-v").textContent = (fd * 100).toFixed(2) + "%"; $("rr-tax-v").textContent = (tax * 100).toFixed(0) + "%";
+    $("rr-inf-v").textContent = (inf * 100).toFixed(2) + "%"; $("rr-n-v").textContent = n;
+    const after = fd * (1 - tax), real = (1 + after) / (1 + inf) - 1;
+    const bal = 100000 * (1 + after) ** n, worth = bal / (1 + inf) ** n;
+    $("rr-bal").textContent = inr(bal);
+    $("rr-real").textContent = pct(real, 2); $("rr-real").className = cls(real);
+    $("rr-worth").textContent = inr(worth); $("rr-worth").className = worth >= 100000 ? "v pos" : "v neg";
+    $("rr-msg").innerHTML = `${(fd * 100).toFixed(2)}% interest − ${(tax * 100).toFixed(0)}% tax = <strong>${(after * 100).toFixed(2)}%</strong> after tax. Minus ${(inf * 100).toFixed(2)}% inflation ≈ <strong class="${real >= 0 ? "pos" : "neg"}">${(real * 100).toFixed(2)}%</strong> real. ` +
+      (real < 0 ? `Your statement says ${inr(bal)}, but that buys what <strong class="neg">${inr(worth)}</strong> buys today. You're getting poorer slowly.` : `Your purchasing power grows, but more slowly than the headline rate suggests.`);
+  }
+  ["rr-fd", "rr-tax", "rr-inf", "rr-n"].forEach(id => $(id).addEventListener("input", rrUpdate));
+  rrUpdate();
+
+  /* ---------- 11. Mental math ---------- */
+  let mmI, mmScore, mmAnswered;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function mmShow() {
+    mmAnswered = false;
+    const P = pick([1000, 5000, 10000, 50000, 100000]), r = pick([5, 8, 10, 12, 15]) / 100, n = pick([2, 3, 5, 10]);
+    const right = Math.round(P * (1 + r) ** n);
+    const opts = shuffle([[right, true, ""], [Math.round(P * (1 + r * n)), false, "That's simple interest: it ignores interest on interest."], [Math.round(P * (1 + r) ** (n - 1)), false, `That's only ${n - 1} years of compounding.`], [Math.round(P * (1 + r) ** (n + 1)), false, `That's ${n + 1} years of compounding.`]]);
+    $("mm-round").textContent = mmI + 1; $("mm-score").textContent = mmScore;
+    $("mm-q").innerHTML = `${inr(P)} at <strong>${(r * 100).toFixed(0)}%</strong> a year, compounded yearly, for <strong>${n} years</strong> becomes…`;
+    $("mm-msg").innerHTML = "";
+    $("mm-opts").innerHTML = opts.map(([v, ok, why], k) => `<button class="ghost" data-k="${k}">${inr(v)}</button>`).join("");
+    $("mm-opts").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      if (mmAnswered) return; mmAnswered = true;
+      const [, ok, why] = opts[+btn.dataset.k];
+      $("mm-opts").querySelectorAll("button").forEach(b => { b.disabled = true; if (opts[+b.dataset.k][1]) b.classList.add("right"); });
+      if (!ok) btn.classList.add("wrong"); else mmScore++;
+      $("mm-score").textContent = mmScore;
+      $("mm-msg").innerHTML = (ok ? "✅ Correct! " : "❌ " + why + " ") + `${inr(P)} × ${(1 + r).toFixed(2)}<sup>${n}</sup> = <strong>${inr(right)}</strong>.` +
+        (mmI === 7 ? `<br><br>🏁 <strong>Final score: ${mmScore} / 8.</strong>` : "");
+    });
+  }
+  $("mm-next").onclick = () => { if (mmI < 7) { mmI++; mmShow(); } };
+  $("mm-reset").onclick = () => { mmI = 0; mmScore = 0; mmShow(); };
+  $("mm-reset").onclick();
+
+  /* ---------- 12. Discovering e ---------- */
+  const E_M = [1, 2, 4, 12, 52, 365, 8760, 525600];
+  let eM = 1;
+  function eUpdate() {
+    const r = +$("e-r").value / 100, v = (1 + r / eM) ** eM, lim = Math.exp(r);
+    $("e-r-v").textContent = (r * 100).toFixed(0) + "%";
+    $("e-val").textContent = "₹" + v.toFixed(6);
+    $("e-lim").textContent = "₹" + lim.toFixed(6);
+    $("e-gap").textContent = "₹" + (lim - v).toFixed(6);
+    document.querySelectorAll("#e-btns button").forEach(b => b.classList.toggle("active", +b.dataset.m === eM));
+    const vals = E_M.map(m => (1 + r / m) ** m);
+    $("e-chart").innerHTML = lineChart([vals], { hlines: [{ y: lim, color: "var(--good)" }], dots: [{ i: E_M.indexOf(eM), v, color: "var(--warn)" }], yfmt: x => "₹" + x.toFixed(3) });
+  }
+  document.querySelectorAll("#e-btns button").forEach(b => b.onclick = () => { eM = +b.dataset.m; eUpdate(); });
+  $("e-r").addEventListener("input", eUpdate);
+  eUpdate();
+
+  /* ---------- 13. Home loan prepayment ---------- */
+  const HL_P = 3000000, HL_r = 0.085 / 12, HL_EMI = HL_P * HL_r / (1 - (1 + HL_r) ** -240);
+  function hlSim(extra) {
+    let bal = HL_P, m = 0, int = 0; const path = [bal];
+    while (bal > 0.5 && m < 240) { const it = bal * HL_r; int += it; bal = Math.max(0, bal + it - HL_EMI - extra); m++; if (m % 12 === 0) path.push(bal); }
+    while (path.length < 21) path.push(0);
+    return { m, int, path };
+  }
+  function hlUpdate() {
+    const x = +$("hl-x").value, a = hlSim(0), b = hlSim(x);
+    $("hl-x-v").textContent = inr(x);
+    $("hl-a").innerHTML = kv([["Monthly payment", inr(HL_EMI)], ["Paid off in", yrsMo(a.m)], ["Total interest", `<span class="neg">${inr(a.int)}</span>`]]);
+    $("hl-b").innerHTML = kv([["Monthly payment", inr(HL_EMI + x)], ["Paid off in", yrsMo(b.m)], ["Total interest", `<span class="neg">${inr(b.int)}</span>`]]);
+    $("hl-chart").innerHTML = lineChart([a.path, b.path], { colors: ["var(--faint)", "var(--good)"], yfmt: v => "₹" + (v / 1e5).toFixed(1) + " L" });
+    $("hl-msg").innerHTML = x === 0 ? "Move the slider to add an extra payment each month." :
+      `Paying ${inr(x)} extra a month finishes the loan <strong class="pos">${yrsMo(a.m - b.m)} sooner</strong> and saves <strong class="pos">${inr(a.int - b.int)}</strong> in interest. You prepaid ${inr(x * b.m)} in total.`;
+  }
+  $("hl-x").addEventListener("input", hlUpdate);
+  hlUpdate();
+
+  /* ---------- 14. Goal planner ---------- */
+  function gpUpdate() {
+    const G = Math.max(0, +$("gp-goal").value || 0), n = +$("gp-n").value, R = +$("gp-r").value / 100, r = R / 12, m = n * 12;
+    $("gp-n-v").textContent = n; $("gp-r-v").textContent = (R * 100).toFixed(1) + "%";
+    const sip = r === 0 ? G / m : G * r / ((1 + r) ** m - 1), lump = G / (1 + r) ** m, paid = sip * m, growth = Math.max(0, G - paid);
+    $("gp-sip").textContent = inr(sip);
+    $("gp-lump").textContent = inr(lump);
+    $("gp-split").innerHTML = G ? `${(paid / G * 100).toFixed(0)}% you · <span class="pos">${(growth / G * 100).toFixed(0)}% growth</span>` : "–";
+    const w = G ? paid / G * 100 : 100;
+    $("gp-bar").innerHTML = `<div style="width:${w}%;background:var(--accent)">${w > 20 ? "You: " + inr(paid) : ""}</div><div style="width:${100 - w}%;background:var(--good)">${100 - w > 20 ? "Growth: " + inr(growth) : ""}</div>`;
+  }
+  ["gp-goal", "gp-n", "gp-r"].forEach(id => $(id).addEventListener("input", gpUpdate));
+  document.querySelectorAll("#gp-presets button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#gp-presets button").forEach(x => x.classList.remove("active")); b.classList.add("active");
+    $("gp-goal").value = b.dataset.g; $("gp-n").value = b.dataset.y; gpUpdate();
+  });
+  gpUpdate();
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["₹100 today is worth more than ₹100 next year (at a positive interest rate).", true, "Today's money can earn interest."],
+    ["Simple interest earns interest on past interest.", false, "That's compound interest. Simple interest only pays on the principal."],
+    ["Present value = future value ÷ (1 + r)ⁿ.", true, "That's discounting."],
+    ["A higher discount rate makes future money worth more today.", false, "A higher rate makes present values smaller."],
+    ["At 9% a year, money doubles in about 8 years.", true, "72 ÷ 9 = 8."],
+    ["Monthly compounding gives slightly more than yearly compounding at the same quoted rate.", true, "Interest starts earning interest sooner."],
+    ["Compounding infinitely often gives an infinite amount of money.", false, "It approaches a limit: P × eʳᵗ."],
+    ["If inflation is higher than your FD rate, your real return is negative.", true, "Your money buys less each year."],
+    ["A negative NPV project earns more than the discount rate.", false, "Negative NPV means it earns less than the discount rate."],
+    ["IRR is the discount rate that makes NPV zero.", true, "That's the definition."],
+    ["Early EMIs on a home loan are mostly principal.", false, "They're mostly interest, because the balance is largest at the start."],
+    ["When interest rates rise, bond prices fall.", true, "The bond's fixed payments are discounted at a higher rate."],
+    ["Adding up payments from different years without discounting gives their true value.", false, "You must discount each payment to the same date first."],
+    ["The discount factor for 1 year at 10% is about 0.909.", true, "1 ÷ 1.10 ≈ 0.909."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

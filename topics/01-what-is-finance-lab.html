@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body class="lab">
+<body class="lab" data-lab="t01">
 <header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 1 · Practice Lab</span></div></header>
 
 <main class="wrap">
@@ -336,72 +336,8 @@
   </div>
 </main>
 
+<script src="../assets/lab.js"></script>
 <script>
-  const $ = id => document.getElementById(id);
-  const inr = (n, d = 0) => (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const signed = (n, d = 0) => (n >= 0 ? "+" : "−") + "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const pct = (x, d = 1) => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(d) + "%";
-  const cls = n => n > 0 ? "v pos" : n < 0 ? "v neg" : "v";
-  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const kv = rows => rows.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
-
-  // Simple SVG line chart
-  function lineChart(series, { w = 640, h = 200, hlines = [], colors = ["var(--accent)"], dots = [], pad = 12 } = {}) {
-    const all = series.flat().concat(hlines.map(l => l.y));
-    let lo = Math.min(...all), hi = Math.max(...all);
-    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
-    const n = Math.max(...series.map(s => s.length)) - 1 || 1;
-    const X = i => pad + i / n * (w - 2 * pad), Y = v => h - pad - (v - lo) / (hi - lo) * (h - 2 * pad);
-    const hl = hlines.map(l => `<line x1="0" x2="${w}" y1="${Y(l.y)}" y2="${Y(l.y)}" style="stroke:${l.color};stroke-dasharray:6 5;stroke-width:1.5"/>`).join("");
-    const pl = series.map((s, k) => `<polyline fill="none" style="stroke:${colors[k % colors.length]};stroke-width:2.2;stroke-linejoin:round" points="${s.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}"/>`).join("");
-    const dt = dots.map(d => `<circle cx="${X(d.i)}" cy="${Y(d.v)}" r="5" style="fill:${d.color}"/>`).join("");
-    return `<svg class="chart" viewBox="0 0 ${w} ${h}">${hl}${pl}${dt}</svg>`;
-  }
-
-  // Reusable "pick the right category" game
-  function classifier(boxId, scoreId, items, choices) {
-    function render() {
-      let right = 0, done = 0;
-      $(scoreId).textContent = "0 / 0";
-      const order = shuffle(items.map((_, i) => i));
-      $(boxId).innerHTML = order.map((i, n) => `
-        <div class="scen" data-i="${i}">
-          <div>${n + 1}. ${items[i][0]}</div>
-          <div class="btn-row">${choices.map(([k, l]) => `<button class="ghost" data-a="${k}">${l}</button>`).join("")}</div>
-          <div class="fb"></div>
-        </div>`).join("");
-      $(boxId).querySelectorAll(".scen").forEach(card => card.querySelectorAll("button").forEach(btn => btn.onclick = () => {
-        const [, ans, why] = items[+card.dataset.i], ok = btn.dataset.a === ans;
-        card.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.a === ans) b.classList.add("right"); });
-        if (!ok) btn.classList.add("wrong");
-        card.classList.add("done");
-        card.querySelector(".fb").innerHTML = (ok ? "✅ Correct. " : "❌ Not quite. ") + why;
-        done++; if (ok) right++;
-        $(scoreId).textContent = `${right} / ${done}`;
-      }));
-    }
-    render();
-    return render;
-  }
-
-  /* ---------- Lab progress tracker ---------- */
-  const LAB_KEY = "qf-lab-t01";
-  let tried = new Set(JSON.parse(localStorage.getItem(LAB_KEY) || "[]"));
-  const acts = [...document.querySelectorAll(".lab-act")];
-  function labPaint() {
-    acts.forEach(s => s.classList.toggle("tried", tried.has(s.dataset.act)));
-    $("lab-count").textContent = `${tried.size} / ${acts.length}`;
-    $("lab-bar").style.width = (tried.size / acts.length * 100) + "%";
-  }
-  acts.forEach(s => {
-    const mark = () => { if (tried.has(s.dataset.act)) return; tried.add(s.dataset.act); localStorage.setItem(LAB_KEY, JSON.stringify([...tried])); labPaint(); };
-    s.addEventListener("click", e => { if (e.target.closest("button")) mark(); });
-    s.addEventListener("input", mark);
-  });
-  $("lab-reset").onclick = () => { tried = new Set(); localStorage.removeItem(LAB_KEY); labPaint(); };
-  labPaint();
-
   /* ---------- 1. Asset classes ---------- */
   const ac = classifier("ac", "ac-score", [
     ["100 shares of Tata Motors", "st", "A share is a slice of ownership in the company."],
@@ -706,41 +642,7 @@
     ["Gold is a commodity.", true, "It's a physical raw material."],
     ["A bank fixed deposit is usually riskier than a stock.", false, "Fixed deposits are among the safest investments. Stocks can fall a lot."]
   ];
-  let tfQ = [], tfI = 0, tfScore = 0, tfLeft = 60, tfTimer = null, tfMissed = [];
-  function tfPaint() {
-    $("tf-time").textContent = tfLeft + "s";
-    $("tf-bar").style.width = (tfLeft / 60 * 100) + "%";
-    $("tf-score").textContent = `${tfScore} / ${tfI}`;
-  }
-  function tfStart() {
-    tfQ = shuffle([...TF]); tfI = 0; tfScore = 0; tfLeft = 60; tfMissed = [];
-    clearInterval(tfTimer);
-    tfTimer = setInterval(() => { tfLeft--; tfPaint(); if (tfLeft <= 0) tfEnd(); }, 1000);
-    $("tf-start").hidden = true; $("tf-btns").hidden = false;
-    $("tf-fb").innerHTML = "";
-    $("tf-q").textContent = tfQ[0][0];
-    tfPaint();
-  }
-  function tfAnswer(a) {
-    if (!tfTimer) return;
-    const [t, ans, why] = tfQ[tfI];
-    if (a === ans) { tfScore++; $("tf-fb").innerHTML = "✅ Correct"; }
-    else { tfMissed.push(tfQ[tfI]); $("tf-fb").innerHTML = `❌ ${why}`; }
-    tfI++; tfPaint();
-    if (tfI >= tfQ.length) tfEnd(); else $("tf-q").textContent = tfQ[tfI][0];
-  }
-  function tfEnd() {
-    clearInterval(tfTimer); tfTimer = null; tfPaint();
-    $("tf-btns").hidden = true; $("tf-start").hidden = false; $("tf-start").textContent = "Play again";
-    const skipped = tfQ.length - tfI;
-    $("tf-q").innerHTML = `🏁 <strong>${tfScore} / ${tfQ.length}</strong> correct${skipped ? ` (${skipped} not answered in time)` : ""}${tfScore === tfQ.length ? " · Perfect! 🎉" : ""}`;
-    $("tf-fb").innerHTML = tfMissed.length
-      ? "<strong>Review the ones you missed:</strong><br>" + tfMissed.map(([t, ans, why]) => `• "${t}" → <strong>${ans ? "True" : "False"}</strong>. ${why}`).join("<br>")
-      : "";
-  }
-  $("tf-start").onclick = tfStart;
-  $("tf-t").onclick = () => tfAnswer(true);
-  $("tf-f").onclick = () => tfAnswer(false);
+  speedRound(TF);
 </script>
 <script src="../assets/ui.js"></script>
 </body>

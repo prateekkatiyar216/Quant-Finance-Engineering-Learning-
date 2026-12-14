@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 2: Time Value of Money &amp; Interest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 2</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Finance Foundations · Topic 2</span>
+  <h1>Time Value of Money &amp; Interest</h1>
+  <p class="lead">The single most important idea in finance: money today is worth more than the same money later. By the end of this lesson you'll be able to move any amount of money forward or backward in time, and you'll see why every pricing model a quant builds starts here.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">Why money has a time value</a></li>
+      <li><a href="#s2">Simple vs compound interest</a></li>
+      <li><a href="#s3">How often interest is added</a></li>
+      <li><a href="#s4">Present value: discounting</a></li>
+      <li><a href="#s5">Inflation and real returns</a></li>
+      <li><a href="#s6">Many cash flows: NPV, SIPs and EMIs</a></li>
+      <li><a href="#s7">Where quants use this</a></li>
+      <li><a href="#s8">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+  <div class="callout"><strong>🎮 7 hands-on activities</strong>Look for the <em>Try it</em> boxes and play with each one before reading on. Want even more? <a href="02-time-value-of-money-lab.html">Open the Practice Lab (15 more activities) →</a></div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. Why money has a time value</h2>
+  <p>Would you rather have ₹10,000 today or ₹10,000 a year from now? Almost everyone says <strong>today</strong>, and they're right. There are three reasons:</p>
+  <table>
+    <tr><th>Reason</th><th>What it means</th></tr>
+    <tr><td><strong>Opportunity cost</strong></td><td>Money you have today can be invested and earn interest. ₹10,000 in a bank at 8% becomes ₹10,800 in a year. Waiting means giving up that ₹800.</td></tr>
+    <tr><td><strong>Inflation</strong></td><td>Prices tend to rise. ₹10,000 next year will buy fewer things than ₹10,000 buys today.</td></tr>
+    <tr><td><strong>Risk</strong></td><td>A promise of future money might not be kept. Money in your hand is certain.</td></tr>
+  </table>
+  <p>So to compare money at different times, we need an <strong>interest rate</strong> (also called a <em>discount rate</em>): the "exchange rate" between money today and money in the future.</p>
+
+  <h3 class="try-title">⏳ Try it: today or later?</h3>
+  <div class="card widget">
+    <p style="margin-top:0">A friend offers you <strong>₹10,000 today</strong> or <strong>₹<span id="tl-x"></span> in one year</strong>.</p>
+    <div style="font-size:15px">Amount offered in one year</div>
+    <input type="range" id="tl-later" min="9000" max="13000" step="100" value="10500">
+    <div style="margin-top:10px;font-size:15px">Interest rate you could earn at the bank: <strong id="tl-r-v"></strong></div>
+    <input type="range" id="tl-r" min="0" max="15" step="0.5" value="8">
+    <div class="out">
+      <div class="stat"><div class="k">₹10,000 today, invested for a year, grows to</div><div class="v" id="tl-fv"></div></div>
+      <div class="stat"><div class="k">The later offer is worth, in today's money</div><div class="v" id="tl-pv"></div></div>
+    </div>
+    <div class="result" id="tl-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Notice that the answer depends on the interest rate. At 0%, ₹10,500 later beats ₹10,000 now. At 8%, it doesn't. <strong>The interest rate is what makes money at different times comparable.</strong></p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. Simple vs compound interest</h2>
+  <p>Say you invest a <strong>principal</strong> <code>P</code> at an interest rate <code>r</code> per year for <code>n</code> years.</p>
+  <p><strong>Simple interest</strong> pays interest only on the original amount. Every year you earn the same <code>P × r</code>:</p>
+  <div class="formula">FV = P × (1 + r × n)<small>₹10,000 at 8% for 10 years → 10,000 × (1 + 0.08 × 10) = ₹18,000</small></div>
+  <p><strong>Compound interest</strong> pays interest on the interest too. Each year's interest is added to the balance, and next year you earn interest on the bigger balance:</p>
+  <div class="formula">FV = P × (1 + r)<sup>n</sup><small>₹10,000 at 8% for 10 years → 10,000 × 1.08<sup>10</sup> = ₹21,589.25</small></div>
+  <p><strong>FV</strong> stands for <em>future value</em>, what the money grows to. Here compounding earned an extra ₹3,589 for doing nothing different. Over long periods the gap becomes enormous. That's why compounding is sometimes called the "eighth wonder of the world".</p>
+  <div class="callout"><strong>Rates are decimals in formulas</strong>8% is written as 0.08, so (1 + r) = 1.08. Getting this wrong (using 8 instead of 0.08) is the most common beginner mistake, both on paper and in code.</div>
+
+  <h3 class="try-title">🏁 Try it: simple vs compound race</h3>
+  <div class="card widget">
+    <label>Principal (₹) <input type="number" id="sc-p" value="10000" min="0" step="1000"></label>
+    <div style="margin-top:10px;font-size:15px">Interest rate: <strong id="sc-r-v"></strong></div>
+    <input type="range" id="sc-r" min="1" max="20" step="0.5" value="8">
+    <div style="margin-top:10px;font-size:15px">Years: <strong id="sc-n-v"></strong></div>
+    <input type="range" id="sc-n" min="1" max="40" step="1" value="10">
+    <div id="sc-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--good)"></span>Compound interest <span class="sw" style="background:var(--faint)"></span>Simple interest</div>
+    <div class="out">
+      <div class="stat"><div class="k">Simple interest gives</div><div class="v" id="sc-s"></div></div>
+      <div class="stat"><div class="k">Compound interest gives</div><div class="v pos" id="sc-c"></div></div>
+      <div class="stat"><div class="k">Extra from compounding</div><div class="v pos" id="sc-gap"></div></div>
+    </div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Experiment: set 30+ years. Simple interest is a straight line. Compound interest curves upward, and the curve gets steeper every year.</p>
+
+  <h3>The Rule of 72</h3>
+  <p>A handy shortcut: money doubles in roughly <strong>72 ÷ (interest rate in %)</strong> years. At 8%, that's 72 ÷ 8 = 9 years (the exact answer is 9.006). At 6%, about 12 years. Traders use it for quick mental math.</p>
+
+  <!-- 3 -->
+  <h2 id="s3">3. How often interest is added</h2>
+  <p>Banks often quote an annual rate but add interest more frequently: every 6 months, every quarter, every month or even every day. If a rate <code>r</code> is compounded <code>m</code> times a year, each period pays <code>r / m</code>:</p>
+  <div class="formula">FV = P × (1 + r/m)<sup>m × n</sup></div>
+  <p>More frequent compounding means slightly more money, because interest starts earning interest sooner. To compare offers fairly, we convert everything to an <strong>effective annual rate (EAR)</strong>, the rate that would give the same result if compounded just once a year:</p>
+  <div class="formula">EAR = (1 + r/m)<sup>m</sup> − 1<small>12% compounded monthly → 1.01<sup>12</sup> − 1 = 12.68% per year</small></div>
+  <p>Push it to the limit: compound every instant. This is <strong>continuous compounding</strong>, and it uses the number <em>e</em> ≈ 2.71828:</p>
+  <div class="formula">FV = P × e<sup>r × t</sup><small>12% continuously compounded → e<sup>0.12</sup> − 1 = 12.75% per year</small></div>
+  <div class="callout"><strong>Why quants love e</strong>Continuous compounding makes the math much cleaner: growth rates simply add up over time. That's why it appears in almost every derivatives pricing model, including Black–Scholes (Topic 15). When you see <code>e<sup>−rT</sup></code> in a formula, it is just "discount back over time T".</div>
+
+  <h3 class="try-title">🔁 Try it: compounding frequency</h3>
+  <div class="card widget">
+    <div style="font-size:15px">₹1,00,000 for one year at a quoted rate of <strong id="cf-r-v"></strong></div>
+    <input type="range" id="cf-r" min="1" max="30" step="0.5" value="12">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Compounded</th><th class="num">Periods per year</th><th class="num">Value after 1 year</th><th class="num">Effective annual rate</th></tr></thead>
+      <tbody id="cf-body"></tbody>
+    </table></div>
+    <p id="cf-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Present value: discounting</h2>
+  <p>Compounding moves money <em>forward</em> in time. <strong>Discounting</strong> moves it <em>backward</em>. It answers: "what is a future amount worth today?" Just flip the compounding formula around:</p>
+  <div class="formula">PV = FV ÷ (1 + r)<sup>n</sup><small>₹1,00,000 received in 5 years, at 8% → 1,00,000 ÷ 1.08<sup>5</sup> = ₹68,058.32</small></div>
+  <p>That ₹68,058 is the <strong>present value (PV)</strong>. If you invested ₹68,058 today at 8%, you'd have exactly ₹1,00,000 in 5 years. So the two are equally good.</p>
+  <p>The number <code>1 ÷ (1 + r)<sup>n</sup></code> is called the <strong>discount factor</strong>. It's the value today of ₹1 received in <code>n</code> years. Two rules to remember:</p>
+  <ul>
+    <li>The <strong>further away</strong> the money, the <strong>less</strong> it's worth today.</li>
+    <li>The <strong>higher the rate</strong>, the <strong>less</strong> future money is worth today.</li>
+  </ul>
+
+  <h3 class="try-title">⏪ Try it: what's future money worth today?</h3>
+  <div class="card widget">
+    <label>Amount in the future (₹) <input type="number" id="pv-fv" value="100000" min="0" step="10000"></label>
+    <div style="margin-top:10px;font-size:15px">Discount rate: <strong id="pv-r-v"></strong></div>
+    <input type="range" id="pv-r" min="0" max="20" step="0.5" value="8">
+    <div style="margin-top:10px;font-size:15px">Years until you receive it: <strong id="pv-n-v"></strong></div>
+    <input type="range" id="pv-n" min="0" max="40" step="1" value="5">
+    <div class="hbar" id="pv-bar"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>Present value (worth today) <span class="sw" style="background:var(--surface-2)"></span>Lost to waiting</div>
+    <div class="out">
+      <div class="stat"><div class="k">Present value</div><div class="v" id="pv-pv"></div></div>
+      <div class="stat"><div class="k">Discount factor</div><div class="v" id="pv-df"></div></div>
+      <div class="stat"><div class="k">"Cost" of waiting</div><div class="v neg" id="pv-cost"></div></div>
+    </div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Experiment: set 30 years at 12%. A promise of ₹1,00,000 is worth only about ₹3,338 today. That's why long-term promises are so sensitive to interest rates.</p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. Inflation and real returns</h2>
+  <p><strong>Inflation</strong> is the rate at which prices rise. If inflation is 6%, a ₹150 meal today costs about ₹159 next year. Your money's <em>purchasing power</em> (what it can buy) shrinks.</p>
+  <p>The interest rate your bank quotes is the <strong>nominal</strong> rate. What actually matters is the <strong>real</strong> rate, how much more <em>stuff</em> you can buy:</p>
+  <div class="formula">real rate = (1 + nominal) ÷ (1 + inflation) − 1 ≈ nominal − inflation<small>FD paying 7%, inflation 5% → 1.07 ÷ 1.05 − 1 = 1.90% (shortcut: about 2%)</small></div>
+  <p>If inflation is higher than your interest rate, the real return is <strong>negative</strong>: your balance goes up, but it buys less each year.</p>
+
+  <h3 class="try-title">🍛 Try it: the shrinking rupee</h3>
+  <div class="card widget">
+    <label>Price of a meal today (₹) <input type="number" id="in-p" value="150" min="1" step="10"></label>
+    <label>Your FD's interest rate (%) <input type="number" id="in-fd" value="7" min="0" step="0.5"></label>
+    <div style="margin-top:10px;font-size:15px">Inflation: <strong id="in-i-v"></strong> a year</div>
+    <input type="range" id="in-i" min="0" max="15" step="0.5" value="6">
+    <div style="margin-top:10px;font-size:15px">Years ahead: <strong id="in-n-v"></strong></div>
+    <input type="range" id="in-n" min="1" max="40" step="1" value="20">
+    <div id="in-chart"></div>
+    <div class="out">
+      <div class="stat"><div class="k">Meal price then</div><div class="v neg" id="in-future"></div></div>
+      <div class="stat"><div class="k">Meals ₹10,000 buys today → then</div><div class="v" id="in-meals"></div></div>
+      <div class="stat"><div class="k">Your FD's real return</div><div class="v" id="in-real"></div></div>
+    </div>
+    <p id="in-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Many cash flows: NPV, SIPs and EMIs</h2>
+  <p>Real decisions involve many payments at different times. A <strong>cash flow</strong> is any money in (+) or out (−) at a certain time. To value a stream of them, discount each one back to today and add them up. When you include the upfront cost, the total is the <strong>net present value (NPV)</strong>:</p>
+  <div class="formula">NPV = CF<sub>0</sub> + CF<sub>1</sub>/(1+r) + CF<sub>2</sub>/(1+r)<sup>2</sup> + … + CF<sub>n</sub>/(1+r)<sup>n</sup></div>
+  <p>Example: a machine costs ₹100 lakh today and earns ₹30 lakh a year for 5 years. At a 10% discount rate, NPV = −100 + 30/1.1 + 30/1.1² + … + 30/1.1⁵ = <strong>+₹13.72 lakh</strong>. A positive NPV means the project earns more than 10%, so it's worth doing. Negative NPV means you'd do better just investing at 10%.</p>
+  <p>The discount rate that makes NPV exactly zero is called the <strong>internal rate of return (IRR)</strong>. For this machine it's about 15.2%.</p>
+
+  <h3>Equal payments: annuities</h3>
+  <p>When the payments are equal and regular, the stream is called an <strong>annuity</strong>. You meet two every day in India:</p>
+  <ul>
+    <li><strong>SIP</strong> (systematic investment plan): you invest a fixed amount every month. Its future value is <code>PMT × ((1 + r)<sup>n</sup> − 1) ÷ r</code>.</li>
+    <li><strong>EMI</strong> (equated monthly instalment): you repay a loan in equal monthly payments. The EMI is the payment whose present value equals the loan amount:</li>
+  </ul>
+  <div class="formula">EMI = P × r ÷ (1 − (1 + r)<sup>−n</sup>)<small>r = monthly rate (annual ÷ 12), n = number of months. ₹10 lakh at 9% for 5 years → EMI ₹20,758</small></div>
+
+  <h3 class="try-title">🏠 Try it: EMI calculator</h3>
+  <div class="card widget">
+    <label>Loan amount (₹) <input type="number" id="emi-p" value="1000000" min="0" step="100000"></label>
+    <div style="margin-top:10px;font-size:15px">Interest rate: <strong id="emi-r-v"></strong> a year</div>
+    <input type="range" id="emi-r" min="1" max="20" step="0.25" value="9">
+    <div style="margin-top:10px;font-size:15px">Loan length: <strong id="emi-n-v"></strong></div>
+    <input type="range" id="emi-n" min="1" max="30" step="1" value="5">
+    <div class="out">
+      <div class="stat"><div class="k">Monthly EMI</div><div class="v" id="emi-emi"></div></div>
+      <div class="stat"><div class="k">Total you repay</div><div class="v" id="emi-tot"></div></div>
+      <div class="stat"><div class="k">Total interest</div><div class="v neg" id="emi-int"></div></div>
+    </div>
+    <div class="bars" id="emi-bars"></div>
+    <div class="axis-labels"><span>Year 1</span><span id="emi-last"></span></div>
+    <div class="legend"><span class="sw" style="background:var(--bad)"></span>Interest part of the year's EMIs <span class="sw" style="background:var(--accent)"></span>Principal (loan) repaid</div>
+    <p id="emi-note" style="font-size:14px;color:var(--muted);margin-bottom:0"></p>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Notice that every bar is the same height (same EMI), but the red interest part is biggest at the start and shrinks every year. Try a 20-year loan: then the early EMIs are mostly interest, because you pay interest on a large balance for a long time.</p>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Where quants use this</h2>
+  <p>Time value of money isn't just for loans. It's the foundation of nearly all of quant finance:</p>
+  <table>
+    <tr><th>Where</th><th>How time value shows up</th></tr>
+    <tr><td><strong>Bond pricing</strong> (Topic 9)</td><td>A bond's price is the present value of its coupons and final repayment.</td></tr>
+    <tr><td><strong>Stock valuation</strong> (Topic 10)</td><td>A company is worth the present value of its future cash flows (a "DCF" model).</td></tr>
+    <tr><td><strong>Derivatives</strong> (Topics 11–17)</td><td>Option prices are the <em>discounted</em> expected payoff, using <code>e<sup>−rT</sup></code>.</td></tr>
+    <tr><td><strong>Yield curves</strong></td><td>Banks build a curve of discount factors for every date. Quant developers write the code that builds and stores it.</td></tr>
+  </table>
+  <p>Here's the core idea in Python. You'll write code like this in Topic 4:</p>
+<pre class="code"><span class="k">def</span> present_value(cash_flows, r):
+    <span class="c"># cash_flows[0] is today, cash_flows[1] is in 1 year, ...</span>
+    <span class="k">return</span> sum(cf / (<span class="n">1</span> + r) ** t <span class="k">for</span> t, cf <span class="k">in</span> enumerate(cash_flows))
+
+print(present_value([<span class="n">-100</span>, <span class="n">30</span>, <span class="n">30</span>, <span class="n">30</span>, <span class="n">30</span>, <span class="n">30</span>], <span class="n">0.10</span>))  <span class="c"># 13.72 → positive NPV</span></pre>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>Money today is worth more than money later because of <strong>opportunity cost</strong>, <strong>inflation</strong> and <strong>risk</strong>.</li>
+      <li>Compounding moves money forward: <code>FV = P(1 + r)<sup>n</sup></code>. Discounting moves it back: <code>PV = FV / (1 + r)<sup>n</sup></code>.</li>
+      <li>More frequent compounding gives slightly more. Compare offers using the <strong>effective annual rate</strong>. Continuous compounding uses <code>e<sup>rt</sup></code>.</li>
+      <li><strong>Real return ≈ nominal return − inflation.</strong></li>
+      <li>To value many cash flows, discount each one and add them up: <strong>NPV</strong>. Positive NPV = worth doing.</li>
+      <li>SIPs and EMIs are <strong>annuities</strong>: equal payments at regular intervals.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Win the lottery choice, start a SIP early vs late, hunt for the IRR, escape a credit-card debt trap, price your first bond and more.</div>
+    </div>
+    <a class="btn" href="02-time-value-of-money-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="01-what-is-finance.html"><div class="k">← Previous</div><div class="t">What Is Finance?</div></a>
+    <div class="nav-card next disabled"><div class="k">Next · coming soon</div><div class="t">Returns &amp; Risk →</div></div>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t02";
+  window.QUIZ = [
+    { q: "Why is ₹100 today worth more than ₹100 a year from now?",
+      options: ["Because banks charge fees on old money", "Because money today can be invested to earn interest (and prices tend to rise)", "Because the government prints new notes every year", "It isn't. They are worth exactly the same."],
+      answer: 1, explain: "Today's money can earn a return (opportunity cost), and inflation erodes future money's purchasing power. Future money also carries the risk of not being paid." },
+    { q: "You invest ₹1,000 at 10% <em>simple</em> interest for 3 years. How much do you have at the end?",
+      options: ["₹1,030", "₹1,300", "₹1,331", "₹3,000"],
+      answer: 1, explain: "Simple interest: 1,000 × (1 + 0.10 × 3) = ₹1,300. You earn ₹100 every year on the original amount." },
+    { q: "Same ₹1,000 at 10%, but <em>compounded</em> annually for 3 years?",
+      options: ["₹1,300", "₹1,310", "₹1,331", "₹1,400"],
+      answer: 2, explain: "1,000 × 1.10³ = ₹1,331. The extra ₹31 is interest earned on earlier interest." },
+    { q: "What is the present value of ₹1,210 received in 2 years, if the interest rate is 10%?",
+      options: ["₹1,000", "₹1,010", "₹1,089", "₹1,210"],
+      answer: 0, explain: "PV = 1,210 ÷ 1.10² = 1,210 ÷ 1.21 = ₹1,000. Check: ₹1,000 invested at 10% grows to ₹1,210 in 2 years." },
+    { q: "If the discount rate goes <em>up</em>, what happens to the present value of a fixed future payment?",
+      options: ["It goes up", "It goes down", "It stays the same", "It becomes negative"],
+      answer: 1, explain: "PV = FV ÷ (1 + r)ⁿ. A bigger r means a bigger divisor, so a smaller PV. This is why bond prices fall when interest rates rise." },
+    { q: "Using the Rule of 72, roughly how long does money take to double at 6% a year?",
+      options: ["6 years", "8 years", "12 years", "72 years"],
+      answer: 2, explain: "72 ÷ 6 = 12 years. (The exact answer is 11.9 years.)" },
+    { q: "A loan is quoted at 12% a year, compounded monthly. What is its effective annual rate?",
+      options: ["Exactly 12%", "Slightly more than 12% (about 12.68%)", "1% a year", "144%"],
+      answer: 1, explain: "EAR = (1 + 0.12/12)¹² − 1 = 1.01¹² − 1 ≈ 12.68%. Monthly compounding adds interest on interest within the year." },
+    { q: "Which formula gives the future value with <em>continuous</em> compounding?",
+      options: ["P × (1 + r × t)", "P × (1 + r)ᵗ", "P × eʳᵗ", "P ÷ (1 + r)ᵗ"],
+      answer: 2, explain: "Continuous compounding uses e: FV = P × e^(rt). It's the version used throughout derivatives pricing." },
+    { q: "Your FD pays 8% and inflation is 6%. What is your real return, roughly?",
+      options: ["About 14%", "About 8%", "About 2%", "About −2%"],
+      answer: 2, explain: "Real ≈ nominal − inflation = 8% − 6% = 2%. Exactly: 1.08 ÷ 1.06 − 1 = 1.89%." },
+    { q: "A project has a <em>positive</em> NPV at a 10% discount rate. What does that tell you?",
+      options: ["It will definitely make money", "It earns more than 10%, so it adds value", "It earns less than 10%", "Its cash flows are all positive"],
+      answer: 1, explain: "Positive NPV means the cash flows are worth more today than the cost, i.e. the project beats the 10% you could earn elsewhere." },
+    { q: "In the early years of a home loan, most of each EMI goes toward…",
+      options: ["Paying off the principal", "Interest", "Taxes", "An equal split of both"],
+      answer: 1, explain: "Interest is charged on the outstanding balance, which is largest at the start. So early EMIs are mostly interest, and later ones are mostly principal." },
+    { q: "What is the one-year discount factor at 5%?",
+      options: ["0.05", "0.952", "1.05", "0.95 exactly"],
+      answer: 1, explain: "Discount factor = 1 ÷ 1.05 ≈ 0.952. ₹1 received in a year is worth about 95.2 paise today." }
+  ];
+
+  /* ---------- 1. Today or later ---------- */
+  function tlUpdate() {
+    const later = +$("tl-later").value, r = +$("tl-r").value / 100;
+    const fv = 10000 * (1 + r), pv = later / (1 + r);
+    $("tl-x").textContent = later.toLocaleString("en-IN");
+    $("tl-r-v").textContent = (r * 100).toFixed(1) + "%";
+    $("tl-fv").textContent = inr(fv);
+    $("tl-pv").textContent = inr(pv);
+    $("tl-pv").className = pv > 10000 + 0.5 ? "v pos" : pv < 10000 - 0.5 ? "v neg" : "v";
+    $("tl-msg").innerHTML = Math.abs(fv - later) < 0.5
+      ? `🤝 <strong>It's a tie.</strong> ₹10,000 invested at ${(r * 100).toFixed(1)}% becomes exactly ₹${later.toLocaleString("en-IN")}. You'd be equally happy either way.`
+      : later > fv
+      ? `⏳ <strong>Take the later offer.</strong> ₹${later.toLocaleString("en-IN")} next year beats the ${inr(fv)} you'd get by investing ₹10,000 today. In today's money, it's worth ${inr(pv)}, more than ₹10,000.`
+      : `💰 <strong>Take the money today.</strong> Invested at ${(r * 100).toFixed(1)}%, it becomes ${inr(fv)}, more than the ₹${later.toLocaleString("en-IN")} offered later. In today's money, the later offer is only worth ${inr(pv)}.`;
+  }
+  ["tl-later", "tl-r"].forEach(id => $(id).addEventListener("input", tlUpdate));
+  tlUpdate();
+
+  /* ---------- 2. Simple vs compound ---------- */
+  function scUpdate() {
+    const P = Math.max(0, +$("sc-p").value || 0), r = +$("sc-r").value / 100, n = +$("sc-n").value;
+    $("sc-r-v").textContent = (r * 100).toFixed(1) + "%";
+    $("sc-n-v").textContent = n;
+    const simple = Array.from({ length: n + 1 }, (_, t) => P * (1 + r * t));
+    const comp = Array.from({ length: n + 1 }, (_, t) => P * (1 + r) ** t);
+    $("sc-chart").innerHTML = lineChart([simple, comp], { colors: ["var(--faint)", "var(--good)"], yfmt: v => inr(v) });
+    $("sc-s").textContent = inr(simple[n]);
+    $("sc-c").textContent = inr(comp[n]);
+    $("sc-gap").textContent = "+" + inr(comp[n] - simple[n]);
+  }
+  ["sc-p", "sc-r", "sc-n"].forEach(id => $(id).addEventListener("input", scUpdate));
+  scUpdate();
+
+  /* ---------- 3. Compounding frequency ---------- */
+  function cfUpdate() {
+    const r = +$("cf-r").value / 100;
+    $("cf-r-v").textContent = (r * 100).toFixed(1) + "%";
+    const rows = [["Once a year", 1], ["Every 6 months", 2], ["Every quarter", 4], ["Every month", 12], ["Every day", 365], ["Continuously", Infinity]];
+    $("cf-body").innerHTML = rows.map(([name, m]) => {
+      const g = m === Infinity ? Math.exp(r) : (1 + r / m) ** m;
+      return `<tr${m === Infinity ? ' class="hl"' : ""}><td>${name}</td><td class="num">${m === Infinity ? "∞" : m}</td><td class="num">${inr(100000 * g, 2)}</td><td class="num">${((g - 1) * 100).toFixed(3)}%</td></tr>`;
+    }).join("");
+    const gap = 100000 * (Math.exp(r) - 1 - r);
+    $("cf-note").innerHTML = `Going from yearly to continuous compounding adds just ${inr(gap, 2)} on ₹1,00,000. The gain is real but has a limit. Compounding faster and faster approaches <code>e<sup>r</sup></code>, it doesn't grow forever.`;
+  }
+  $("cf-r").addEventListener("input", cfUpdate);
+  cfUpdate();
+
+  /* ---------- 4. Present value ---------- */
+  function pvUpdate() {
+    const FV = Math.max(0, +$("pv-fv").value || 0), r = +$("pv-r").value / 100, n = +$("pv-n").value;
+    $("pv-r-v").textContent = (r * 100).toFixed(1) + "%";
+    $("pv-n-v").textContent = n;
+    const df = 1 / (1 + r) ** n, pv = FV * df;
+    $("pv-pv").textContent = inr(pv, 2);
+    $("pv-df").textContent = df.toFixed(4);
+    $("pv-cost").textContent = inr(FV - pv, 2);
+    const w = df * 100;
+    $("pv-bar").innerHTML = `<div style="width:${w}%;background:var(--accent)">${w > 22 ? "PV " + inr(pv) : ""}</div><div style="width:${100 - w}%;color:var(--muted)">${100 - w > 22 ? "waiting costs " + inr(FV - pv) : ""}</div>`;
+  }
+  ["pv-fv", "pv-r", "pv-n"].forEach(id => $(id).addEventListener("input", pvUpdate));
+  pvUpdate();
+
+  /* ---------- 5. Inflation ---------- */
+  function inUpdate() {
+    const p = Math.max(1, +$("in-p").value || 1), fd = (+$("in-fd").value || 0) / 100, i = +$("in-i").value / 100, n = +$("in-n").value;
+    $("in-i-v").textContent = (i * 100).toFixed(1) + "%";
+    $("in-n-v").textContent = n;
+    const prices = Array.from({ length: n + 1 }, (_, t) => p * (1 + i) ** t), future = prices[n];
+    $("in-chart").innerHTML = lineChart([prices], { colors: ["var(--bad)"], yfmt: v => inr(v) });
+    $("in-future").textContent = inr(future);
+    $("in-meals").textContent = `${Math.floor(10000 / p)} → ${Math.floor(10000 / future)}`;
+    const real = (1 + fd) / (1 + i) - 1;
+    $("in-real").textContent = pct(real, 2);
+    $("in-real").className = cls(real);
+    $("in-note").innerHTML = `In ${n} years the meal costs ${(future / p).toFixed(2)}× as much. ` + (real < 0
+      ? `<strong class="neg">Your FD loses to inflation:</strong> the balance grows, but it buys ${(-real * 100).toFixed(2)}% less each year.`
+      : `Your FD beats inflation by ${(real * 100).toFixed(2)}% a year, so your purchasing power slowly grows.`);
+  }
+  ["in-p", "in-fd", "in-i", "in-n"].forEach(id => $(id).addEventListener("input", inUpdate));
+  inUpdate();
+
+  /* ---------- 6. EMI ---------- */
+  function emiUpdate() {
+    const P = Math.max(0, +$("emi-p").value || 0), R = +$("emi-r").value / 100, yrs = +$("emi-n").value;
+    $("emi-r-v").textContent = (R * 100).toFixed(2) + "%";
+    $("emi-n-v").textContent = yrs + (yrs === 1 ? " year" : " years");
+    const r = R / 12, n = yrs * 12, emi = P * r / (1 - (1 + r) ** -n);
+    let bal = P; const years = [];
+    for (let y = 0; y < yrs; y++) {
+      let int = 0, prin = 0;
+      for (let m = 0; m < 12; m++) { const it = bal * r; int += it; prin += emi - it; bal -= emi - it; }
+      years.push([int, prin]);
+    }
+    $("emi-emi").textContent = inr(emi);
+    $("emi-tot").textContent = inr(emi * n);
+    $("emi-int").textContent = inr(emi * n - P);
+    $("emi-last").textContent = "Year " + yrs;
+    $("emi-bars").innerHTML = P > 0 ? years.map(([i, p], k) =>
+      `<div class="bar" style="height:100%;background:var(--bad)" title="Year ${k + 1}: interest ${inr(i)}, principal ${inr(p)}"><div class="base" style="height:${p / (i + p) * 100}%"></div></div>`).join("") : "";
+    const [i1, p1] = years[0];
+    $("emi-note").innerHTML = P > 0 ? `In year 1, <strong>${(i1 / (i1 + p1) * 100).toFixed(0)}%</strong> of what you pay is interest. Over the whole loan you pay ${inr(emi * n - P)} in interest, which is ${((emi * n - P) / P * 100).toFixed(0)}% of the amount borrowed.` : "";
+  }
+  ["emi-p", "emi-r", "emi-n"].forEach(id => $(id).addEventListener("input", emiUpdate));
+  emiUpdate();
+
+  /* ---------- 7. Flashcards ---------- */
+  let CARDS = [
+    ["Time value of money", "Money today is worth more than the same amount later"],
+    ["Principal", "The original amount invested or borrowed"],
+    ["Simple interest", "Interest paid only on the original principal"],
+    ["Compound interest", "Interest earned on both principal and past interest"],
+    ["Future value (FV)", "What money today grows to: P(1 + r)ⁿ"],
+    ["Present value (PV)", "What future money is worth today: FV / (1 + r)ⁿ"],
+    ["Discounting", "Moving money backward in time to find its value today"],
+    ["Discount factor", "Value today of ₹1 received later: 1 / (1 + r)ⁿ"],
+    ["Effective annual rate", "The once-a-year rate equal to a more frequently compounded rate"],
+    ["Continuous compounding", "Interest added every instant: P × eʳᵗ"],
+    ["Rule of 72", "Doubling time ≈ 72 ÷ interest rate (%)"],
+    ["Inflation", "The rate at which prices rise over time"],
+    ["Real return", "Return after inflation ≈ nominal − inflation"],
+    ["NPV", "Sum of all discounted cash flows, including the cost today"],
+    ["IRR", "The discount rate that makes NPV equal zero"],
+    ["Annuity", "Equal payments at regular intervals, like a SIP or an EMI"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>
