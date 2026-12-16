@@ -1,5 +1,10 @@
 // Shared quiz engine + progress tracking (saved in your browser's localStorage).
 // Each topic page defines: window.TOPIC_ID and window.QUIZ = [{ q, options: [...], answer: index, explain }]
+// A long assessment can also set window.QUIZ_OPTS (all optional):
+//   passTitle, passMsg          wording of the result card when you pass
+//   draftKey                    localStorage key used to save unfinished answers
+//   parts: [{ name, short, href }]   headings and a score per part. Each question then has part: index.
+// With QUIZ_OPTS set, blank answers trigger a warning and the answers are locked after submitting.
 
 const PROGRESS_KEY = "qf-progress";
 
@@ -35,6 +40,8 @@ function renderQuiz(containerId) {
   const box = document.getElementById(containerId);
   if (!box || !window.QUIZ) return;
   const QUIZ = window.QUIZ, total = QUIZ.length, LETTERS = "ABCDEFGH";
+  const OPTS = window.QUIZ_OPTS || null, parts = OPTS && OPTS.parts;
+  let warned = false, locked = false;
 
   box.innerHTML = `
     <div class="quiz-progress">
@@ -42,6 +49,7 @@ function renderQuiz(containerId) {
       <div class="progress-bar"><div id="qp-bar"></div></div>
     </div>
     ${QUIZ.map((item, i) => `
+      ${parts && (i === 0 || QUIZ[i - 1].part !== item.part) ? `<h2 class="quiz-part" id="part-${item.part + 1}">${parts[item.part].name}</h2>` : ""}
       <div class="q" id="q${i}">
         <div class="qnum">QUESTION ${i + 1} OF ${total}</div>
         <div class="qtext">${item.q}</div>
@@ -51,8 +59,8 @@ function renderQuiz(containerId) {
         <div class="explain">${item.explain}</div>
       </div>`).join("")}
     <div class="btn-row">
-      <button class="primary" id="checkBtn">Check my answers</button>
-      <button class="ghost" id="resetBtn">↺ Try again</button>
+      <button class="primary" id="checkBtn">${OPTS ? "Submit my answers" : "Check my answers"}</button>
+      <button class="ghost" id="resetBtn">↺ ${OPTS ? "Start again" : "Try again"}</button>
     </div>
     <div id="scoreOut"></div>`;
 
@@ -65,16 +73,41 @@ function renderQuiz(containerId) {
   box.querySelectorAll(".q").forEach(qEl => qEl.addEventListener("change", () => {
     qEl.querySelectorAll("label.opt").forEach(l => l.classList.toggle("selected", l.querySelector("input").checked));
     updateProgress();
+    if (OPTS && OPTS.draftKey) {
+      const draft = QUIZ.map((_, i) => { const c = box.querySelector(`input[name=q${i}]:checked`); return c ? Number(c.value) : null; });
+      localStorage.setItem(OPTS.draftKey, JSON.stringify(draft));
+    }
+    if (OPTS) { warned = false; document.getElementById("scoreOut").innerHTML = ""; }
   }));
 
+  // Restore unfinished answers
+  if (OPTS && OPTS.draftKey) {
+    let draft = [];
+    try { draft = JSON.parse(localStorage.getItem(OPTS.draftKey)) || []; } catch { /* ignore a damaged draft */ }
+    draft.forEach((v, i) => {
+      const input = v === null ? null : box.querySelector(`input[name=q${i}][value="${v}"]`);
+      if (input) { input.checked = true; input.closest("label").classList.add("selected"); }
+    });
+    updateProgress();
+  }
+
   document.getElementById("checkBtn").onclick = () => {
+    if (locked) return;
+    const blank = QUIZ.map((_, i) => i).filter(i => !box.querySelector(`input[name=q${i}]:checked`));
+    if (OPTS && blank.length && !warned) {
+      warned = true;
+      document.getElementById("scoreOut").innerHTML = `<div class="callout"><strong>You have ${blank.length} unanswered question${blank.length > 1 ? "s" : ""}</strong>Go to <a href="#q${blank[0]}">question ${blank[0] + 1}</a>, or press <em>Submit my answers</em> again to finish anyway. Blank answers count as wrong.</div>`;
+      return;
+    }
     let score = 0, unanswered = 0;
+    const tally = (parts || []).map(() => [0, 0]);   // [right, total] for each part
     QUIZ.forEach((item, i) => {
       const qEl = document.getElementById("q" + i);
       const picked = qEl.querySelector("input:checked");
       const right = picked && Number(picked.value) === item.answer;
       if (!picked) unanswered++;
       if (right) score++;
+      if (parts) { tally[item.part][1]++; if (right) tally[item.part][0]++; }
       qEl.classList.remove("is-right", "is-wrong");
       qEl.classList.add("answered", right ? "is-right" : "is-wrong");
       qEl.querySelectorAll("label.opt").forEach((lab, j) => {
@@ -86,9 +119,9 @@ function renderQuiz(containerId) {
 
     const pct = Math.round((score / total) * 100);
     const [title, msg, color] =
-      pct >= 80 ? ["🎉 Topic complete!", "Great job. You're ready for the next topic.", "var(--good)"]
-    : pct >= 50 ? ["👍 Nice progress", "Re-read the sections you missed (see the 💡 explanations), then try again.", "var(--warn)"]
-    :             ["📚 Keep going", "Review the lesson and activities once more, then try again. You've got this.", "var(--bad)"];
+      pct >= 80 ? [OPTS?.passTitle || "🎉 Topic complete!", OPTS?.passMsg || "Great job. You're ready for the next topic.", "var(--good)"]
+    : pct >= 50 ? ["👍 Nice progress", (OPTS ? "You need 80% to pass. Revise your weakest parts below, then try again." : "Re-read the sections you missed (see the 💡 explanations), then try again."), "var(--warn)"]
+    :             ["📚 Keep going", `Review the lesson${OPTS ? "s" : ""} and activities once more, then try again. You've got this.`, "var(--bad)"];
 
     const out = document.getElementById("scoreOut");
     out.innerHTML = `
@@ -98,7 +131,17 @@ function renderQuiz(containerId) {
           <div class="t">${title}</div>
           <div class="m">You got <strong>${score} of ${total}</strong> right${unanswered ? ` (${unanswered} left blank)` : ""}. ${msg}</div>
         </div>
-      </div>`;
+      </div>
+      ${parts ? `<div class="card"><strong>Your score by part</strong>${parts.map((p, k) => {
+        const [r, n] = tally[k], weak = r / n < 0.8;
+        return `<div class="part-row"><span>${weak ? "📖" : "✅"} ${p.short}</span><div class="progress-bar"><div style="width:${r / n * 100}%"></div></div><b>${r}/${n}</b>${p.href ? `<a href="${p.href}">${weak ? "Revise this" : "Open lesson"}</a>` : "<span></span>"}</div>`;
+      }).join("")}<p style="font-size:14px;color:var(--muted);margin-bottom:0">Scroll up to see the explanation for every question.</p></div>` : ""}`;
+    if (OPTS) {   // lock the answers, because the explanations are now visible
+      locked = true;
+      box.querySelectorAll("input").forEach(i => i.disabled = true);
+      document.getElementById("checkBtn").disabled = true;
+      if (OPTS.draftKey) localStorage.removeItem(OPTS.draftKey);
+    }
     requestAnimationFrame(() => requestAnimationFrame(() => out.querySelector(".ring").style.setProperty("--p", pct)));
     out.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -107,6 +150,8 @@ function renderQuiz(containerId) {
   };
 
   document.getElementById("resetBtn").onclick = () => {
+    if (OPTS && !locked && box.querySelector("input:checked") && !confirm("Clear all your answers and start again?")) return;
+    if (OPTS && OPTS.draftKey) localStorage.removeItem(OPTS.draftKey);
     renderQuiz(containerId);
     box.scrollIntoView({ behavior: "smooth" });
   };

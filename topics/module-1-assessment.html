@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1 Assessment: Finance Foundations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-time="⏱ About 60 minutes">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 1 · Assessment</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Finance Foundations</span>
+  <h1>Module 1 Assessment</h1>
+  <p class="lead">50 questions covering everything in Module 1. They're new questions, and many ask you to use an idea rather than just remember it. Score 80% (40 out of 50) to complete the module.</p>
+
+  <div class="card">
+    <strong>Before you start</strong>
+    <ul style="margin:10px 0 0">
+      <li>There's <strong>no time limit</strong>. Your answers are saved in this browser, so you can stop and come back later.</li>
+      <li>Keep <strong>pen, paper and a calculator</strong> handy, or use the Python scratchpad below.</li>
+      <li>You'll see the explanations and your <strong>score for each topic</strong> only after you submit all your answers.</li>
+      <li>You can retake it as often as you like. Your best score is kept.</li>
+    </ul>
+  </div>
+
+  <div class="card toc">
+    <strong>The five parts</strong>
+    <ol>
+      <li><a href="#part-1">Markets &amp; assets (12)</a></li>
+      <li><a href="#part-2">Time value of money (12)</a></li>
+      <li><a href="#part-3">Returns &amp; risk (12)</a></li>
+      <li><a href="#part-4">Python for finance (10)</a></li>
+      <li><a href="#part-5">Putting it together (4)</a></li>
+    </ol>
+  </div>
+
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">🐍 Open the Python scratchpad (optional)</summary>
+    <p style="font-size:15px;color:var(--muted)">Use it as a calculator. The first run needs an internet connection.</p>
+    <div id="pad"></div>
+  </details>
+
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="04-python-for-finance.html"><div class="k">← Previous</div><div class="t">Python for Finance</div></a>
+    <a class="nav-card next" href="../index.html"><div class="k">Back to</div><div class="t">Learning path →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script src="../assets/pyrun.js"></script>
+<script>
+  window.TOPIC_ID = "m1";
+  window.QUIZ_OPTS = {
+    passTitle: "🎓 Module 1 complete!",
+    passMsg: "Excellent work. You've built a solid foundation, and you're ready for Module 2: The Math Toolkit.",
+    draftKey: "qf-draft-m1",
+    parts: [
+      { name: "Part 1: Markets & assets", short: "Markets & assets", href: "01-what-is-finance.html" },
+      { name: "Part 2: Time value of money", short: "Time value of money", href: "02-time-value-of-money.html" },
+      { name: "Part 3: Returns & risk", short: "Returns & risk", href: "03-returns-and-risk.html" },
+      { name: "Part 4: Python for finance", short: "Python for finance", href: "04-python-for-finance.html" },
+      { name: "Part 5: Putting it together", short: "Putting it together", href: "" }
+    ]
+  };
+  window.QUIZ = [
+    /* ===== Part 1: Markets & assets ===== */
+    { part: 0, q: "You buy a 5-year bond issued by a steel company. What is your relationship to the company?",
+      options: ["You own part of it", "You have lent it money", "You are its customer", "You have insured it"],
+      answer: 1, explain: "A bond is a loan. You receive interest (coupons) and your money back at the end, but you own no part of the company." },
+    { part: 0, q: "A company goes bankrupt and its assets are sold. Who is paid first?",
+      options: ["Stockholders, because they own the company", "Everyone receives an equal share", "Bondholders, before any stockholder", "Whoever invested the earliest"],
+      answer: 2, explain: "Lenders are paid before owners. Stockholders only get whatever is left, which is often nothing." },
+    { part: 0, q: "A stock's bid is ₹249.50 and its ask is ₹250.10. You buy one share immediately with a market order. What do you pay?",
+      options: ["₹250.10", "₹249.50", "₹249.80", "₹0.60"],
+      answer: 0, explain: "Buying immediately means paying the ask, the lowest price any seller will accept right now." },
+    { part: 0, q: "Bid ₹99.00, ask ₹101.00. What is the spread as a percentage of the mid price?",
+      options: ["0.5%", "1%", "1.5%", "2%"],
+      answer: 3, explain: "Spread = 101 − 99 = ₹2. Mid price = ₹100. So 2 ÷ 100 = 2%." },
+    { part: 0, q: "The sell side of an order book shows 100 shares at ₹50.00 and 200 shares at ₹50.20. You send a market order to buy 200 shares. What average price do you pay?",
+      options: ["₹50.00", "₹50.10", "₹50.20", "₹50.13"],
+      answer: 1, explain: "You buy 100 at ₹50.00, then 100 at ₹50.20, so the average is ₹50.10. Paying more than the best price is called slippage." },
+    { part: 0, q: "A stock's best ask is ₹485. You place an order to buy, but only at ₹480 or lower. What happens?",
+      options: ["You buy at ₹485 immediately, because that's the best available price", "The exchange cancels your order, because ₹480 is below the ask", "Your order waits in the book until a seller accepts ₹480", "You buy at ₹482.50, halfway between the two prices"],
+      answer: 2, explain: "This is a limit order. It protects your price, but the trade may never happen." },
+    { part: 0, q: "An airline signs a contract today that fixes the price of its fuel for next year. What is it doing?",
+      options: ["Hedging: reducing a risk it already has", "Speculating: taking on new risk for profit", "Market making: earning the spread", "Arbitrage: making a risk-free profit"],
+      answer: 0, explain: "The airline must buy fuel anyway, so it's already exposed to the price. Fixing the price removes that uncertainty." },
+    { part: 0, q: "How does a market maker mainly earn money?",
+      options: ["By predicting which companies will grow and holding them for years", "By collecting the dividends on every share it handles", "By charging the exchange a fee for each new listing", "By buying at the bid and selling at the ask, many times a day"],
+      answer: 3, explain: "Market makers always quote both prices and earn the spread. In exchange, they provide liquidity and carry the risk of holding stock while prices move." },
+    { part: 0, q: "Which of these suggests that a stock is highly liquid?",
+      options: ["Its price has risen every month this year without a single fall", "It has a tight spread and many shares waiting at each price", "It pays a larger dividend than other companies in its industry", "A few large investors own nearly all of it and rarely sell"],
+      answer: 1, explain: "Liquidity means you can trade large amounts quickly without moving the price much. It says nothing about whether the price will rise." },
+    { part: 0, q: "Which of these is a derivative?",
+      options: ["A gold bar kept in a bank locker on your behalf", "A share in a gold-mining company that pays dividends", "A contract whose payment depends on the price of gold", "A bank deposit that pays a fixed rate for 3 months"],
+      answer: 2, explain: "A derivative's value comes from another asset. The contract depends on the gold price, but you don't own any gold." },
+    { part: 0, q: "Which task belongs most clearly to a quant <em>developer</em>?",
+      options: ["Building a fast, reliable system that prices thousands of trades", "Persuading wealthy clients to open accounts with the bank", "Writing the rules that every bank and broker must follow", "Deciding which companies are allowed to list on the exchange"],
+      answer: 0, explain: "Quant developers build the software: pricing libraries, data pipelines, backtesters and trading systems." },
+    { part: 0, q: "A risky asset and a safe asset both have an expected return of 7%. Most investors dislike risk. What is likely to happen?",
+      options: ["Investors buy the risky one, so its price rises until it becomes safe", "Nothing, because investors only care that the expected returns are equal", "The safe asset's price falls until it has the same risk as the other one", "The risky one's price falls until it offers a higher expected return"],
+      answer: 3, explain: "Nobody wants extra risk for no reward. A lower price today means a higher expected return, and that extra is the risk premium." },
+
+    /* ===== Part 2: Time value of money ===== */
+    { part: 1, q: "You put ₹20,000 in a scheme paying 6% <em>simple</em> interest a year. What do you have after 4 years?",
+      options: ["₹21,200", "₹25,250", "₹24,800", "₹44,800"],
+      answer: 2, explain: "20,000 × (1 + 0.06 × 4) = 20,000 × 1.24 = ₹24,800. (₹25,250 would be roughly the compound answer.)" },
+    { part: 1, q: "You invest ₹20,000 at 10% a year, <em>compounded</em> annually. What do you have after 3 years?",
+      options: ["₹26,620", "₹26,000", "₹22,000", "₹60,000"],
+      answer: 0, explain: "20,000 × 1.10³ = 20,000 × 1.331 = ₹26,620." },
+    { part: 1, q: "At a 10% discount rate, what is ₹13,310 received in 3 years worth today?",
+      options: ["₹9,317", "₹10,000", "₹11,000", "₹17,716"],
+      answer: 1, explain: "13,310 ÷ 1.10³ = 13,310 ÷ 1.331 = ₹10,000." },
+    { part: 1, q: "What is the 2-year discount factor at a rate of 25% a year?",
+      options: ["0.50", "0.75", "1.5625", "0.64"],
+      answer: 3, explain: "1 ÷ 1.25² = 1 ÷ 1.5625 = 0.64. So ₹1 in two years is worth 64 paise today." },
+    { part: 1, q: "An investment doubles in about 9 years. Roughly what yearly return did it earn?",
+      options: ["6%", "9%", "8%", "11%"],
+      answer: 2, explain: "Use the Rule of 72 backwards: 72 ÷ 9 = 8% a year." },
+    { part: 1, q: "A bank quotes 12% a year, compounded <em>quarterly</em>. What is the effective annual rate?",
+      options: ["About 12.55%", "Exactly 12%", "About 3%", "About 48%"],
+      answer: 0, explain: "Each quarter pays 3%, and 1.03⁴ − 1 = 12.55%. Interest starts to earn interest within the year." },
+    { part: 1, q: "₹1,000 grows at 5% a year, <em>continuously</em> compounded, for 10 years. Which calculation is right?",
+      options: ["1,000 × 1.05 × 10", "1,000 × e<sup>0.5</sup> ≈ ₹1,649", "1,000 × e<sup>50</sup>", "1,000 ÷ e<sup>0.5</sup> ≈ ₹607"],
+      answer: 1, explain: "FV = P × e^(rt), and r × t = 0.05 × 10 = 0.5. The last option discounts instead of compounding." },
+    { part: 1, q: "Your salary rises 4% in a year when inflation is 7%. What happened to your purchasing power?",
+      options: ["It rose by about 4%", "It rose by about 11%", "It stayed the same", "It fell by about 3%"],
+      answer: 3, explain: "1.04 ÷ 1.07 − 1 ≈ −2.8%. You have more rupees, but they buy less." },
+    { part: 1, q: "A project costs ₹100 lakh today and pays a single ₹121 lakh in 2 years. What is its NPV at a 10% discount rate?",
+      options: ["+₹21 lakh", "+₹10 lakh", "₹0", "−₹21 lakh"],
+      answer: 2, explain: "121 ÷ 1.10² = 100, and 100 − 100 = 0. The project earns exactly 10%, so 10% is its IRR." },
+    { part: 1, q: "A project's NPV is +₹5 lakh at a 10% discount rate and −₹3 lakh at 14%. What can you say about its IRR?",
+      options: ["It lies between 10% and 14%", "It is below 10%", "It is above 14%", "It is exactly 12%"],
+      answer: 0, explain: "The IRR makes the NPV zero. The NPV changes sign between 10% and 14%, so the IRR is somewhere in between, but not necessarily in the middle." },
+    { part: 1, q: "You take the same home loan over 25 years instead of 15, at the same interest rate. What changes?",
+      options: ["The EMI is higher and the total interest is lower", "The EMI is lower and the total interest is higher", "Both are lower", "Nothing, because the rate is the same"],
+      answer: 1, explain: "Spreading the repayments makes each one smaller, but you owe money for longer, so you pay more interest overall." },
+    { part: 1, q: "If you can earn 8% a year, which of these is worth the most today?",
+      options: ["₹10,500 in 1 year", "₹11,500 in 2 years", "₹12,400 in 3 years", "₹10,000 today"],
+      answer: 3, explain: "The present values are ₹9,722, ₹9,859, ₹9,844 and ₹10,000. Compare amounts only after moving them to the same date." },
+
+    /* ===== Part 3: Returns & risk ===== */
+    { part: 2, q: "You buy a share at ₹400, receive a ₹30 dividend and sell at ₹380. What is your total return?",
+      options: ["−5%", "+7.5%", "+2.5%", "+12.5%"],
+      answer: 2, explain: "(380 − 400 + 30) ÷ 400 = 10 ÷ 400 = +2.5%. The dividend more than covered the fall in price." },
+    { part: 2, q: "A fund falls 60%. What gain does it need to get back to its starting value?",
+      options: ["60%", "150%", "120%", "100%"],
+      answer: 1, explain: "₹100 falls to ₹40. Going from 40 to 100 is a gain of 60 ÷ 40 = 150%." },
+    { part: 2, q: "A stock returns +10%, +10% and −20% in three years. What is its total return?",
+      options: ["−3.2%", "0%", "+3.2%", "−20%"],
+      answer: 0, explain: "1.1 × 1.1 × 0.8 = 0.968, which is −3.2%. Simple returns multiply rather than add." },
+    { part: 2, q: "A stock's <em>log</em> returns on three days are +5%, −2% and +3%. What is its total log return?",
+      options: ["About 2%", "About 5.9%", "You can't tell without the prices", "Exactly 6%"],
+      answer: 3, explain: "Log returns simply add up: 5 − 2 + 3 = 6%. That's why quants like them." },
+    { part: 2, q: "A price falls from ₹200 to ₹100. What is its log return?",
+      options: ["−50%", "About −69.3%", "−100%", "About −40.5%"],
+      answer: 1, explain: "ln(100 ÷ 200) = ln(0.5) ≈ −0.693. The simple return is −50%." },
+    { part: 2, q: "₹50,000 grows to ₹66,550 in 3 years. What is the CAGR?",
+      options: ["11.0%", "33.1%", "10%", "5.5%"],
+      answer: 2, explain: "66,550 ÷ 50,000 = 1.331, and 1.331^(1/3) − 1 = 10%. Dividing 33.1% by 3 ignores compounding." },
+    { part: 2, q: "A fund has an arithmetic average return of 15% and a volatility of 30%. Roughly what is its long-run growth rate?",
+      options: ["About 10.5%", "About 15%", "About 19.5%", "About 0%"],
+      answer: 0, explain: "Average − ½ × volatility² = 0.15 − ½ × 0.09 = 0.105. The missing 4.5% is volatility drag." },
+    { part: 2, q: "A stock has an annual volatility of 24%. Roughly what is its <em>daily</em> volatility (252 trading days)?",
+      options: ["0.1%", "2%", "6%", "1.5%"],
+      answer: 3, explain: "Divide by √252 ≈ 16: 24% ÷ 16 = 1.5%." },
+    { part: 2, q: "An index averages 10% a year with 15% volatility. If returns are normally distributed, about 68% of years fall between…",
+      options: ["10% and 25%", "−5% and +25%", "−20% and +40%", "0% and 20%"],
+      answer: 1, explain: "One volatility either side of the average: 10 − 15 = −5% and 10 + 15 = +25%. About 95% of years fall between −20% and +40%." },
+    { part: 2, q: "A fund returned 14% with 20% volatility. The risk-free rate is 6%. What is its Sharpe ratio?",
+      options: ["0.70", "1.00", "0.40", "0.30"],
+      answer: 2, explain: "(14 − 6) ÷ 20 = 0.40. Forgetting to subtract the risk-free rate would give 0.70." },
+    { part: 2, q: "A portfolio's value over time is 80, 120, 90, 110, 60, 130. What is its maximum drawdown?",
+      options: ["−50%", "−25%", "−45%", "−54%"],
+      answer: 0, explain: "The highest value before the low is 120, and it falls to 60: −50%. The peak of 130 came later, so it doesn't count." },
+    { part: 2, q: "A risk model assumes that returns follow a perfect bell curve, but the real market has fat tails. What's the danger?",
+      options: ["It overestimates the chance of huge losses", "It can't calculate an average", "It only works for bonds", "It underestimates the chance of huge losses"],
+      answer: 3, explain: "With fat tails, extreme days happen far more often than the bell curve says. The model looks fine until the day it matters most." },
+
+    /* ===== Part 4: Python ===== */
+    { part: 3, q: "<code>p = [50, 52, 51, 55]</code>. What is <code>p[-2]</code>?",
+      options: ["52", "51", "55", "An error"],
+      answer: 1, explain: "Negative positions count from the end: p[-1] is 55 and p[-2] is 51." },
+    { part: 3, q: "<code>p = [50, 52, 51, 55]</code>. What is <code>p[:2]</code>?",
+      options: ["[50, 52, 51]", "[51, 55]", "[50, 52]", "[52, 51]"],
+      answer: 2, explain: "With no start, the slice begins at position 0. It stops before position 2." },
+    { part: 3, q: "What does this print?<pre class=\"code\">value = 100\nfor year in range(3):\n    value = value * 1.1\nprint(round(value, 1))</pre>",
+      options: ["133.1", "130.0", "110.0", "121.0"],
+      answer: 0, explain: "range(3) runs the loop 3 times, so the value is 100 × 1.1³ = 133.1. It's compound interest written as a loop." },
+    { part: 3, q: "<code>prices</code> is a NumPy array. Which line gives all the simple daily returns?",
+      options: ["<code>prices[:-1] / prices[1:] - 1</code>", "<code>prices - prices[0]</code>", "<code>np.log(prices)</code>", "<code>prices[1:] / prices[:-1] - 1</code>"],
+      answer: 3, explain: "Today (all but the first) divided by yesterday (all but the last), minus 1. The first option has them upside down." },
+    { part: 3, q: "Which line loads a CSV file into a pandas DataFrame?",
+      options: ["<code>df = np.load_csv(\"prices.csv\")</code>", "<code>df = pd.read_csv(\"prices.csv\")</code>", "<code>df = plt.open(\"prices.csv\")</code>", "<code>df = csv(\"prices.csv\")</code>"],
+      answer: 1, explain: "pd.read_csv does the job. Add index_col and parse_dates to use the dates as row labels." },
+    { part: 3, q: "What does <code>df.iloc[-1]</code> give you?",
+      options: ["The last column", "The first row", "The last row", "The table without its last row"],
+      answer: 2, explain: "iloc selects rows by position, and −1 is the last one." },
+    { part: 3, q: "You calculate <code>price.rolling(20).mean()</code> on a column with no missing prices. How many values at the start are <code>NaN</code>?",
+      options: ["19", "0", "20", "1"],
+      answer: 0, explain: "The first full window of 20 prices is complete on day 20, so the first 19 days have no value." },
+    { part: 3, q: "This should print about 10800, but prints 90000. What's the bug?<pre class=\"code\">principal = 10000\nrate = 8\nprint(principal * (1 + rate))</pre>",
+      options: ["<code>principal</code> should be in quotes", "<code>*</code> should be <code>**</code>", "<code>print</code> needs a return", "<code>rate</code> should be 0.08"],
+      answer: 3, explain: "8% must be written as the decimal 0.08. No error appears, so you only notice if you check that the answer makes sense." },
+    { part: 3, q: "<code>signal</code> is calculated from each day's closing price. Why do you multiply by <code>signal.shift(1)</code> rather than <code>signal</code> when testing a strategy?",
+      options: ["So the code runs faster when there are many years of prices", "So each day's trade uses only what was known the day before", "So weekends and holidays are removed before the calculation", "So the simple returns are converted to log returns first"],
+      answer: 1, explain: "Without the shift, you'd trade on a closing price you couldn't have known yet. That's look-ahead bias." },
+    { part: 3, q: "<code>r</code> is a pandas Series of daily simple returns. Which line gives the growth of ₹1 over time?",
+      options: ["<code>r.cumsum()</code>", "<code>r.mean() * len(r)</code>", "<code>(1 + r).cumprod()</code>", "<code>r.cummax()</code>"],
+      answer: 2, explain: "Simple returns multiply over time, so you need a running product of (1 + r)." },
+
+    /* ===== Part 5: Putting it together ===== */
+    { part: 4, q: "What does this print?<pre class=\"code\">def mystery(r, cfs):\n    return sum(cf / (1 + r) ** t for t, cf in enumerate(cfs))\n\nprint(round(mystery(0.10, [-100, 55, 60.5]), 2))</pre>",
+      options: ["15.5", "100.0", "−84.5", "0.0"],
+      answer: 3, explain: "It's an NPV function: −100 + 55 ÷ 1.1 + 60.5 ÷ 1.21 = −100 + 50 + 50 = 0. So this investment's IRR is 10%." },
+    { part: 4, q: "The risk-free rate is 6%. Fund A returned 15% with 25% volatility. Fund B returned 11% with 10% volatility. Which statement is right?",
+      options: ["A is the better fund on every possible measure", "B earned more extra return per unit of risk", "Both funds used their risk equally well", "B must have had the bigger maximum drawdown"],
+      answer: 1, explain: "Sharpe ratios: A = 9 ÷ 25 = 0.36, and B = 5 ÷ 10 = 0.50. A had the higher return, but B used its risk more efficiently." },
+    { part: 4, q: "An investment earns exactly 1% every month for a year, while inflation is 6%. Roughly what is the real return for the year?",
+      options: ["6.3%", "12.7%", "6.0%", "18.7%"],
+      answer: 0, explain: "The year's return is 1.01¹² − 1 = 12.68%. Adjusting for inflation: 1.1268 ÷ 1.06 − 1 ≈ 6.3%. This question needed compounding <em>and</em> real returns." },
+    { part: 4, q: "Your new trading strategy shows a Sharpe ratio of 9 and no losing months in ten years of past data. What should you do first?",
+      options: ["Invest all your savings before others find it", "Add leverage to increase the return", "Look for a bug, such as look-ahead bias", "Publish the result immediately"],
+      answer: 2, explain: "Results this good are almost always a mistake. Check for future information leaking in, missing trading costs and bad data before you believe it." }
+  ];
+
+  pyBox("pad", { code: String.raw`
+# Change this line to work out whatever you need
+print(1000 * 1.05 ** 3)
+` });
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

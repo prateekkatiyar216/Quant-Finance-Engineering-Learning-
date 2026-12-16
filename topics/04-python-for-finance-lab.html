@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 4 Practice Lab: Python for Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="lab" data-lab="t04">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 4 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Topic 4 · Practice Lab</span>
+  <h1>Practice Lab: Python for Finance</h1>
+  <p class="lead">15 extra hands-on activities for Topic 4. Seven of them run real Python, and most of those check your answer. All prices here are simulated.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser. The activities marked 🐍 need an internet connection the first time you press Run.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Predict the output</a></li>
+      <li><a href="#a2">Slice it right</a></li>
+      <li><a href="#a3">🐍 Bug hunt</a></li>
+      <li><a href="#a4">🐍 Write a future value function</a></li>
+      <li><a href="#a5">🐍 Write an NPV function</a></li>
+      <li><a href="#a6">🐍 Log returns in one line</a></li>
+      <li><a href="#a7">🐍 Loop vs NumPy race</a></li>
+      <li><a href="#a8">Which tool for the job?</a></li>
+      <li><a href="#a9">Put the lines in order</a></li>
+      <li><a href="#a10">Filter a table</a></li>
+      <li><a href="#a11">The time-travel strategy</a></li>
+      <li><a href="#a12">The missing data doctor</a></li>
+      <li><a href="#a13">🐍 Simulate 1,000 futures</a></li>
+      <li><a href="#a14">🐍 Write a max drawdown function</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Predict the output</h2>
+    <p>Be the computer. What does each program print? Work it out before you click.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Choose the output</span><strong id="po-score">0 / 0</strong></div>
+      <div id="po"></div>
+      <div class="btn-row"><button class="ghost" id="po-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Reading code line by line and tracking each variable in your head is the most useful debugging skill there is.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Slice it right</h2>
+    <p>Some prices are highlighted. Which slice picks out exactly those?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>The small numbers are positions</span><span>Score: <strong id="sg-score">0 / 0</strong></span></div>
+      <div class="cells" id="sg-cells"></div>
+      <div class="btn-row mono-btns" id="sg-btns"></div>
+      <div class="result" id="sg-msg"></div>
+      <div class="btn-row"><button class="ghost" id="sg-next">Next one</button></div>
+    </div>
+    <p class="takeaway">Start is included and stop isn't. For positive positions, stop − start tells you how many items you get.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. 🐍 Bug hunt</h2>
+    <p>Each program below has one bug. Some crash, and some quietly give a wrong answer. Find it, fix it and press Run to check.</p>
+    <div class="card widget">
+      <div class="btn-row" id="bug-tabs" style="margin-top:0;margin-bottom:14px"></div>
+      <p id="bug-text" style="font-size:15px"></p>
+      <div id="bug-box"></div>
+    </div>
+    <p class="takeaway">Three of these four bugs don't produce an error message. Always check a result against a rough estimate in your head.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. 🐍 Write a future value function</h2>
+    <p>From Topic 2: <code>FV = P × (1 + r)ⁿ</code>. Complete the function so it <em>returns</em> the answer for any inputs.</p>
+    <div class="card widget"><div id="fv-box"></div></div>
+    <p class="takeaway">Once it's a function, you can reuse it a thousand times without retyping the formula, and fix a mistake in just one place.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. 🐍 Write an NPV function</h2>
+    <p>Discount each cash flow back to today and add them up. <code>cash_flows[0]</code> is today, <code>cash_flows[1]</code> is in one year, and so on. The machine from Topic 2 should give ₹13.72 lakh.</p>
+    <div class="card widget"><div id="npv-box"></div></div>
+    <p class="takeaway"><code>enumerate</code> gives you the position and the value together. Here, the position is the number of years.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. 🐍 Log returns in one line</h2>
+    <p>Use NumPy to calculate every log return at once, with no loop. <code>np.log()</code> is the natural logarithm.</p>
+    <div class="card widget"><div id="lr-box"></div></div>
+    <p class="takeaway">The sum of the log returns, converted back with <code>np.exp(…) − 1</code>, is exactly the total return. That's the property you saw in Topic 3.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. 🐍 Loop vs NumPy race</h2>
+    <p>Calculate one million returns twice: first with a loop, then with NumPy. Guess how many times faster NumPy will be before you press Run.</p>
+    <div class="card widget"><div id="race-box"></div></div>
+    <p class="takeaway">NumPy hands the whole job to fast compiled code. The exact speed-up depends on your computer and browser, so run it a few times.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Which tool for the job?</h2>
+    <p>Pick the most natural tool for each task.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Choose a tool</span><strong id="wt-score">0 / 0</strong></div>
+      <div id="wt"></div>
+      <div class="btn-row"><button class="ghost" id="wt-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Dates and names → pandas. Pure number crunching → NumPy. Pictures → matplotlib. The logic that ties it together → plain Python.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. Put the lines in order</h2>
+    <p>The lines of a working program have been shuffled. Click them in the right order to rebuild it.</p>
+    <div class="card widget">
+      <div class="btn-row" id="or-tabs" style="margin-top:0"><button class="ghost active" data-i="0">Annual volatility</button><button class="ghost" data-i="1">Maximum drawdown</button><button class="ghost" data-i="2">A price chart</button></div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:0">Available lines (click to add):</p>
+      <div class="btn-row mono-btns" id="or-pool" style="flex-direction:column;align-items:flex-start"></div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:0">Your program:</p>
+      <pre class="code" id="or-prog" style="min-height:60px"></pre>
+      <div class="btn-row"><button class="ghost" id="or-undo">↶ Undo last line</button><button class="ghost" id="or-reset">Start over</button></div>
+      <div class="result" id="or-msg"></div>
+    </div>
+    <p class="takeaway">You can only use something after it's been created. Ask of each line: what does this need, and has it been made yet?</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Filter a table</h2>
+    <p>pandas can pick out only the rows that pass a test. Build a filter and watch the rows light up.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Return at least: <strong id="ff-r-v"></strong></div>
+      <input type="range" id="ff-r" min="-4" max="4" step="0.5" value="1">
+      <div style="margin-top:10px;font-size:15px">Volume at least: <strong id="ff-v-v"></strong> lakh shares</div>
+      <input type="range" id="ff-v" min="0" max="12" step="1" value="6">
+      <div class="btn-row" id="ff-op"><button class="ghost" data-o="r">Return only</button><button class="ghost active" data-o="&amp;">Both (and)</button><button class="ghost" data-o="|">Either (or)</button></div>
+      <pre class="code" id="ff-code"></pre>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th class="num">return</th><th class="num">volume</th><th class="num">Passes?</th></tr></thead>
+        <tbody id="ff-body"></tbody>
+      </table></div>
+      <div class="result" id="ff-msg"></div>
+    </div>
+    <p class="takeaway">In pandas, use <code>&amp;</code> for "and" and <code>|</code> for "or", and put each condition in its own brackets. Forgetting the brackets is a classic source of confusing errors.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. The time-travel strategy</h2>
+    <p>"Buy when the stock is going up." Here are two versions of that idea, tested on a random simulated stock. They differ by just one small piece of code.</p>
+    <div class="card widget">
+      <div class="btn-row" id="la-mode" style="margin-top:0"><button class="ghost active" data-m="bad">Version 1</button><button class="ghost" data-m="good">Version 2</button></div>
+      <pre class="code" id="la-code"></pre>
+      <div id="la-chart"></div>
+      <div class="axis-labels" style="padding-left:13%"><span>Start</span><span>1 year</span><span>2 years</span></div>
+      <div class="legend"><span class="sw" style="background:var(--warn)"></span>Strategy <span class="sw" style="background:var(--faint)"></span>Buy and hold · value of ₹1,00,000</div>
+      <div class="out">
+        <div class="stat"><div class="k">Strategy's ending value</div><div class="v" id="la-s"></div></div>
+        <div class="stat"><div class="k">Buy and hold</div><div class="v" id="la-h"></div></div>
+      </div>
+      <div class="result" id="la-msg"></div>
+      <div class="btn-row"><button class="primary" id="la-new">🎲 New random stock</button></div>
+    </div>
+    <p class="takeaway">This is <strong>look-ahead bias</strong>, the most famous bug in quant trading. A missing <code>.shift(1)</code> can turn a useless idea into a fake fortune.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. The missing data doctor</h2>
+    <p>Three prices are missing from this week-and-a-half of data. Choose a treatment and see what it does to the returns.</p>
+    <div class="card widget">
+      <div class="btn-row mono-btns" id="md-btns" style="margin-top:0"><button class="ghost active" data-m="none">do nothing</button><button class="ghost" data-m="zero">p.fillna(0)</button><button class="ghost" data-m="ffill">p.ffill()</button><button class="ghost" data-m="drop">p.dropna()</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Day</th><th class="num">Original</th><th class="num">After treatment</th><th class="num">Return</th></tr></thead>
+        <tbody id="md-body"></tbody>
+      </table></div>
+      <div class="out">
+        <div class="stat"><div class="k">Number of returns</div><div class="v" id="md-n"></div></div>
+        <div class="stat"><div class="k">Daily volatility</div><div class="v" id="md-sd"></div></div>
+      </div>
+      <div class="result" id="md-msg"></div>
+    </div>
+    <p class="takeaway">There's no perfect treatment, only honest and dishonest ones. First ask <em>why</em> the data is missing: a holiday, a trading halt or a broken feed?</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. 🐍 Simulate 1,000 futures</h2>
+    <p>The "simulated futures" chart from Topic 3 takes only a few lines of NumPy. This is a <strong>Monte Carlo simulation</strong>, and you'll use it to price options in Topic 17. Change <code>vol</code> to 0.40 and see what happens to the chance of a loss.</p>
+    <div class="card widget"><div id="mc-box"></div></div>
+    <p class="takeaway">The <strong>seed</strong> fixes the random numbers, so you get the same result each time and others can check your work. Change it to see different futures.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. 🐍 Write a max drawdown function</h2>
+    <p>The final challenge. Complete the function so it returns the worst fall from a peak to a later low, as a negative decimal. It will be tested on several price lists.</p>
+    <div class="card widget"><div id="dd-box"></div></div>
+    <p class="takeaway">A common wrong answer is (lowest − highest) ÷ highest. It fails when the low comes <em>before</em> the high, because nobody lost money on the way up.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="04-python-for-finance.html"><div class="k">← Back to lesson</div><div class="t">Python for Finance</div></a>
+    <a class="nav-card next" href="04-python-for-finance.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 4 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script src="../assets/pyrun.js"></script>
+<script>
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tabs = (id, f) => $(id).querySelectorAll("button").forEach(b => b.onclick = () => { $(id).querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); f(b); });
+
+  /* ---------- 1. Predict the output ---------- */
+  const PO = [
+    ["x = 5\nx = x + 2\nprint(x * 2)", ["14", "10", "12"], 0, "x becomes 7, and 7 × 2 = 14. In code, x = x + 2 means \"update x\"."],
+    ["prices = [100, 102, 105]\nprint(prices[-1])", ["100", "105", "An error"], 1, "−1 means the last item."],
+    ["print(10 // 4, 10 / 4, 10 % 4)", ["2.5 2.5 0", "2 2 2", "2 2.5 2"], 2, "// divides and rounds down, / divides normally, and % gives the remainder."],
+    ["total = 0\nfor r in [1, 2, 3]:\n    total = total + r\nprint(total)", ["6", "3", "123"], 0, "The loop adds 1, then 2, then 3. The print isn't indented, so it runs once at the end."],
+    ["print(list(range(1, 4)))", ["[1, 2, 3, 4]", "[1, 2, 3]", "[0, 1, 2, 3]"], 1, "range stops before its second number, just like a slice."],
+    ["import numpy as np\nprint(np.array([1, 2]) * 2)", ["[1 2 1 2]", "An error", "[2 4]"], 2, "Arrays multiply each number. A plain list would have been repeated instead."],
+    ["print(0.1 + 0.2 == 0.3)", ["False", "True", "0.3"], 0, "Computers store decimals approximately: 0.1 + 0.2 is 0.30000000000000004."],
+    ["def double(x):\n    x * 2\n\nprint(double(5))", ["10", "None", "5"], 1, "There's no return, so the function hands back nothing. Python calls that None."]
+  ];
+  function poRender() {
+    let right = 0, done = 0;
+    $("po-score").textContent = "0 / 0";
+    $("po").innerHTML = PO.map(([code, opts], i) => `<div class="scen" data-i="${i}"><pre class="code">${esc(code)}</pre><div class="btn-row mono-btns">${opts.map((o, j) => `<button class="ghost" data-j="${j}">${o}</button>`).join("")}</div><div class="fb"></div></div>`).join("");
+    $("po").querySelectorAll(".scen").forEach(card => card.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      const [, , ans, why] = PO[+card.dataset.i], ok = +btn.dataset.j === ans;
+      card.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === ans) b.classList.add("right"); });
+      if (!ok) btn.classList.add("wrong");
+      card.classList.add("done");
+      card.querySelector(".fb").innerHTML = (ok ? "✅ Correct. " : "❌ Not quite. ") + why;
+      done++; if (ok) right++;
+      $("po-score").textContent = `${right} / ${done}`;
+    }));
+  }
+  $("po-reset").onclick = poRender;
+  poRender();
+
+  /* ---------- 2. Slice game ---------- */
+  let sgRight = 0, sgTries = 0;
+  function sgNew() {
+    const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), P = [100, 102, 101, 104, 103, 107, 105, 108];
+    const a = ri(1, 4), b = a + ri(2, 3), str = (x, y) => `prices[${x}:${y}]`, ans = str(a, b);
+    $("sg-cells").innerHTML = P.map((p, i) => `<div class="cell${i >= a && i < b ? " on" : ""}"><small>${i}</small>${p}</div>`).join("");
+    $("sg-msg").innerHTML = "";
+    $("sg-btns").innerHTML = shuffle([ans, str(a, b - 1), str(a + 1, b + 1), str(a, b + 1)]).map(o => `<button class="ghost">${o}</button>`).join("");
+    $("sg-btns").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      const ok = btn.textContent === ans;
+      sgTries++; if (ok) sgRight++;
+      $("sg-score").textContent = `${sgRight} / ${sgTries}`;
+      $("sg-btns").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.textContent === ans) x.classList.add("right"); });
+      if (!ok) btn.classList.add("wrong");
+      const [x, y] = btn.textContent.match(/\d+/g).map(Number);
+      $("sg-msg").innerHTML = ok ? `✅ Correct! It starts at ${a} and stops before ${b}, giving ${b - a} items.` : `❌ <code>${btn.textContent}</code> gives positions ${x} to ${y - 1}. The right answer is <code>${ans}</code>: the last highlighted position is ${b - 1}, so the stop is ${b}.`;
+    });
+  }
+  $("sg-next").onclick = sgNew;
+  sgNew();
+
+  /* ---------- 3. Bug hunt ---------- */
+  const BUGS = [
+    { name: "The giant fortune", text: "₹10,000 at 8% for 5 years should become about ₹14,693. This says ₹590 million.",
+      code: String.raw`
+principal = 10000
+rate = 8                 # 8% a year
+years = 5
+
+value = principal * (1 + rate) ** years
+print(f"₹{value:,.2f}")
+`, solution: String.raw`
+principal = 10000
+rate = 0.08              # 8% a year
+years = 5
+
+value = principal * (1 + rate) ** years
+print(f"₹{value:,.2f}")
+`, check: String.raw`
+assert close(value, 14693.280768, 0.01), "The answer should be about ₹14,693.28. How is 8% written as a decimal?"
+`, hint: "In formulas, 8% must be a decimal." },
+    { name: "The silent function", text: "The function works out the return, but the last line crashes. Why doesn't it receive the answer?",
+      code: String.raw`
+def simple_return(start, end):
+    result = end / start - 1
+
+r = simple_return(100, 110)
+print(f"Return: {r:.1%}")
+`, solution: String.raw`
+def simple_return(start, end):
+    result = end / start - 1
+    return result
+
+r = simple_return(100, 110)
+print(f"Return: {r:.1%}")
+`, check: String.raw`
+assert close(simple_return(100, 110), 0.10), "simple_return(100, 110) should give back 0.10."
+assert close(simple_return(200, 150), -0.25), "simple_return(200, 150) should give back -0.25."
+`, hint: "A function has to hand back its answer. One line is missing." },
+    { name: "The missing day", text: "Five prices should give four returns. This prints only three. There's no error message, but a day has been lost.",
+      code: String.raw`
+prices = [100, 102, 101, 104, 103]
+returns = []
+
+for i in range(2, len(prices)):
+    returns.append(prices[i] / prices[i - 1] - 1)
+
+print(len(returns), "returns")
+print([round(r, 4) for r in returns])
+`, solution: String.raw`
+prices = [100, 102, 101, 104, 103]
+returns = []
+
+for i in range(1, len(prices)):
+    returns.append(prices[i] / prices[i - 1] - 1)
+
+print(len(returns), "returns")
+print([round(r, 4) for r in returns])
+`, check: String.raw`
+assert len(returns) == 4, f"There should be 4 returns, but you have {len(returns)}."
+assert close(returns[0], 0.02) and close(returns[3], 103 / 104 - 1), "The first return should be +2% and the last about -0.96%."
+`, hint: "Which position should the loop start from? The first return compares positions 1 and 0." },
+    { name: "The scary stock", text: "TECH's annual volatility should be around 28%. This says it's over 400%.",
+      code: String.raw`
+import pandas as pd
+
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+r = df["TECH"].pct_change().dropna()
+
+annual_vol = r.std() * 252
+print(f"Annual volatility: {annual_vol:.1%}")
+`, solution: String.raw`
+import pandas as pd
+
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+r = df["TECH"].pct_change().dropna()
+
+annual_vol = r.std() * 252 ** 0.5
+print(f"Annual volatility: {annual_vol:.1%}")
+`, check: String.raw`
+assert close(annual_vol, df["TECH"].pct_change().std() * 252 ** 0.5, 1e-4), "Not yet. How does risk grow with time?"
+`, hint: "Remember the √time rule. The square root of 252 is <code>252 ** 0.5</code>." }
+  ];
+  const bugDone = new Set();
+  $("bug-tabs").innerHTML = BUGS.map((b, i) => `<button class="ghost${i ? "" : " active"}" data-i="${i}">${b.name}</button>`).join("");
+  function bugShow(i) {
+    $("bug-text").innerHTML = BUGS[i].text;
+    pyBox("bug-box", { ...BUGS[i], onPass: () => { bugDone.add(i); $("bug-tabs").children[i].textContent = "✓ " + BUGS[i].name; } });
+  }
+  tabs("bug-tabs", b => bugShow(+b.dataset.i));
+  bugShow(0);
+
+  /* ---------- 4. Future value ---------- */
+  pyBox("fv-box", { code: String.raw`
+def future_value(principal, rate, years):
+    # rate is a decimal: 0.08 means 8%
+    return 0        # <-- write the formula here
+
+print(future_value(10000, 0.08, 10))     # should be about 21589.25
+`, solution: String.raw`
+def future_value(principal, rate, years):
+    # rate is a decimal: 0.08 means 8%
+    return principal * (1 + rate) ** years
+
+print(future_value(10000, 0.08, 10))     # should be about 21589.25
+`, hint: "Power is <code>**</code>, not <code>^</code>. Use the names in the brackets: principal, rate and years.", check: String.raw`
+assert future_value(1000, 0.10, 2) is not None, "Your function doesn't return anything. Start the line with return."
+assert not close(future_value(1000, 0.10, 2), 1200, 0.01), "That's simple interest. Use a power so the interest compounds."
+assert close(future_value(1000, 0.10, 2), 1210, 0.01), "future_value(1000, 0.10, 2) should be 1210."
+assert close(future_value(500, 0.0, 7), 500), "At a 0% rate the money shouldn't grow."
+assert close(future_value(10000, 0.08, 10), 21589.2499727, 0.01), "future_value(10000, 0.08, 10) should be about 21589.25."
+` });
+
+  /* ---------- 5. NPV ---------- */
+  pyBox("npv-box", { code: String.raw`
+def npv(rate, cash_flows):
+    total = 0
+    for t, cf in enumerate(cash_flows):
+        total = total + cf        # <-- this forgets to discount. Fix it.
+    return total
+
+machine = [-100, 30, 30, 30, 30, 30]     # in lakh rupees
+print(round(npv(0.10, machine), 2))      # should be 13.72
+`, solution: String.raw`
+def npv(rate, cash_flows):
+    total = 0
+    for t, cf in enumerate(cash_flows):
+        total = total + cf / (1 + rate) ** t
+    return total
+
+machine = [-100, 30, 30, 30, 30, 30]     # in lakh rupees
+print(round(npv(0.10, machine), 2))      # should be 13.72
+`, hint: "Present value = cf ÷ (1 + rate)ᵗ. Today is t = 0, and anything to the power 0 is 1, so today's cash flow isn't changed.", check: String.raw`
+m = [-100, 30, 30, 30, 30, 30]
+assert not close(npv(0.10, m), 50), "You're still adding up the cash flows without discounting them."
+assert close(npv(0.0, [-100, 60, 60]), 20), "At a 0% rate, the NPV should just be the sum of the cash flows."
+assert close(npv(0.10, [0, 110]), 100), "₹110 in one year at 10% should be worth exactly 100 today."
+assert close(npv(0.10, m), 13.723603, 0.001), "The machine's NPV at 10% should be 13.72."
+` });
+
+  /* ---------- 6. Log returns ---------- */
+  pyBox("lr-box", { code: String.raw`
+import numpy as np
+
+def log_returns(prices):
+    prices = np.array(prices)
+    return prices[1:] / prices[:-1] - 1      # <-- these are simple returns. Change them to log returns.
+
+r = log_returns([100, 110, 99])
+print(r.round(4))                            # should be [ 0.0953 -0.1054]
+print("Sum converted back:", (np.exp(r.sum()) - 1).round(4))      # should be -0.01
+`, solution: String.raw`
+import numpy as np
+
+def log_returns(prices):
+    prices = np.array(prices)
+    return np.log(prices[1:] / prices[:-1])
+
+r = log_returns([100, 110, 99])
+print(r.round(4))                            # should be [ 0.0953 -0.1054]
+print("Sum converted back:", (np.exp(r.sum()) - 1).round(4))      # should be -0.01
+`, hint: "Log return = ln(today ÷ yesterday). Wrap the ratio in <code>np.log( )</code>, and drop the − 1.", check: String.raw`
+x = log_returns([50, 100, 25])
+assert len(x) == 2, "Three prices should give two returns."
+assert close(x[0], 0.69314718), "A price that doubles should have a log return of about 0.6931."
+assert close(x[1], -1.38629436), "Going from 100 to 25 should give about -1.3863."
+` });
+
+  /* ---------- 7. Race ---------- */
+  pyBox("race-box", { code: String.raw`
+import time
+import numpy as np
+
+n = 1_000_000                         # Python lets you write 1000000 like this
+prices = 100 + np.random.default_rng(1).random(n + 1)
+price_list = prices.tolist()
+
+start = time.perf_counter()
+slow = []
+for i in range(1, len(price_list)):
+    slow.append(price_list[i] / price_list[i - 1] - 1)
+loop_time = time.perf_counter() - start
+
+start = time.perf_counter()
+fast = prices[1:] / prices[:-1] - 1
+numpy_time = max(time.perf_counter() - start, 0.0001)
+
+print(f"Loop:  {loop_time * 1000:8.1f} milliseconds")
+print(f"NumPy: {numpy_time * 1000:8.1f} milliseconds")
+print(f"NumPy was about {loop_time / numpy_time:.0f} times faster")
+print("Same answers?", np.allclose(slow, fast))
+` });
+
+  /* ---------- 8. Which tool ---------- */
+  const wt = classifier("wt", "wt-score", [
+    ["Load a CSV of daily prices with dates down the side.", "pd", "pandas reads CSV files and understands dates."],
+    ["Draw a line chart of a portfolio's value.", "plt", "Charts are matplotlib's job."],
+    ["Generate 1,00,000 random numbers for a simulation.", "np", "NumPy creates and processes huge arrays of numbers quickly."],
+    ["Define a function that decides whether to trade or not.", "py", "Functions and if statements are part of plain Python."],
+    ["Find the average return for each month of the year.", "pd", "Grouping by dates or labels is what pandas is best at."],
+    ["Multiply two grids of numbers together (matrix math).", "np", "Matrix math is NumPy's home ground. You'll use it in Topic 7."],
+    ["Show a histogram of daily returns.", "plt", "A histogram is a chart. (pandas can draw one too, but it uses matplotlib to do it.)"],
+    ["Combine two tables that share the same dates.", "pd", "pandas lines up rows by their labels automatically."]
+  ], [["py", "🐍 Plain Python"], ["np", "🔢 NumPy"], ["pd", "🗂️ pandas"], ["plt", "📈 matplotlib"]]);
+  $("wt-reset").onclick = wt;
+
+  /* ---------- 9. Order the lines ---------- */
+  const OR = [
+    ["import pandas as pd", 'df = pd.read_csv("prices.csv", index_col="Date")', 'r = df["TECH"].pct_change().dropna()', "daily_vol = r.std()", "annual_vol = daily_vol * 252 ** 0.5", 'print(f"{annual_vol:.1%}")'],
+    ["import pandas as pd", 'df = pd.read_csv("prices.csv", index_col="Date")', 'p = df["GOLD"]', "peak = p.cummax()", "drawdown = p / peak - 1", "print(drawdown.min())"],
+    ["import matplotlib.pyplot as plt", "prices = [100, 102, 101, 104, 103]", "plt.plot(prices)", 'plt.title("My first chart")', "plt.show()"]
+  ];
+  const ORALT = { 2: [["prices = [100, 102, 101, 104, 103]", "import matplotlib.pyplot as plt", "plt.plot(prices)", 'plt.title("My first chart")', "plt.show()"],
+    ["import matplotlib.pyplot as plt", "prices = [100, 102, 101, 104, 103]", 'plt.title("My first chart")', "plt.plot(prices)", "plt.show()"],
+    ["import matplotlib.pyplot as plt", 'plt.title("My first chart")', "prices = [100, 102, 101, 104, 103]", "plt.plot(prices)", "plt.show()"],
+    ["prices = [100, 102, 101, 104, 103]", "import matplotlib.pyplot as plt", 'plt.title("My first chart")', "plt.plot(prices)", "plt.show()"]] };   // other orders that also work
+  let orI = 0, orPool, orProg;
+  function orReset() {
+    do { orPool = shuffle([...OR[orI]]); } while (orPool[0] === OR[orI][0]);
+    orProg = []; orPaint();
+  }
+  function orPaint() {
+    $("or-pool").innerHTML = orPool.map(l => `<button class="ghost" ${orProg.includes(l) ? "disabled style='opacity:.35'" : ""}>${esc(l)}</button>`).join("");
+    $("or-pool").querySelectorAll("button").forEach((b, k) => b.onclick = () => { orProg.push(orPool[k]); orPaint(); });
+    $("or-prog").textContent = orProg.join("\n");
+    const good = [OR[orI], ...(ORALT[orI] || [])], n = orProg.length, ok = good.some(g => orProg.every((l, k) => l === g[k]));
+    $("or-msg").innerHTML = n === 0 ? "Which line has to come first?"
+      : !ok ? `❌ <code>${esc(orProg[n - 1])}</code> can't go there yet. It needs something that hasn't been created, or it finishes the program too early. Undo it and try again.`
+      : n < OR[orI].length ? `👍 Good so far. ${OR[orI].length - n} to go.`
+      : "🎉 <strong class='pos'>That program works!</strong> Try another one.";
+    if (!ok) $("or-pool").querySelectorAll("button").forEach(b => b.disabled = true);
+  }
+  $("or-undo").onclick = () => { orProg.pop(); orPaint(); };
+  $("or-reset").onclick = orReset;
+  tabs("or-tabs", b => { orI = +b.dataset.i; orReset(); });
+  orReset();
+
+  /* ---------- 10. Filter ---------- */
+  const FF = [["2025-03-03", 1.2, 5], ["2025-03-04", -0.8, 4], ["2025-03-05", 2.6, 11], ["2025-03-06", 0.3, 3], ["2025-03-07", -3.4, 12], ["2025-03-10", 1.5, 7], ["2025-03-11", 0.0, 2], ["2025-03-12", -1.1, 6], ["2025-03-13", 3.1, 9], ["2025-03-14", 0.9, 8]];
+  let ffOp = "&";
+  function ffUpdate() {
+    const r = +$("ff-r").value, v = +$("ff-v").value;
+    $("ff-r-v").textContent = pct(r / 100); $("ff-v-v").textContent = v;
+    const A = `df["return"] >= ${(r / 100).toFixed(3)}`, B = `df["volume"] >= ${v}`;
+    $("ff-code").textContent = ffOp === "r" ? `df[${A}]` : `df[(${A}) ${ffOp} (${B})]`;
+    const test = ([, x, y]) => ffOp === "r" ? x >= r : ffOp === "&" ? x >= r && y >= v : x >= r || y >= v, hits = FF.filter(test);
+    $("ff-body").innerHTML = FF.map(row => `<tr${test(row) ? ' class="hl"' : ""}><td>${row[0]}</td><td class="num">${pct(row[1] / 100)}</td><td class="num">${row[2]}</td><td class="num">${test(row) ? "✅ True" : "False"}</td></tr>`).join("");
+    $("ff-msg").innerHTML = hits.length
+      ? `<strong>${hits.length} of ${FF.length}</strong> rows pass. Their average return is <strong>${pct(avg(hits.map(h => h[1])) / 100, 2)}</strong>, compared with ${pct(avg(FF.map(h => h[1])) / 100, 2)} for all rows.`
+      : "No rows pass, so pandas returns an empty table. It isn't an error, but the average of nothing would be <code>NaN</code>.";
+  }
+  ["ff-r", "ff-v"].forEach(id => $(id).addEventListener("input", ffUpdate));
+  tabs("ff-op", b => { ffOp = b.dataset.o; ffUpdate(); });
+  ffUpdate();
+
+  /* ---------- 11. Look-ahead ---------- */
+  let laR, laMode = "bad";
+  function laPaint() {
+    const bad = laMode === "bad", s = [100000], h = [100000];
+    laR.forEach((r, i) => {
+      const inMarket = bad ? r > 0 : i > 0 && laR[i - 1] > 0;
+      s.push(s[i] * (1 + (inMarket ? r : 0))); h.push(h[i] * (1 + r));
+    });
+    const S = s[s.length - 1], H = h[h.length - 1];
+    $("la-code").textContent = `r = price.pct_change()\nsignal = r > 0                        # did the price go up today?\nstrategy = ${bad ? "signal * r" : "signal.shift(1) * r"}`;
+    $("la-chart").innerHTML = lineChart([h, s], { h: 240, colors: ["var(--faint)", "var(--warn)"], yfmt: v => inr(v) });
+    $("la-s").textContent = inr(S); $("la-s").className = cls(S - 100000);
+    $("la-h").textContent = inr(H); $("la-h").className = cls(H - 100000);
+    $("la-msg").innerHTML = bad
+      ? `🤑 <strong>${(S / 100000).toFixed(0)}× your money in two years, and it never has a losing day!</strong> Too good to be true? Today's signal uses today's closing price, but it also earns today's return. To trade on it, you'd have needed to know this evening's price this morning. Now try Version 2.`
+      : `😐 <strong>The magic is gone.</strong> <code>shift(1)</code> makes it use <em>yesterday's</em> signal, which you could really have known. ${S > H ? "It beat buy and hold this time, but only by luck." : "It did worse than buy and hold."} These prices are random, so no signal can truly predict them. Try a few new stocks.`;
+  }
+  const laNew = () => { laR = Array.from({ length: 504 }, () => 0.10 / 252 + 0.25 / Math.sqrt(252) * gauss()); laPaint(); };
+  tabs("la-mode", b => { laMode = b.dataset.m; laPaint(); });
+  $("la-new").onclick = laNew;
+  laNew();
+
+  /* ---------- 12. Missing data ---------- */
+  const MD = [100, 101, null, 103, 104, null, null, 108], MDT = {
+    none: ["Each gap spoils two returns: the one into it and the one out of it. pandas skips the missing ones when it calculates the volatility, so you silently lose information. (pandas versions before 3.0 quietly forward-fill inside <code>pct_change()</code>, unless you write <code>pct_change(fill_method=None)</code>.)", null],
+    zero: ["💥 <strong class='neg'>A disaster.</strong> pandas now believes the price crashed to ₹0 and came back. The returns contain −100% and infinity, so the volatility can't be calculated. A missing price is not a price of zero.", 0],
+    ffill: ["<strong>Forward fill</strong> repeats the last known price. It never uses future information, so it's safe for testing strategies. But it creates fake 0% days followed by one bigger jump. Fill a long gap this way and the volatility will look too low.", "f"],
+    drop: ["<strong>Dropping</strong> removes the empty days. Every remaining return is real, but some now cover two or three days rather than one, so they tend to be bigger than a true daily return.", "d"]
+  };
+  let mdMode = "none";
+  function mdUpdate() {
+    const [msg, how] = MDT[mdMode]; let last = null;
+    const p = MD.map(v => { if (v !== null) { last = v; return v; } return how === 0 ? 0 : how === "f" ? last : null; });
+    const rets = []; let prev = null;
+    $("md-body").innerHTML = MD.map((v, i) => {
+      const x = p[i]; let cell = "NaN";
+      if (how === "d" && x === null) cell = "";
+      else {
+        const base = how === "d" ? prev : i ? p[i - 1] : null;
+        if (x !== null && base !== null) {
+          if (base === 0) { cell = x === 0 ? "NaN" : `<span class="neg">inf</span>`; if (x) rets.push(null); }
+          else { const r = x / base - 1; rets.push(r); cell = `<span class="${r < -0.5 ? "neg" : ""}">${pct(r, 2)}</span>`; }
+        }
+        if (x !== null) prev = x;
+      }
+      return `<tr${v === null ? ' class="hl"' : ""}><td>Day ${i + 1}</td><td class="num">${v === null ? "NaN" : v}</td><td class="num">${x === null ? (how === "d" ? "removed" : "NaN") : x}</td><td class="num">${cell}</td></tr>`;
+    }).join("");
+    $("md-n").textContent = rets.length;
+    const broken = rets.includes(null);
+    $("md-sd").textContent = broken ? "NaN" : (stdev(rets) * 100).toFixed(2) + "%"; $("md-sd").className = broken ? "v neg" : "v";
+    $("md-msg").innerHTML = msg;
+  }
+  tabs("md-btns", b => { mdMode = b.dataset.m; mdUpdate(); });
+  mdUpdate();
+
+  /* ---------- 13. Monte Carlo ---------- */
+  pyBox("mc-box", { code: String.raw`
+import numpy as np
+import matplotlib.pyplot as plt
+
+start = 100000
+expected = 0.12          # expected yearly return
+vol = 0.20               # yearly volatility
+days = 252
+paths = 1000
+rng = np.random.default_rng(seed=42)
+
+# One row per day, one column per simulated future
+drift = (np.log(1 + expected) - vol**2 / 2) / days
+shocks = vol / np.sqrt(days) * rng.standard_normal((days, paths))
+value = start * np.exp((drift + shocks).cumsum(axis=0))
+
+end = value[-1]          # the last row: the value after one year
+print(f"Average ending value:  ₹{end.mean():,.0f}")
+print(f"Chance of a loss:      {(end < start).mean():.1%}")
+print(f"Worst 5% end below:    ₹{np.percentile(end, 5):,.0f}")
+
+plt.plot(value[:, :60], color="#7aa2ff", alpha=0.35, linewidth=1)    # draw the first 60
+plt.axhline(start, color="#98a2b3", linestyle="--")
+plt.title("60 of 1,000 simulated futures")
+plt.xlabel("Trading days")
+plt.ylabel("Value (₹)")
+plt.show()
+` });
+
+  /* ---------- 14. Max drawdown ---------- */
+  pyBox("dd-box", { code: String.raw`
+import pandas as pd
+
+def max_drawdown(prices):
+    p = pd.Series(prices)
+    # 1. Find the highest price so far, on each day
+    # 2. Find how far each price is below that peak
+    # 3. Return the worst one
+    return 0
+
+print(max_drawdown([100, 120, 90, 130, 117]))     # should be -0.25
+`, solution: String.raw`
+import pandas as pd
+
+def max_drawdown(prices):
+    p = pd.Series(prices)
+    peak = p.cummax()
+    drawdown = p / peak - 1
+    return drawdown.min()
+
+print(max_drawdown([100, 120, 90, 130, 117]))     # should be -0.25
+`, hint: "<code>p.cummax()</code> gives step 1. Step 2 is <code>p / peak - 1</code>. Then use <code>.min()</code>, because drawdowns are negative.", check: String.raw`
+a = max_drawdown([100, 120, 90, 130, 117])
+assert a != 0, "The function still returns 0. Replace it with your own calculation."
+assert not close(a, 0.25), "Right size, wrong sign. A drawdown should be negative."
+assert close(a, -0.25), "For [100, 120, 90, 130, 117] the answer should be -0.25: the fall from 120 to 90."
+assert close(max_drawdown([50, 100, 90]), -0.10), "For [50, 100, 90] the answer should be -0.10. The low of 50 came before the peak, so it doesn't count."
+assert close(max_drawdown([10, 20, 30]), 0), "A price that only rises has a drawdown of 0."
+assert close(max_drawdown([100, 50, 200, 120]), -0.50), "For [100, 50, 200, 120] the answer should be -0.50."
+` });
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["In Python, the first item of a list is at position 1.", false, "It's at position 0."],
+    ["x[-1] gives the last item.", true, "Negative positions count from the end."],
+    ["x[2:5] includes position 5.", false, "A slice stops before its second number."],
+    ["2 ** 3 equals 8.", true, "** means power."],
+    ["A function without return gives back None.", true, "It has to return its answer for you to use it."],
+    ["NumPy is usually faster than a Python loop on large data.", true, "It works on the whole array at once in compiled code."],
+    ["A DataFrame is a kind of chart.", false, "It's a table with labelled rows and columns."],
+    ["pct_change() calculates log returns.", false, "It calculates simple returns. Log returns need np.log."],
+    ["NaN means the value is missing.", true, "It stands for \"not a number\"."],
+    ["Filling missing prices with 0 is a safe choice.", false, "It creates −100% and infinite returns."],
+    ["signal.shift(1) helps prevent look-ahead bias.", true, "It makes today's trade use yesterday's signal."],
+    ["df.iloc[0] selects the first row.", true, "iloc selects by position."],
+    ["In Python, = checks whether two things are equal.", false, "= stores a value. == checks equality."],
+    ["np.std and the pandas std always give the same answer.", false, "By default NumPy divides by n, and pandas by n − 1."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

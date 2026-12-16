@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 4: Python for Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 4</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Finance Foundations · Topic 4</span>
+  <h1>Python for Finance</h1>
+  <p class="lead">So far you've done the calculations with sliders. Now you'll make the computer do them. In this lesson you'll write real Python, right here on the page, and finish with a program that reads two years of prices and reports return, risk and Sharpe ratio. No programming experience needed.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">Why Python?</a></li>
+      <li><a href="#s2">Python in ten minutes</a></li>
+      <li><a href="#s3">Loops, decisions and functions</a></li>
+      <li><a href="#s4">NumPy: math on many numbers</a></li>
+      <li><a href="#s5">pandas: tables of prices</a></li>
+      <li><a href="#s6">Returns and risk in pandas</a></li>
+      <li><a href="#s7">Plotting with matplotlib</a></li>
+      <li><a href="#s8">Traps that cost real money</a></li>
+      <li><a href="#s9">Put it together: a risk report</a></li>
+      <li><a href="#s10">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. Why Python?</h2>
+  <p>A spreadsheet is fine for ten prices. A quant might work with ten million. Python is the most popular language for that research because it reads almost like English and has excellent free libraries:</p>
+  <table>
+    <tr><th>Tool</th><th>What it does</th><th>You'd use it to…</th></tr>
+    <tr><td><strong>Python</strong></td><td>The language itself</td><td>Write the steps of a calculation</td></tr>
+    <tr><td><strong>NumPy</strong></td><td>Fast math on whole lists of numbers</td><td>Calculate 1,000 returns in one line</td></tr>
+    <tr><td><strong>pandas</strong></td><td>Tables with dates and column names</td><td>Load and clean price data</td></tr>
+    <tr><td><strong>matplotlib</strong></td><td>Charts</td><td>Plot prices and results</td></tr>
+  </table>
+  <p>Python isn't the only language quants use. Systems that must react in microseconds are usually written in C++ or similar. But ideas are very often tested in Python first.</p>
+  <div class="callout"><strong>How the code boxes work</strong>Every Python box below is live. Edit the code and press <em>Run</em>. Nothing you do can break anything, and <em>Reset code</em> brings back the original. Python is downloaded the first time you press Run, so you need an internet connection and up to a minute of patience. After that, runs are quick. Each run starts fresh and doesn't remember the previous one.</div>
+
+  <!-- 2 -->
+  <h2 id="s2">2. Python in ten minutes</h2>
+  <p>A <strong>variable</strong> is a name for a value. You create one with a single <code>=</code>, which means "store this", not "is equal to". Anything after <code>#</code> is a comment for humans, and Python ignores it.</p>
+  <table>
+    <tr><th>Math</th><th>In Python</th><th>Result</th></tr>
+    <tr><td>Add, subtract, multiply, divide</td><td><code>7 + 2</code> &nbsp; <code>7 - 2</code> &nbsp; <code>7 * 2</code> &nbsp; <code>7 / 2</code></td><td>9, 5, 14, 3.5</td></tr>
+    <tr><td>Power (1.08⁵)</td><td><code>1.08 ** 5</code></td><td>1.469…</td></tr>
+    <tr><td>Is it equal?</td><td><code>7 == 2</code></td><td>False</td></tr>
+  </table>
+  <p>To show a result, use <code>print()</code>. To mix text and numbers, put an <code>f</code> before the quotes and the variable inside <code>{ }</code>. This is called an <strong>f-string</strong>. You can also control the format: <code>{x:.2f}</code> means two decimal places, and <code>{x:.1%}</code> means "show as a percentage".</p>
+
+  <h3 class="try-title">🐍 Try it: your first program</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">This is the compound interest formula from Topic 2. Press Run. Then change the rate to 12% and the years to 20, and run it again.</p>
+    <div id="py1"></div>
+  </div>
+
+  <h3>Lists and positions</h3>
+  <p>A <strong>list</strong> holds several values in order. You pick items by their position, or <strong>index</strong>, and here's the surprise: <strong>Python counts from 0</strong>. The first item is <code>prices[0]</code>. Negative numbers count from the end, so <code>prices[-1]</code> is the last one.</p>
+  <p>A <strong>slice</strong> takes a range: <code>prices[2:5]</code> gives positions 2, 3 and 4. It <strong>stops before</strong> the second number.</p>
+
+  <h3 class="try-title">✂️ Try it: slice explorer</h3>
+  <div class="card widget">
+    <div style="font-size:15px">Start: <strong id="sl-a-v"></strong></div>
+    <input type="range" id="sl-a" min="-8" max="8" step="1" value="2">
+    <div style="margin-top:10px;font-size:15px">Stop: <strong id="sl-b-v"></strong></div>
+    <input type="range" id="sl-b" min="-8" max="8" step="1" value="5">
+    <div class="cells" id="sl-cells"></div>
+    <pre class="code" id="sl-code"></pre>
+    <div class="result" id="sl-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Each cell shows its position from the start (top) and from the end (bottom). Useful patterns: <code>prices[1:]</code> is everything except the first, and <code>prices[:-1]</code> is everything except the last. You'll need both in a moment.</p>
+
+  <!-- 3 -->
+  <h2 id="s3">3. Loops, decisions and functions</h2>
+  <p>Three more tools and you know enough Python to be useful:</p>
+  <ul>
+    <li>A <strong><code>for</code> loop</strong> repeats a step for every item.</li>
+    <li>An <strong><code>if</code></strong> runs a step only when something is true.</li>
+    <li>A <strong>function</strong> (<code>def</code>) gives a recipe a name, so you can reuse it. It takes inputs and hands back an answer with <code>return</code>.</li>
+  </ul>
+  <p>Python uses <strong>indentation</strong> (4 spaces) to show which lines belong inside a loop, an <code>if</code> or a function. The line just before them ends with a colon <code>:</code>. Forgetting either one is a very common beginner error.</p>
+
+  <h3 class="try-title">🔁 Try it: returns with a loop</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px"><code>range(1, len(prices))</code> counts 1, 2, 3… up to the last position. For each day, we compare the price with the day before.</p>
+    <div id="py2"></div>
+  </div>
+  <div class="callout"><strong>Errors are normal</strong>Professionals see error messages all day. Read the <strong>last line first</strong>: it says what went wrong. The lines above it show where. Try deleting a bracket or a colon above and press Run, to see what an error looks like while nothing is at stake.</div>
+
+  <!-- 4 -->
+  <h2 id="s4">4. NumPy: math on many numbers</h2>
+  <p>Writing a loop for every calculation gets tiring, and Python loops are slow. <strong>NumPy</strong> gives you an <strong>array</strong>: a list you can do math on all at once. This is called <strong>vectorised</strong> code.</p>
+  <table>
+    <tr><th></th><th>Plain list</th><th>NumPy array</th></tr>
+    <tr><td>Multiply by 2</td><td><code>[100, 102] * 2</code> → <code>[100, 102, 100, 102]</code> 😱</td><td><code>np.array([100, 102]) * 2</code> → <code>[200 204]</code></td></tr>
+    <tr><td>Average</td><td>Write a loop, or <code>sum(x) / len(x)</code></td><td><code>x.mean()</code></td></tr>
+    <tr><td>Speed on a million numbers</td><td>Slow</td><td>Often 10–100× faster</td></tr>
+  </table>
+  <p>All the daily returns then fit in one line. Line up "today" with "yesterday" using two slices:</p>
+  <div class="formula">returns = prices[1:] / prices[:-1] - 1<small>prices[1:] is every price except the first (today) · prices[:-1] is every price except the last (yesterday)</small></div>
+
+  <h3 class="try-title">⚡ Try it: the same job with no loop</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px"><code>import numpy as np</code> loads the library and gives it a short name. Everyone uses <code>np</code>.</p>
+    <div id="py3"></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="s5">5. pandas: tables of prices</h2>
+  <p>Real data has dates, names and gaps. <strong>pandas</strong> handles all of that with a <strong>DataFrame</strong>, which is a table. A single column is a <strong>Series</strong>. The labels down the side are the <strong>index</strong>, and for prices that's usually the date.</p>
+  <p>Data often arrives as a <strong>CSV</strong> file: plain text with commas between the columns. One line of pandas loads it. We'll use <code>prices.csv</code>, which has two years of daily prices for three made-up assets: <strong>TECH</strong>, <strong>BANK</strong> and <strong>GOLD</strong>. The prices are simulated, not real.</p>
+  <table>
+    <tr><th>You want…</th><th>Write…</th></tr>
+    <tr><td>The first 5 rows</td><td><code>df.head()</code></td></tr>
+    <tr><td>One column</td><td><code>df["TECH"]</code></td></tr>
+    <tr><td>A row by its <strong>label</strong> (a date)</td><td><code>df.loc["2024-01-02"]</code></td></tr>
+    <tr><td>A row by its <strong>position</strong></td><td><code>df.iloc[0]</code> (first), <code>df.iloc[-1]</code> (last)</td></tr>
+    <tr><td>Only the rows that pass a test</td><td><code>df[df["TECH"] &gt; 2000]</code></td></tr>
+    <tr><td>A quick summary</td><td><code>df.describe()</code></td></tr>
+  </table>
+
+  <h3 class="try-title">📂 Try it: load and explore price data</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Run it, then try replacing the last line with <code>print(df.describe())</code> or <code>print(df.loc["2025-06"])</code> to see one whole month.</p>
+    <div id="py4"></div>
+    <div class="btn-row"><button class="ghost get-prices">⬇ Download prices.csv</button></div>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Returns and risk in pandas</h2>
+  <p>Everything you learned in Topic 3 becomes a short command:</p>
+  <table>
+    <tr><th>From Topic 3</th><th>In pandas</th></tr>
+    <tr><td>Daily simple returns</td><td><code>r = df.pct_change().dropna()</code></td></tr>
+    <tr><td>Daily log returns</td><td><code>np.log(df / df.shift(1)).dropna()</code></td></tr>
+    <tr><td>Annual volatility</td><td><code>r.std() * np.sqrt(252)</code></td></tr>
+    <tr><td>Growth of ₹1</td><td><code>(1 + r).cumprod()</code></td></tr>
+    <tr><td>Highest price so far</td><td><code>df.cummax()</code></td></tr>
+    <tr><td>Drawdown</td><td><code>df / df.cummax() - 1</code></td></tr>
+    <tr><td>How assets move together</td><td><code>r.corr()</code></td></tr>
+  </table>
+  <p>Two helpers deserve a closer look. <code>shift(1)</code> moves a column down one row, so each day sees <em>yesterday's</em> value. And the first day has no "yesterday", so its return is <code>NaN</code> ("not a number", meaning missing). <code>dropna()</code> removes it.</p>
+
+  <h3 class="try-title">📊 Try it: which asset was riskiest?</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">One command works on all three columns at once.</p>
+    <div id="py5"></div>
+  </div>
+
+  <h3>Rolling windows</h3>
+  <p>Volatility changes over time. A <strong>rolling window</strong> recalculates it every day using only the most recent days: <code>r.rolling(20).std()</code> uses the last 20. The same idea gives a <strong>moving average</strong> of the price, which smooths out the noise.</p>
+
+  <h3 class="try-title">🪟 Try it: slide the rolling window</h3>
+  <div class="card widget">
+    <div class="btn-row" id="rw-mode" style="margin-top:0"><button class="ghost active" data-m="vol">Rolling volatility</button><button class="ghost" data-m="avg">Moving average of the price</button></div>
+    <div style="margin-top:12px;font-size:15px">Window: <strong id="rw-n-v"></strong> trading days</div>
+    <input type="range" id="rw-n" min="5" max="120" step="1" value="20">
+    <pre class="code" id="rw-code"></pre>
+    <div id="rw-chart"></div>
+    <div class="axis-labels" style="padding-left:13%"><span>Jan 2024</span><span>Jan 2025</span><span>Dec 2025</span></div>
+    <div class="legend" id="rw-legend"></div>
+    <div class="result" id="rw-msg"></div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Plotting with matplotlib</h2>
+  <p>Always look at your data before trusting a number from it. A chart shows errors, gaps and crashes at a glance. The basic recipe is <code>plt.plot(x, y)</code>, then a title and labels, then <code>plt.show()</code>.</p>
+  <p>Prices of ₹800 and ₹6,000 are hard to compare on one chart, so start every asset at 100. Dividing the whole table by its first row does that: <code>df / df.iloc[0] * 100</code>.</p>
+
+  <h3 class="try-title">📈 Try it: draw your first price chart</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">The drawing library is another download, so the first chart takes a little longer. Then try plotting the drawdown instead: <code>growth = df / df.cummax() - 1</code>.</p>
+    <div id="py6"></div>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Traps that cost real money</h2>
+  <p>These mistakes don't cause an error message. The code runs happily and gives a wrong answer, which is far more dangerous.</p>
+  <table>
+    <tr><th>Trap</th><th>What goes wrong</th><th>Do this instead</th></tr>
+    <tr><td><strong>Look-ahead bias</strong></td><td>Using today's closing price to decide a trade you made this morning. Results look amazing and are impossible.</td><td>Use yesterday's signal: <code>signal.shift(1)</code></td></tr>
+    <tr><td><strong>Two kinds of <code>std</code></strong></td><td>NumPy divides by n, while pandas divides by n − 1. The same data gives two answers.</td><td><code>np.std(x, ddof=1)</code> matches pandas</td></tr>
+    <tr><td><strong>Filling gaps with 0</strong></td><td>A missing price becomes ₹0, so the return is −100% and then infinity.</td><td>Use <code>ffill()</code> (repeat the last known price) or <code>dropna()</code>, and think about which one is honest</td></tr>
+    <tr><td><strong>Percent vs decimal</strong></td><td>Typing 8 rather than 0.08 for 8%.</td><td>Keep decimals everywhere and format only when printing</td></tr>
+    <tr><td><strong>Decimals aren't exact</strong></td><td><code>0.1 + 0.2 == 0.3</code> is <code>False</code>, because computers store decimals approximately.</td><td>Compare with a tolerance: <code>math.isclose(a, b)</code></td></tr>
+  </table>
+  <div class="callout"><strong>A quant's habit</strong>If a result looks too good to be true, assume there's a bug until you've proved otherwise. You can watch look-ahead bias create a fake fortune in the Practice Lab.</div>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Put it together: a risk report</h2>
+  <p>Here's Module 1 in about 20 lines of code. One function takes a column of prices and returns the main measures from Topic 3.</p>
+
+  <h3 class="try-title">🧾 Try it: write the Sharpe ratio line</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">One line is unfinished: the Sharpe ratio is set to 0. <strong>Replace the 0</strong> with the right formula, using <code>cagr</code>, <code>vol</code> and <code>risk_free</code>. Then press Run and your answer will be checked.</p>
+    <div id="py7"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Look at the finished report. BANK was riskier than GOLD but earned much less. Risk isn't always rewarded, just as Topic 3 warned. (Here we use the CAGR as the return in the Sharpe ratio. Many people use the arithmetic average instead, so check which one a report uses.)</p>
+
+  <h3>Running Python on your own computer</h3>
+  <p>Sooner or later you'll want to use your own files. Both of these are free:</p>
+  <ul>
+    <li><strong>In the browser:</strong> open <a href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a>. NumPy, pandas and matplotlib are already installed.</li>
+    <li><strong>On your computer:</strong> install Python from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> and an editor such as VS Code. Then type this in a terminal:</li>
+  </ul>
+<pre class="code">pip install numpy pandas matplotlib</pre>
+  <p>Put the downloaded <code>prices.csv</code> in the folder you run your program from, and the code on this page will work there too.</p>
+
+  <!-- 10 -->
+  <h2 id="s10">10. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>Python counts from <strong>0</strong>, and a slice <code>[a:b]</code> stops <strong>before</strong> b.</li>
+      <li>Functions <code>return</code> an answer so you can reuse it. Indentation shows what belongs inside.</li>
+      <li><strong>NumPy</strong> does math on whole arrays at once: <code>prices[1:] / prices[:-1] - 1</code>.</li>
+      <li><strong>pandas</strong> adds dates and column names: <code>read_csv</code>, <code>pct_change</code>, <code>rolling</code>, <code>cummax</code>.</li>
+      <li>Annual volatility is <code>r.std() * np.sqrt(252)</code>. Drawdown is <code>p / p.cummax() - 1</code>.</li>
+      <li><strong>Plot first</strong>, then calculate.</li>
+      <li>The worst bugs don't show an error. Use <code>shift(1)</code> to avoid <strong>look-ahead bias</strong>, and distrust results that look too good.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Predict the output, fix broken code, write NPV and drawdown functions, race a loop against NumPy, simulate 1,000 futures and more.</div>
+    </div>
+    <a class="btn" href="04-python-for-finance-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="03-returns-and-risk.html"><div class="k">← Previous</div><div class="t">Returns &amp; Risk</div></a>
+    <a class="nav-card next" href="module-1-assessment.html"><div class="k">Next</div><div class="t">Module 1 Assessment →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script src="../assets/pyrun.js"></script>
+<script>
+  window.TOPIC_ID = "t04";
+  window.QUIZ = [
+    { q: "<code>prices = [100, 102, 105]</code>. What is <code>prices[1]</code>?",
+      options: ["100", "102", "105", "An error"],
+      answer: 1, explain: "Python counts from 0, so position 1 is the second item." },
+    { q: "Which line correctly calculates 1.08 to the power of 5?",
+      options: ["<code>1.08 ^ 5</code>", "<code>1.08 x 5</code>", "<code>pow 1.08 5</code>", "<code>1.08 ** 5</code>"],
+      answer: 3, explain: "** means power. In Python ^ is a different operation, and it gives an error with decimals." },
+    { q: "<code>p = [10, 11, 12, 13, 14]</code>. What does <code>p[1:3]</code> give?",
+      options: ["[11, 12]", "[11, 12, 13]", "[10, 11, 12]", "[12, 13]"],
+      answer: 0, explain: "It takes positions 1 and 2 and stops before position 3." },
+    { q: "Why do quants prefer NumPy arrays to plain lists for calculations?",
+      options: ["Arrays can hold text", "Lists can't hold decimals", "Math applies to every element at once, and much faster", "Arrays never contain errors"],
+      answer: 2, explain: "Vectorised operations are shorter to write and far faster than Python loops." },
+    { q: "What does <code>[1, 2] * 2</code> give with a plain Python list?",
+      options: ["[2, 4]", "[1, 2, 1, 2]", "6", "An error"],
+      answer: 1, explain: "Multiplying a list repeats it. You need a NumPy array to multiply each number." },
+    { q: "In pandas, what is a DataFrame?",
+      options: ["A picture of a chart", "A single number with a date", "A type of loop", "A table with labelled rows and columns"],
+      answer: 3, explain: "A DataFrame is a table. One column of it is a Series." },
+    { q: "Why is the first value of <code>df[\"TECH\"].pct_change()</code> equal to <code>NaN</code>?",
+      options: ["There is no earlier price to compare it with", "The file is broken", "The price didn't change", "pandas always hides the first value"],
+      answer: 0, explain: "A return needs two prices. The first day has no previous day, so its return is missing." },
+    { q: "<code>r</code> holds daily returns. Which gives annualised volatility?",
+      options: ["<code>r.mean() * 252</code>", "<code>r.std() * 252</code>", "<code>r.std() * np.sqrt(252)</code>", "<code>r.sum() / 252</code>"],
+      answer: 2, explain: "Standard deviation, scaled by the square root of time." },
+    { q: "What does <code>df.loc[\"2025-06-02\"]</code> select?",
+      options: ["The column called 2025-06-02", "The row with that date as its label", "The row at position 2025", "Every row before that date"],
+      answer: 1, explain: "loc selects by label. iloc selects by position." },
+    { q: "Your strategy buys whenever <em>today's</em> return is positive, and earns <em>today's</em> return. What's wrong?",
+      options: ["Nothing, it's a great strategy", "It trades too rarely", "It should use log returns", "It uses information you wouldn't have had yet"],
+      answer: 3, explain: "This is look-ahead bias. You only know today's return after the day is over. Use signal.shift(1) so that yesterday's signal decides today's trade." },
+    { q: "Which expression gives the drawdown of a price Series <code>p</code>?",
+      options: ["<code>p / p.cummax() - 1</code>", "<code>p - p.mean()</code>", "<code>p.pct_change().min()</code>", "<code>p.max() - p.min()</code>"],
+      answer: 0, explain: "cummax() is the highest price so far. Dividing by it shows how far below that peak you are." },
+    { q: "<code>np.std(x)</code> and the pandas version <code>pd.Series(x).std()</code> give slightly different answers. Why?",
+      options: ["One of them is broken", "pandas rounds its answers", "NumPy divides by n, and pandas divides by n − 1", "NumPy uses log returns"],
+      answer: 2, explain: "Use np.std(x, ddof=1) to match pandas. For a sample of returns, n − 1 is the usual choice." }
+  ];
+
+  /* ---------- Python boxes ---------- */
+  pyBox("py1", { code: String.raw`
+principal = 10000        # rupees invested today
+rate = 0.08              # 8% written as a decimal
+years = 5
+
+value = principal * (1 + rate) ** years
+
+print(value)
+print(f"After {years} years you have ₹{value:,.2f}")
+print(f"Total growth: {value / principal - 1:.1%}")
+` });
+
+  pyBox("py2", { code: String.raw`
+prices = [100, 102, 101, 104, 103]
+
+def simple_return(start, end):
+    return end / start - 1
+
+for i in range(1, len(prices)):
+    r = simple_return(prices[i - 1], prices[i])
+    if r > 0:
+        label = "up"
+    else:
+        label = "down"
+    print(f"Day {i}: {r:+.2%} {label}")
+` });
+
+  pyBox("py3", { code: String.raw`
+import numpy as np
+
+prices = np.array([100, 102, 101, 104, 103])
+
+returns = prices[1:] / prices[:-1] - 1
+
+print("Returns:   ", returns.round(4))
+print("Average:   ", returns.mean().round(4))
+print("Volatility:", returns.std(ddof=1).round(4))   # ddof=1 divides by n - 1
+print("Best day:  ", returns.max().round(4))
+print("Up days:   ", (returns > 0).sum())            # counts the True values
+` });
+
+  pyBox("py4", { code: String.raw`
+import pandas as pd
+
+# Use the Date column as the row labels, and read it as real dates
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+
+print(df.head())
+print()
+print("Rows and columns:", df.shape)
+print("Last TECH price:", df["TECH"].iloc[-1])
+print("Days with TECH above 2000:", (df["TECH"] > 2000).sum())
+` });
+
+  pyBox("py5", { code: String.raw`
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+r = df.pct_change().dropna()
+
+print("Annual volatility:")
+print((r.std() * np.sqrt(252)).round(3))
+
+print("\nWorst day:")
+print(r.min().round(3))
+
+print("\nCorrelation:")
+print(r.corr().round(2))
+` });
+
+  pyBox("py6", { code: String.raw`
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+growth = df / df.iloc[0] * 100          # every asset starts at 100
+
+for name in growth.columns:
+    plt.plot(growth.index, growth[name], label=name)
+
+plt.title("Growth of ₹100 (simulated prices)")
+plt.ylabel("Value (₹)")
+plt.grid(True)
+plt.legend()
+plt.show()
+` });
+
+  const REPORT = line => String.raw`
+import numpy as np
+import pandas as pd
+
+def report(prices, risk_free=0.06):
+    r = prices.pct_change().dropna()
+    years = len(r) / 252
+
+    cagr = (prices.iloc[-1] / prices.iloc[0]) ** (1 / years) - 1
+    vol = r.std() * np.sqrt(252)
+    sharpe = ${line}
+    max_dd = (prices / prices.cummax() - 1).min()
+
+    return {"CAGR": cagr, "Volatility": vol, "Sharpe": sharpe, "Max drawdown": max_dd}
+
+df = pd.read_csv("prices.csv", index_col="Date", parse_dates=True)
+
+table = pd.DataFrame({name: report(df[name]) for name in df.columns})
+print(table.round(2))
+`;
+  pyBox("py7", {
+    code: REPORT("0        # <-- replace the 0 with the right formula"),
+    solution: REPORT("(cagr - risk_free) / vol"),
+    hint: "Sharpe = (return − risk-free rate) ÷ volatility. The brackets matter: without them Python divides first.",
+    check: String.raw`
+for name in df.columns:
+    for rf in (0.06, 0.02):
+        x = report(df[name], rf)
+        assert x["Sharpe"] != 0, "The Sharpe ratio is still 0. Replace the 0 with the formula."
+        assert close(x["Sharpe"], (x["CAGR"] - rf) / x["Volatility"]), "Not quite. Subtract risk_free from cagr first (in brackets), then divide by vol."
+` });
+
+  /* ---------- Slice explorer ---------- */
+  const SL = [100, 102, 101, 104, 103, 107, 105, 108];
+  function slUpdate() {
+    const a = +$("sl-a").value, b = +$("sl-b").value, n = SL.length;
+    const from = a < 0 ? n + a : a, to = b < 0 ? n + b : b;
+    const minus = v => String(v).replace("-", "−"), picked = SL.slice(a, b);
+    $("sl-a-v").textContent = minus(a); $("sl-b-v").textContent = minus(b);
+    $("sl-cells").innerHTML = SL.map((p, i) => `<div class="cell${i >= from && i < to ? " on" : ""}"><small>${i}</small>${p}<small>−${n - i}</small></div>`).join("");
+    $("sl-code").textContent = `prices[${a}:${b}]   →   [${picked.join(", ")}]`;
+    $("sl-msg").innerHTML = picked.length
+      ? `You get <strong>${picked.length}</strong> item${picked.length > 1 ? "s" : ""}, from position ${from} to position ${to - 1}. ${to < n ? `Position ${to} is <strong>not</strong> included.` : "That runs to the end of the list."}`
+      : `An empty list, because no position is at or after the start <em>and</em> before the stop. Python doesn't complain about this, so watch out for it.`;
+  }
+  ["sl-a", "sl-b"].forEach(id => $(id).addEventListener("input", slUpdate));
+  slUpdate();
+
+  /* ---------- Rolling window ---------- */
+  let rwMode = "vol";
+  const rwP = PRICES.TECH, rwR = rwP.slice(1).map((p, i) => p / rwP[i] - 1);
+  // Line chart on the full two-year time axis. null values (before the first full window) are skipped, as in pandas.
+  function rwSvg(series, lo, hi, fmt, ref) {
+    const w = 640, h = 220, L = 84, R = 12, T = 14, B = 12, n = rwP.length - 1;
+    const Y = v => h - B - (v - lo) / (hi - lo) * (h - T - B);
+    const grid = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--border)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" style="fill:var(--faint);font-size:12px;font-family:var(--font)">${fmt(v)}</text>`).join("");
+    const lines = series.map(s => {
+      const off = n + 1 - s.v.length;   // returns have one value fewer than prices
+      return `<polyline fill="none" style="stroke:${s.color};stroke-width:2;stroke-linejoin:round" points="${s.v.map((v, i) => v === null ? "" : (L + (i + off) / n * (w - L - R)).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean).join(" ")}"/>`;
+    }).join("");
+    const refLine = ref === undefined ? "" : `<line x1="${L}" x2="${w - R}" y1="${Y(ref)}" y2="${Y(ref)}" style="stroke:var(--faint);stroke-dasharray:6 5;stroke-width:1.5"/>`;
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}">${grid}${refLine}${lines}</svg>`;
+  }
+  function rwUpdate() {
+    const n = +$("rw-n").value;
+    $("rw-n-v").textContent = n;
+    if (rwMode === "vol") {
+      const roll = rwR.map((_, i) => i + 1 < n ? null : stdev(rwR.slice(i + 1 - n, i + 1)) * Math.sqrt(252));
+      const all = stdev(rwR) * Math.sqrt(252), vals = roll.filter(v => v !== null);
+      $("rw-chart").innerHTML = rwSvg([{ v: roll, color: "var(--accent)" }], 0, 0.6, v => (v * 100).toFixed(0) + "%", all);
+      $("rw-code").textContent = `r = df["TECH"].pct_change()\nvol = r.rolling(${n}).std() * np.sqrt(252)`;
+      $("rw-legend").innerHTML = `<span class="sw" style="background:var(--accent)"></span>Annualised volatility over the last ${n} days <span class="sw" style="background:var(--faint)"></span>Over both years: ${(all * 100).toFixed(1)}%`;
+      $("rw-msg").innerHTML = `It ranges from <strong>${(Math.min(...vals) * 100).toFixed(0)}%</strong> to <strong>${(Math.max(...vals) * 100).toFixed(0)}%</strong>. ` + (n < 15
+        ? "Short windows are very jumpy, because a few days aren't enough for a good estimate."
+        : n > 70 ? "Long windows are smooth, but they react slowly when things change." : "A window of about a month is a common compromise between noisy and slow.")
+        + " TECH was simulated with a <em>constant</em> volatility of 28%, so all the wobbles here are noise. In real markets, some of them would be genuine changes.";
+    } else {
+      const roll = rwP.map((_, i) => i + 1 < n ? null : avg(rwP.slice(i + 1 - n, i + 1)));
+      $("rw-chart").innerHTML = rwSvg([{ v: rwP, color: "var(--faint)" }, { v: roll, color: "var(--warn)" }], Math.min(...rwP) * 0.97, Math.max(...rwP) * 1.03, v => inr(v));
+      $("rw-code").textContent = `average = df["TECH"].rolling(${n}).mean()`;
+      $("rw-legend").innerHTML = `<span class="sw" style="background:var(--faint)"></span>TECH price <span class="sw" style="background:var(--warn)"></span>${n}-day moving average`;
+      $("rw-msg").innerHTML = `The average starts on day ${n}, because it needs ${n} prices first. Before that pandas gives <code>NaN</code>. ${n > 60 ? "Notice how far it lags behind the price at each turn." : "Widen the window and it gets smoother, but lags further behind."}`;
+    }
+  }
+  $("rw-n").addEventListener("input", rwUpdate);
+  $("rw-mode").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("rw-mode").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    rwMode = b.dataset.m; rwUpdate();
+  });
+  rwUpdate();
+
+  /* ---------- Flashcards ---------- */
+  let CARDS = [
+    ["Variable", "A name for a stored value: rate = 0.08"],
+    ["List", "Several values in order: [100, 102, 101]"],
+    ["Index", "An item's position, counted from 0. In pandas, the row labels"],
+    ["Slice", "A range of items: x[a:b] stops before b"],
+    ["Function", "A reusable recipe: takes inputs, returns an answer"],
+    ["f-string", "Text with values inside: f\"Return: {r:.1%}\""],
+    ["Library", "Ready-made code you load with import"],
+    ["Array (NumPy)", "A list of numbers you can do math on all at once"],
+    ["Vectorised", "Working on a whole array at once, with no loop"],
+    ["DataFrame", "A pandas table with labelled rows and columns"],
+    ["Series", "A single column of a DataFrame"],
+    ["CSV", "A plain text file with commas between the columns"],
+    ["NaN", "\"Not a number\": a missing value"],
+    ["pct_change()", "Simple return from each row to the next"],
+    ["rolling(n)", "Calculate over the most recent n rows, moving along one row at a time"],
+    ["shift(1)", "Move values down a row, so today sees yesterday's value"],
+    ["Look-ahead bias", "Accidentally using information from the future"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

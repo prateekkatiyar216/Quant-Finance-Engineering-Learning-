@@ -20,9 +20,10 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 |---|--------|--------|--------|
 | 1 | **Finance Foundations** | 1. What Is Finance? Markets, Assets & Who Trades | ✅ Done |
 |   |                         | 2. Time Value of Money & Interest | ✅ Done |
-|   |                         | 3. Returns & Risk | ⏳ Coming soon |
-|   |                         | 4. Python for Finance | ⏳ |
-| 2 | **The Math Toolkit** | 5. Probability Basics · 6. Statistics & Distributions · 7. Linear Algebra · 8. Calculus | ⏳ |
+|   |                         | 3. Returns & Risk | ✅ Done |
+|   |                         | 4. Python for Finance | ✅ Done |
+|   |                         | 🎓 Module 1 Assessment (50 questions) | ✅ Done |
+| 2 | **The Math Toolkit** | 5. Probability Basics · 6. Statistics & Distributions · 7. Linear Algebra · 8. Calculus | ⏳ Coming soon |
 | 3 | **Financial Instruments** | 9. Bonds & Yields · 10. Stocks & Valuation · 11. Forwards & Futures · 12. Options Basics | ⏳ |
 | 4 | **Pricing Derivatives** | 13. Random Walks & Brownian Motion · 14. Binomial Pricing · 15. Black–Scholes · 16. The Greeks & Hedging · 17. Monte Carlo Simulation | ⏳ |
 | 5 | **Portfolios & Risk** | 18. Portfolio Theory · 19. CAPM & Factor Models · 20. Risk Measures (VaR, ES) | ⏳ |
@@ -55,6 +56,33 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 - **Practice Lab** (15 more activities): formula picker, Rule of 72 challenge, lottery lump sum vs payments, start-early SIP comparison, NPV project chooser, IRR hunter, discount factor curve, credit-card debt trap, first bond pricer, FD vs inflation and tax, mental-math quiz, discovering e, home-loan prepayment, goal planner, and a 60-second speed round
 - **Quiz:** 12 questions with an explanation for every answer
 
+## 🎮 What's inside Topic 3
+
+- **Lesson:** simple and annualised returns, why losses hurt more than gains, simple vs log returns, arithmetic mean vs CAGR, volatility and the √time rule, the risk–return trade-off, Sharpe ratio, drawdowns and fat tails, and where quants use all this
+- **Interactive activities:**
+  - 🧾 Total and annualised return calculator
+  - 🕳️ Loss recovery chart
+  - ➕ Simple vs log return adder
+  - 🔬 Volatility calculated step by step
+  - 🌊 Simulated price paths with adjustable return and volatility
+  - ⚖️ Sharpe ratio comparison
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): risk-measure picker, guess the volatility, volatility drag, misleading fund brochure, maximum drawdown hunter, bell curve vs fat tails, √time scaling, pick the best Sharpe ratio, leverage dial, holding period vs chance of loss, two-asset mixer, simple vs log gap, market crash survival game, lucky fund managers, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎮 What's inside Topic 4
+
+- **Lesson:** Python basics, loops and functions, NumPy arrays, pandas tables, returns and risk in pandas, plotting with matplotlib, and the bugs that don't show an error
+- **Live Python:** code boxes run real Python in the browser using [Pyodide](https://pyodide.org). It's downloaded the first time you press Run, so an internet connection is needed for those activities. Everything else works offline.
+- **Interactive activities:** seven live code boxes (including a checked exercise), slice explorer, rolling-window explorer and glossary flashcards
+- **Practice Lab** (15 more activities): predict the output, slicing game, bug hunt, writing future value, NPV, log-return and max-drawdown functions with automatic checks, loop vs NumPy race, tool picker, line-ordering puzzles, table filter builder, look-ahead bias demo, missing-data treatments, Monte Carlo simulation, and a 60-second speed round
+- **Data:** `prices.csv`, two years of simulated daily prices for three made-up assets, generated in the page and downloadable from the lesson
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎓 Module 1 Assessment
+
+50 new questions: markets and assets (12), time value of money (12), returns and risk (12), Python (10) and combined problems (4). Unfinished answers are saved in the browser. After you submit, you get a score for each part, links to the lessons to revise, and an explanation for every question. 80% completes the module.
+
 ## 📁 Project structure
 
 ```
@@ -62,13 +90,19 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 ├── assets/
 │   ├── style.css       # Shared dark theme and component styles
 │   ├── quiz.js         # Shared quiz engine, progress saving, confetti
+│   ├── pyrun.js        # Runs Python in the page (Pyodide in a worker), code editor, answer checks, price data
 │   ├── lab.js          # Shared helpers for activities: charts, games, lab progress, speed round
 │   └── ui.js           # Sidebar menu, reading progress, back-to-top, scroll animations
 └── topics/
     ├── 01-what-is-finance.html       # Lesson + quiz
     ├── 01-what-is-finance-lab.html   # Practice Lab: 15 extra activities
     ├── 02-time-value-of-money.html
-    └── 02-time-value-of-money-lab.html
+    ├── 02-time-value-of-money-lab.html
+    ├── 03-returns-and-risk.html
+    ├── 03-returns-and-risk-lab.html
+    ├── 04-python-for-finance.html
+    ├── 04-python-for-finance-lab.html
+    └── module-1-assessment.html
 ```
 
 ## ➕ Adding a new topic
@@ -78,6 +112,8 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 3. Unlock the topic in `index.html` by adding `href: "topics/NN-topic-name.html"` to its entry in the `CURRICULUM` list.
 4. Create `topics/NN-topic-name-lab.html` with 10–15 extra activities (`<body class="lab">`, each wrapped in `<section class="lab-act" data-act="aN">`) and link it from the lesson's *More activities* card.
 5. Update the curriculum table in this README.
+
+For live Python, include `../assets/pyrun.js` after `lab.js` and call `pyBox("element-id", { code, check, solution, hint })`. For a module assessment, copy `topics/module-1-assessment.html` and add an `assessment` entry to the module in `index.html`.
 
 ## 🛠️ Built with
 

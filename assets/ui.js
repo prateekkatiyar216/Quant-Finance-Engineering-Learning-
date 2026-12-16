@@ -23,9 +23,9 @@
     const qs = window.QUIZ ? window.QUIZ.length : 0;
     const best = (typeof getProgress === "function") ? getProgress()[window.TOPIC_ID] : null;
     lead.insertAdjacentHTML("afterend", `<div class="meta">
-      <span class="chip">⏱ ~${mins} min read</span>
-      <span class="chip">🎮 ${acts} interactive activities</span>
-      ${qs ? `<span class="chip">📝 ${qs}-question quiz</span>` : ""}
+      <span class="chip">${document.body.dataset.time || `⏱ ~${mins} min read`}</span>
+      ${acts ? `<span class="chip">🎮 ${acts} interactive activities</span>` : ""}
+      ${qs ? `<span class="chip">📝 ${window.QUIZ_OPTS ? `${qs} questions` : `${qs}-question quiz`}</span>` : ""}
       ${best ? `<span class="chip" style="color:var(--good)">✓ Best score ${best.score}/${best.total}</span>` : ""}
     </div>`);
   }

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 3: Returns &amp; Risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 1 · Topic 3</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Finance Foundations · Topic 3</span>
+  <h1>Returns &amp; Risk</h1>
+  <p class="lead">In Topic 2 the interest rate was known in advance. Most investments aren't like that: you find out what you earned only afterwards. This lesson shows you how to measure what an investment earned, how bumpy the ride was, and whether the reward was worth the risk.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">What is a return?</a></li>
+      <li><a href="#s2">Gains and losses aren't symmetric</a></li>
+      <li><a href="#s3">Simple vs log returns</a></li>
+      <li><a href="#s4">Average return: two kinds</a></li>
+      <li><a href="#s5">Volatility: measuring risk</a></li>
+      <li><a href="#s6">The risk–return trade-off</a></li>
+      <li><a href="#s7">What volatility misses</a></li>
+      <li><a href="#s8">Where quants use this</a></li>
+      <li><a href="#s9">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. What is a return?</h2>
+  <p>Suppose one investment made ₹500 and another made ₹5,000. Which was better? You can't tell until you know how much was put in. Making ₹500 on ₹1,000 is fantastic. Making ₹5,000 on ₹10 lakh is poor.</p>
+  <p>A <strong>return</strong> solves this by measuring the gain <em>as a percentage of what you invested</em>. Include any income you received along the way, such as dividends:</p>
+  <div class="formula">R = (P<sub>end</sub> − P<sub>start</sub> + income) ÷ P<sub>start</sub><small>Buy at ₹500, sell at ₹560, receive ₹15 in dividends → (60 + 15) ÷ 500 = 15%</small></div>
+  <p>Time matters too. 15% in one year is much better than 15% in five years. To compare them, convert each to a yearly rate. This is called <strong>annualising</strong>, and it's the compounding formula from Topic 2 run in reverse:</p>
+  <div class="formula">annualised return = (1 + R)<sup>1 ÷ years</sup> − 1<small>44% over 2 years → 1.44<sup>1/2</sup> − 1 = 20% a year (not 22%)</small></div>
+
+  <h3 class="try-title">🧾 Try it: how good was that investment?</h3>
+  <div class="card widget">
+    <label>Bought at (₹) <input type="number" id="rt-buy" value="500" min="1" step="10"></label>
+    <label>Sold at (₹) <input type="number" id="rt-sell" value="700" min="0" step="10"></label>
+    <label>Dividends (₹) <input type="number" id="rt-div" value="20" min="0" step="5"></label>
+    <div style="margin-top:10px;font-size:15px">Held for: <strong id="rt-y-v"></strong></div>
+    <input type="range" id="rt-y" min="0.5" max="15" step="0.5" value="2">
+    <div class="out">
+      <div class="stat"><div class="k">Total gain per share</div><div class="v" id="rt-gain"></div></div>
+      <div class="stat"><div class="k">Total return</div><div class="v" id="rt-tot"></div></div>
+      <div class="stat"><div class="k">Annualised return</div><div class="v" id="rt-ann"></div></div>
+    </div>
+    <div class="result" id="rt-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Drag the holding period. The total return never changes, but the yearly rate falls quickly. For simplicity, this counts dividends as if they arrived on the day you sold.</p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. Gains and losses aren't symmetric</h2>
+  <p>Your ₹100 falls 50%, then rises 50%. Are you back to ₹100? <strong>No.</strong> It falls to ₹50, then rises to ₹75. The 50% gain was earned on a smaller amount.</p>
+  <p>Returns over several periods <strong>multiply</strong>. They don't add:</p>
+  <div class="formula">total = (1 + R<sub>1</sub>) × (1 + R<sub>2</sub>) × … − 1<small>−50% then +50% → 0.5 × 1.5 − 1 = −25%</small></div>
+  <p>So the bigger the loss, the <em>much</em> bigger the gain you need to recover. This is the main reason professionals worry so much about avoiding large losses.</p>
+
+  <h3 class="try-title">🕳️ Try it: climbing out of the hole</h3>
+  <div class="card widget">
+    <div style="font-size:15px">You lose: <strong id="lr-v"></strong></div>
+    <input type="range" id="lr" min="1" max="90" step="1" value="50">
+    <div id="lr-chart"></div>
+    <div class="out">
+      <div class="stat"><div class="k">₹1,00,000 becomes</div><div class="v neg" id="lr-left"></div></div>
+      <div class="stat"><div class="k">Gain needed to get back</div><div class="v" id="lr-need"></div></div>
+      <div class="stat"><div class="k">Years to recover at 12% a year</div><div class="v" id="lr-years"></div></div>
+    </div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">A 10% loss needs an 11% gain. A 50% loss needs 100%. A 90% loss needs 900%.</p>
+
+  <!-- 3 -->
+  <h2 id="s3">3. Simple vs log returns</h2>
+  <p>The return from section 1 is called the <strong>simple return</strong>. Quants often use a second version, the <strong>log return</strong> (also called the <em>continuously compounded</em> return):</p>
+  <div class="formula">simple: R = P<sub>1</sub>/P<sub>0</sub> − 1 &nbsp;&nbsp;·&nbsp;&nbsp; log: r = ln(P<sub>1</sub>/P<sub>0</sub>)<small>₹100 → ₹110: simple = 10%, log = ln(1.10) = 9.53%</small></div>
+  <p>Here <code>ln</code> is the natural logarithm, which undoes <code>e</code>. In Topic 2, continuous compounding gave <code>FV = P × e<sup>rt</sup></code>. The log return is the <code>r</code> that gets you from the starting price to the ending price. You can convert either way:</p>
+  <div class="formula">r = ln(1 + R) &nbsp;&nbsp;·&nbsp;&nbsp; R = e<sup>r</sup> − 1</div>
+  <p>Why bother with a second version? Because <strong>log returns add up over time</strong>. Take a price that goes ₹100 → ₹110 → ₹99:</p>
+  <table>
+    <tr><th></th><th>Day 1</th><th>Day 2</th><th>Sum</th><th>What really happened</th></tr>
+    <tr><td><strong>Simple</strong></td><td>+10%</td><td>−10%</td><td>0% ❌</td><td>−1%</td></tr>
+    <tr><td><strong>Log</strong></td><td>+9.53%</td><td>−10.54%</td><td>−1.005% ✅</td><td>ln(99/100) = −1.005%</td></tr>
+  </table>
+  <p>Neither version is "better". They suit different jobs:</p>
+  <table>
+    <tr><th>Use…</th><th>When you want to…</th></tr>
+    <tr><td><strong>Simple returns</strong></td><td>Report profit, or combine <em>several assets</em> at one moment. A portfolio's simple return is the weighted average of its assets' simple returns.</td></tr>
+    <tr><td><strong>Log returns</strong></td><td>Combine <em>several periods</em> for one asset, model prices mathematically, or calculate volatility.</td></tr>
+  </table>
+
+  <h3 class="try-title">➕ Try it: which returns add up?</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">A stock starts at ₹100. Choose its return on each of three days.</p>
+    <div style="font-size:15px">Day 1: <strong id="lg-1-v"></strong></div>
+    <input type="range" id="lg-1" min="-50" max="50" step="1" value="20">
+    <div style="margin-top:10px;font-size:15px">Day 2: <strong id="lg-2-v"></strong></div>
+    <input type="range" id="lg-2" min="-50" max="50" step="1" value="-30">
+    <div style="margin-top:10px;font-size:15px">Day 3: <strong id="lg-3-v"></strong></div>
+    <input type="range" id="lg-3" min="-50" max="50" step="1" value="15">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Day</th><th class="num">Price</th><th class="num">Simple return</th><th class="num">Log return</th></tr></thead>
+      <tbody id="lg-body"></tbody>
+    </table></div>
+    <div class="result" id="lg-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Set all three days to ±1%. Now the two versions are almost identical. For small daily moves the difference barely matters. For big moves it does.</p>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Average return: two kinds</h2>
+  <p>A fund returns +50% one year and −50% the next. What was its average return?</p>
+  <ul>
+    <li>The <strong>arithmetic mean</strong> adds and divides: (50 − 50) ÷ 2 = <strong>0%</strong>. This is a fair estimate of what a <em>single</em> year looks like.</li>
+    <li>The <strong>geometric mean</strong>, or <strong>CAGR</strong> (compound annual growth rate), is the steady yearly rate that gives the same final amount: (1.5 × 0.5)<sup>1/2</sup> − 1 = <strong>−13.4%</strong>. This is what your money actually did.</li>
+  </ul>
+  <div class="formula">CAGR = (ending value ÷ starting value)<sup>1 ÷ years</sup> − 1</div>
+  <p>The CAGR is always lower than the arithmetic mean, unless every year's return is identical. The gap is called <strong>volatility drag</strong>, and there's a handy approximation:</p>
+  <div class="formula">CAGR ≈ arithmetic mean − ½ × volatility²<small>10% average return with 20% volatility → 0.10 − ½ × 0.20² = 0.08, so about 8% a year</small></div>
+  <div class="callout"><strong>Read the fine print</strong>"Our fund averaged 12% a year" can hide a much lower growth rate if the arithmetic mean was used. Always ask for the CAGR. You'll catch a brochure doing this in the Practice Lab.</div>
+
+  <!-- 5 -->
+  <h2 id="s5">5. Volatility: measuring risk</h2>
+  <p>Two funds both averaged 10% a year. One earned 9%, 10%, 11%. The other earned −30%, 10%, 50%. Same average, completely different experience. We need a number for how <em>spread out</em> the returns are.</p>
+  <p>That number is <strong>volatility</strong>: the <strong>standard deviation</strong> of returns. Think of it as the typical distance between a return and the average. The recipe has five steps:</p>
+  <ol>
+    <li>Find the average return.</li>
+    <li>Subtract it from each return to get the <em>deviations</em>.</li>
+    <li>Square each deviation, so negatives don't cancel positives.</li>
+    <li>Add the squares and divide by <code>n − 1</code>. This is the <strong>variance</strong>.</li>
+    <li>Take the square root to get back to percentages. This is the volatility.</li>
+  </ol>
+  <p style="font-size:15px;color:var(--muted)">Why <code>n − 1</code> and not <code>n</code>? We only have a sample of returns, and dividing by n would slightly underestimate the true spread. Topic 6 explains why.</p>
+
+  <h3 class="try-title">🔬 Try it: calculate volatility step by step</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Edit the five daily returns (%) and watch every step update.</p>
+    <div id="vs-in"></div>
+    <div class="btn-row" id="vs-presets">
+      <button class="ghost" data-v="2,-1,3,0,1">Normal week</button>
+      <button class="ghost" data-v="1,1,1,1,1">Perfectly steady</button>
+      <button class="ghost" data-v="8,-7,6,-9,7">Wild week</button>
+      <button class="ghost" data-v="0,0,0,0,-10">One bad day</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Day</th><th class="num">Return</th><th class="num">Minus average</th><th class="num">Squared</th></tr></thead>
+      <tbody id="vs-body"></tbody>
+    </table></div>
+    <div class="out">
+      <div class="stat"><div class="k">Average</div><div class="v" id="vs-mean"></div></div>
+      <div class="stat"><div class="k">Variance (sum ÷ 4)</div><div class="v" id="vs-var"></div></div>
+      <div class="stat"><div class="k">Daily volatility (√)</div><div class="v" id="vs-sd"></div></div>
+      <div class="stat"><div class="k">Annualised (× √252)</div><div class="v" id="vs-ann"></div></div>
+    </div>
+    <div class="result" id="vs-msg"></div>
+  </div>
+
+  <h3>Annualising volatility: the √time rule</h3>
+  <p>Volatility is usually quoted per year. There are about 252 trading days in a year, but you <strong>don't</strong> multiply daily volatility by 252. Ups and downs partly cancel each other, so risk grows more slowly than time. It grows with the <em>square root</em> of time:</p>
+  <div class="formula">annual volatility = daily volatility × √252<small>1% a day → 1% × 15.87 ≈ 16% a year</small></div>
+  <p>This rule assumes that one day's return tells you nothing about the next. That's roughly true for most stocks, though not perfectly.</p>
+
+  <h3>What does "20% volatility" feel like?</h3>
+  <p>If returns follow the bell-shaped <em>normal distribution</em> (Topic 6), about <strong>68%</strong> of years land within one volatility of the average, and about <strong>95%</strong> within two. With a 12% average and 20% volatility, roughly two years in three fall between −8% and +32%.</p>
+
+  <h3 class="try-title">🌊 Try it: simulate possible futures</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">₹1,00,000 invested for one year. Each line is one simulated future.</p>
+    <div style="font-size:15px">Expected return: <strong id="fs-m-v"></strong> a year</div>
+    <input type="range" id="fs-m" min="0" max="25" step="1" value="12">
+    <div style="margin-top:10px;font-size:15px">Volatility: <strong id="fs-s-v"></strong> a year</div>
+    <input type="range" id="fs-s" min="1" max="80" step="1" value="20">
+    <div id="fs-chart"></div>
+    <div class="axis-labels" style="padding-left:13%"><span>Today</span><span>6 months</span><span>1 year</span></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>15 simulated price paths <span class="sw" style="background:var(--faint)"></span>Starting value</div>
+    <div class="out">
+      <div class="stat"><div class="k">Average ending value</div><div class="v" id="fs-avg"></div></div>
+      <div class="stat"><div class="k">Middle 68% of outcomes</div><div class="v" id="fs-rng" style="font-size:1.05rem"></div></div>
+      <div class="stat"><div class="k">Futures that lost money</div><div class="v" id="fs-loss"></div></div>
+    </div>
+    <div class="btn-row"><button class="primary" id="fs-new">🎲 New set of futures</button></div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:0">The numbers come from 2,000 simulated years. The chart shows 15 of its own.</p>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Keep the expected return at 12% and slide volatility from 5% to 60%. The average ending value hardly changes, but the range of outcomes explodes and losses become common. <strong>That spread is what risk means here.</strong></p>
+
+  <!-- 6 -->
+  <h2 id="s6">6. The risk–return trade-off</h2>
+  <p>Most people dislike uncertainty. They'll hold a risky asset only if it offers a higher <em>expected</em> return than a safe one. That extra is the <strong>risk premium</strong> you met in Topic 1. The rate you can earn with (almost) no risk is the <strong>risk-free rate</strong>, usually taken from short-term government debt such as treasury bills.</p>
+  <p>Here's the rough pattern across assets. These are rounded, illustrative figures to show the ordering. They aren't forecasts.</p>
+  <table>
+    <tr><th>Asset</th><th>Expected return</th><th>Volatility</th><th>In plain words</th></tr>
+    <tr><td><strong>Treasury bills</strong></td><td>~6–7%</td><td>~0–1%</td><td>Very safe, but barely beats inflation</td></tr>
+    <tr><td><strong>Government bonds</strong></td><td>~7%</td><td>~3–6%</td><td>Small price swings when interest rates move</td></tr>
+    <tr><td><strong>Gold</strong></td><td>~8–10%</td><td>~15%</td><td>Bumpy, but often moves differently from stocks</td></tr>
+    <tr><td><strong>Large-company stock index</strong></td><td>~12%</td><td>~15–20%</td><td>Good long-run growth, with some painful years</td></tr>
+    <tr><td><strong>Single stocks</strong></td><td>varies widely</td><td>~25–50%</td><td>One company's bad news can hurt a lot</td></tr>
+  </table>
+  <div class="callout"><strong>Higher risk does not guarantee higher return</strong>If it did, it wouldn't be risk! Higher risk means a wider range of outcomes, including bad ones. And some risks come with no extra reward at all, such as putting everything in one stock when you could spread it out (Topic 18).</div>
+
+  <h3>The Sharpe ratio: reward per unit of risk</h3>
+  <p>Is a fund with 18% return and 30% volatility better than one with 12% return and 12% volatility? The <strong>Sharpe ratio</strong> measures how much extra return you got for each unit of risk:</p>
+  <div class="formula">Sharpe = (return − risk-free rate) ÷ volatility<small>With a 6% risk-free rate: (18 − 6) ÷ 30 = 0.40, while (12 − 6) ÷ 12 = 0.50</small></div>
+  <p>The second fund earned less but used its risk more efficiently. As a rough guide, a long-run Sharpe ratio of 0.3–0.5 is typical for a stock market, and above 1 is very good. If someone claims 5, check their calculations.</p>
+
+  <h3 class="try-title">⚖️ Try it: which fund used risk better?</h3>
+  <div class="card widget">
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <h4>🔵 Fund A</h4>
+        <div style="font-size:14px">Return: <strong id="sh-ar-v"></strong></div><input type="range" id="sh-ar" min="0" max="30" step="1" value="18">
+        <div style="font-size:14px;margin-top:8px">Volatility: <strong id="sh-as-v"></strong></div><input type="range" id="sh-as" min="2" max="50" step="1" value="30">
+      </div>
+      <div>
+        <h4>🟡 Fund B</h4>
+        <div style="font-size:14px">Return: <strong id="sh-br-v"></strong></div><input type="range" id="sh-br" min="0" max="30" step="1" value="12">
+        <div style="font-size:14px;margin-top:8px">Volatility: <strong id="sh-bs-v"></strong></div><input type="range" id="sh-bs" min="2" max="50" step="1" value="12">
+      </div>
+    </div>
+    <div style="margin-top:14px;font-size:15px">Risk-free rate: <strong id="sh-f-v"></strong></div>
+    <input type="range" id="sh-f" min="0" max="10" step="0.5" value="6">
+    <div id="sh-chart"></div>
+    <div class="out">
+      <div class="stat"><div class="k">Sharpe ratio of A</div><div class="v" id="sh-a"></div></div>
+      <div class="stat"><div class="k">Sharpe ratio of B</div><div class="v" id="sh-b"></div></div>
+    </div>
+    <div class="result" id="sh-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Each line starts at the risk-free rate and passes through a fund. The Sharpe ratio is the line's <strong>slope</strong>, so a steeper line means more reward per unit of risk.</p>
+
+  <!-- 7 -->
+  <h2 id="s7">7. What volatility misses</h2>
+  <p>Volatility is the most common risk measure, but it isn't the whole story:</p>
+  <ul>
+    <li><strong>It treats good and bad surprises the same.</strong> A sudden +10% day raises volatility just as much as a −10% day.</li>
+    <li><strong>It doesn't show the worst stretch.</strong> For that, use the <strong>maximum drawdown</strong>: the biggest fall from a peak to a later low. India's Nifty 50 fell about 38% from its January 2020 peak to its March 2020 low, and about 60% from peak to trough in 2008.</li>
+    <li><strong>It underestimates extreme days.</strong> Real markets have <strong>fat tails</strong>: huge moves happen far more often than a bell curve predicts. On 19 October 1987 the US Dow Jones index fell 22.6% in one day, which a normal distribution says should essentially never happen.</li>
+    <li><strong>It changes over time.</strong> Calm periods and stormy periods cluster together. This year's volatility may not look like last year's.</li>
+  </ul>
+  <div class="formula">drawdown = (current value − highest value so far) ÷ highest value so far<small>Peak ₹200, now ₹150 → (150 − 200) ÷ 200 = −25%</small></div>
+  <p>Good quants look at several risk measures together. You'll meet more in Topic 20, including Value at Risk.</p>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Where quants use this</h2>
+  <table>
+    <tr><th>Where</th><th>How returns and risk show up</th></tr>
+    <tr><td><strong>Option pricing</strong> (Topics 13–17)</td><td>Volatility is the key input. The Black–Scholes model assumes log returns follow a normal distribution.</td></tr>
+    <tr><td><strong>Portfolio building</strong> (Topic 18)</td><td>Choose the mix of assets with the best expected return for a given volatility.</td></tr>
+    <tr><td><strong>Strategy testing</strong> (Topic 22)</td><td>Every backtest report shows CAGR, volatility, Sharpe ratio and maximum drawdown.</td></tr>
+    <tr><td><strong>Risk management</strong> (Topic 20)</td><td>Set limits on how much a trading desk could lose on a bad day.</td></tr>
+  </table>
+  <p>Here are this lesson's main ideas in Python. You'll learn to write this yourself in Topic 4:</p>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+
+prices = np.array([<span class="n">100</span>, <span class="n">102</span>, <span class="n">101</span>, <span class="n">104</span>, <span class="n">103</span>])
+
+simple = prices[<span class="n">1</span>:] / prices[:-<span class="n">1</span>] - <span class="n">1</span>       <span class="c"># daily simple returns</span>
+log    = np.log(prices[<span class="n">1</span>:] / prices[:-<span class="n">1</span>])   <span class="c"># daily log returns</span>
+
+total  = np.exp(log.sum()) - <span class="n">1</span>              <span class="c"># 0.03 → up 3% in total</span>
+vol    = log.std(ddof=<span class="n">1</span>) * np.sqrt(<span class="n">252</span>)     <span class="c"># 0.32 → 32% a year</span>
+
+peak   = np.maximum.accumulate(prices)
+max_dd = (prices / peak - <span class="n">1</span>).min()          <span class="c"># -0.0098 → about -1%</span></pre>
+  <p style="font-size:15px;color:var(--muted)"><code>ddof=1</code> tells NumPy to divide by n − 1. Forgetting it is a classic bug, because NumPy divides by n by default. And four returns are far too few for a trustworthy estimate. This is only to show the steps.</p>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>A <strong>return</strong> is the gain as a percentage of what you invested. <strong>Annualise</strong> it to compare different holding periods.</li>
+      <li>Returns <strong>multiply</strong> over time. A 50% loss needs a 100% gain to recover.</li>
+      <li><strong>Log returns add up over time.</strong> Simple returns combine across assets.</li>
+      <li><strong>CAGR</strong> is what your money really did. It's lower than the arithmetic average because of <strong>volatility drag</strong>.</li>
+      <li><strong>Volatility</strong> is the standard deviation of returns. Annualise it with <code>√252</code>, not 252.</li>
+      <li>The <strong>Sharpe ratio</strong> is the extra return per unit of risk: (return − risk-free) ÷ volatility.</li>
+      <li>Volatility isn't everything. Check <strong>maximum drawdown</strong>, and remember that real markets have <strong>fat tails</strong>.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Guess the volatility from a chart, catch a misleading fund brochure, live through a market crash, see what leverage really does and more.</div>
+    </div>
+    <a class="btn" href="03-returns-and-risk-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="02-time-value-of-money.html"><div class="k">← Previous</div><div class="t">Time Value of Money</div></a>
+    <a class="nav-card next" href="04-python-for-finance.html"><div class="k">Next</div><div class="t">Python for Finance →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t03";
+  window.QUIZ = [
+    { q: "You buy a share at ₹200, receive a ₹10 dividend and sell at ₹220. What is your total return?",
+      options: ["5%", "10%", "15%", "30%"],
+      answer: 2, explain: "(220 − 200 + 10) ÷ 200 = 30 ÷ 200 = 15%. Always include the income." },
+    { q: "An investment loses 50%. What gain does it need to get back to where it started?",
+      options: ["100%", "50%", "75%", "150%"],
+      answer: 0, explain: "₹100 falls to ₹50. Going from ₹50 back to ₹100 is a 100% gain." },
+    { q: "A stock rises 20% one year and falls 20% the next. What is the total return?",
+      options: ["0%", "+4%", "−20%", "−4%"],
+      answer: 3, explain: "Returns multiply: 1.20 × 0.80 = 0.96, so you're down 4%." },
+    { q: "What is the main advantage of log returns?",
+      options: ["They are always larger than simple returns", "They can be added up over time", "They can never be negative", "They remove the risk from an investment"],
+      answer: 1, explain: "The log return over many periods is just the sum of each period's log return. (Log returns are never larger than simple ones, and they can be negative.)" },
+    { q: "A price goes from ₹100 to ₹110. Which is the log return?",
+      options: ["ln(110 − 100)", "ln(0.10)", "ln(110 ÷ 100), about 9.53%", "110 ÷ 100 − 1 = 10%"],
+      answer: 2, explain: "Log return = ln(P₁/P₀) = ln(1.10) ≈ 9.53%. The last option is the simple return." },
+    { q: "₹1,00,000 grows to ₹1,44,000 in 2 years. What is the CAGR?",
+      options: ["20%", "22%", "44%", "12%"],
+      answer: 0, explain: "(1.44)^(1/2) − 1 = 1.2 − 1 = 20% a year. Dividing 44% by 2 ignores compounding." },
+    { q: "Volatility is usually measured as…",
+      options: ["the average return", "the largest single loss", "the difference between the highest and lowest price", "the standard deviation of returns"],
+      answer: 3, explain: "Volatility is the standard deviation of returns: roughly how far returns typically are from their average." },
+    { q: "A stock's daily volatility is 2%. Roughly what is its annual volatility (252 trading days)?",
+      options: ["About 504%", "About 32%", "About 2%", "About 24%"],
+      answer: 1, explain: "Multiply by the square root of time: 2% × √252 ≈ 2% × 15.87 ≈ 32%." },
+    { q: "With a 6% risk-free rate, which fund has the highest Sharpe ratio?",
+      options: ["Return 20%, volatility 35%", "Return 16%, volatility 25%", "Return 11%, volatility 10%", "Return 7%, volatility 4%"],
+      answer: 2, explain: "The ratios are 0.40, 0.40, 0.50 and 0.25. The 11% fund earned the most extra return per unit of risk." },
+    { q: "Two funds have the same arithmetic average return. Fund X is much more volatile than Fund Y. Which grows your money more over time?",
+      options: ["X, because more risk means more return", "Y, because of volatility drag", "They grow exactly the same", "It depends only on the fund's size"],
+      answer: 1, explain: "CAGR ≈ arithmetic mean − ½ × volatility². With equal averages, the more volatile fund compounds more slowly." },
+    { q: "A portfolio peaks at ₹5 lakh, falls to ₹3 lakh, then recovers to ₹6 lakh. What was its maximum drawdown?",
+      options: ["−40%", "−50%", "−67%", "0%, because it recovered"],
+      answer: 0, explain: "From the peak of ₹5 lakh to the low of ₹3 lakh: (3 − 5) ÷ 5 = −40%. The later recovery doesn't erase it." },
+    { q: "What do people mean when they say markets have \"fat tails\"?",
+      options: ["Prices always rise in the long run", "Large companies are riskier", "Returns follow a perfect bell curve", "Extreme moves happen more often than a bell curve predicts"],
+      answer: 3, explain: "The 'tails' are the extreme ends of the distribution. In real markets they hold more probability than the normal distribution allows." }
+  ];
+
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";   // percentage without a plus sign
+
+  /* ---------- 1. Return calculator ---------- */
+  function rtUpdate() {
+    const buy = Math.max(0.01, +$("rt-buy").value || 0.01), sell = Math.max(0, +$("rt-sell").value || 0), div = Math.max(0, +$("rt-div").value || 0), y = +$("rt-y").value;
+    const gain = sell - buy + div, R = gain / buy, ann = (1 + R) ** (1 / y) - 1;
+    $("rt-y-v").textContent = y + (y === 1 ? " year" : " years");
+    $("rt-gain").textContent = signed(gain, 2); $("rt-gain").className = cls(gain);
+    $("rt-tot").textContent = pct(R); $("rt-tot").className = cls(R);
+    $("rt-ann").textContent = pct(ann); $("rt-ann").className = cls(ann);
+    $("rt-msg").innerHTML = (ann > 0.07
+      ? `👍 <strong>Better than an FD paying 7%.</strong> ₹${buy.toLocaleString("en-IN")} at 7% for ${y} year${y === 1 ? "" : "s"} would have become ${inr(buy * 1.07 ** y, 2)}. You ended with ${inr(sell + div, 2)}. But you took more risk to get it.`
+      : ann >= 0
+      ? `😐 <strong>An FD paying 7% would have matched or beaten this.</strong> ₹${buy.toLocaleString("en-IN")} would have become ${inr(buy * 1.07 ** y, 2)} without the risk. You ended with ${inr(sell + div, 2)}.`
+      : `📉 <strong>This lost money.</strong> You ended with ${inr(sell + div, 2)} for every ${inr(buy, 2)} invested.`)
+      + (y < 1 ? " Be careful with annualised figures for short periods: they assume the same luck continues all year." : "");
+  }
+  ["rt-buy", "rt-sell", "rt-div", "rt-y"].forEach(id => $(id).addEventListener("input", rtUpdate));
+  rtUpdate();
+
+  /* ---------- 2. Loss recovery ---------- */
+  const LR_CURVE = Array.from({ length: 91 }, (_, i) => [i / 100, 1 / (1 - i / 100) - 1]);
+  function lrUpdate() {
+    const L = +$("lr").value / 100, need = 1 / (1 - L) - 1;
+    $("lr-v").textContent = vpct(L, 0);
+    $("lr-left").textContent = inr(100000 * (1 - L));
+    $("lr-need").textContent = pct(need, need < 1 ? 1 : 0);
+    $("lr-years").textContent = (Math.log(1 + need) / Math.log(1.12)).toFixed(1);
+    $("lr-chart").innerHTML = xyChart({
+      curves: [{ pts: [[0, 0], [0.9, 0.9]], color: "var(--faint)", dash: true }, { pts: LR_CURVE, color: "var(--accent)" }],
+      points: [{ x: L, y: need, color: "var(--warn)", label: `lose ${vpct(L, 0)}, need ${pct(need, 0)}` }],
+      xr: [0, 1], yr: [0, 10], xfmt: v => vpct(v, 0), yfmt: v => vpct(v, 0), xlabel: "Loss", ylabel: "Gain needed to recover (dashed line: if gains and losses were symmetric)"
+    });
+  }
+  $("lr").addEventListener("input", lrUpdate);
+  lrUpdate();
+
+  /* ---------- 3. Simple vs log ---------- */
+  function lgUpdate() {
+    const R = [1, 2, 3].map(i => +$("lg-" + i).value / 100);
+    R.forEach((r, i) => $(`lg-${i + 1}-v`).textContent = pct(r, 0));
+    let p = 100;
+    const rows = R.map((r, i) => { p *= 1 + r; return `<tr><td>Day ${i + 1}</td><td class="num">${inr(p, 2)}</td><td class="num">${pct(r, 2)}</td><td class="num">${pct(Math.log(1 + r), 2)}</td></tr>`; });
+    const sSum = R.reduce((a, b) => a + b, 0), lSum = R.reduce((a, b) => a + Math.log(1 + b), 0), real = p / 100 - 1;
+    $("lg-body").innerHTML = rows.join("")
+      + `<tr class="hl"><td><strong>Sum of the 3 days</strong></td><td class="num"></td><td class="num">${pct(sSum, 2)}</td><td class="num">${pct(lSum, 2)}</td></tr>`
+      + `<tr class="hl"><td><strong>True 3-day return</strong></td><td class="num"></td><td class="num">${pct(real, 2)}</td><td class="num">${pct(Math.log(p / 100), 2)}</td></tr>`;
+    const gap = Math.abs(sSum - real);
+    $("lg-msg").innerHTML = `✅ The log returns add up exactly. Convert back: e<sup>${lSum.toFixed(4).replace("-", "−")}</sup> − 1 = <strong>${pct(real, 2)}</strong>.<br>` + (gap < 0.0005
+      ? "The simple returns' sum is almost right too, because the moves are small."
+      : `❌ Adding the simple returns gives ${pct(sSum, 2)}, which is off by ${(gap * 100).toFixed(2)} percentage points.`);
+  }
+  ["lg-1", "lg-2", "lg-3"].forEach(id => $(id).addEventListener("input", lgUpdate));
+  lgUpdate();
+
+  /* ---------- 4. Volatility step by step ---------- */
+  $("vs-in").innerHTML = [2, -1, 3, 0, 1].map((v, i) => `<label>Day ${i + 1} <input type="number" id="vs-${i}" value="${v}" step="0.5" style="width:80px"></label>`).join("");
+  function vsUpdate() {
+    const r = [0, 1, 2, 3, 4].map(i => +$("vs-" + i).value || 0), m = avg(r), sd = stdev(r), sum = r.reduce((s, x) => s + (x - m) ** 2, 0);
+    const f = (x, d = 2) => (x < -1e-9 ? "−" : "") + Math.abs(x).toFixed(d);
+    $("vs-body").innerHTML = r.map((x, i) => `<tr><td>Day ${i + 1}</td><td class="num">${f(x)}%</td><td class="num">${f(x - m)}</td><td class="num">${f((x - m) ** 2)}</td></tr>`).join("")
+      + `<tr class="hl"><td><strong>Sum</strong></td><td class="num">${f(r.reduce((a, b) => a + b, 0))}%</td><td class="num">0.00</td><td class="num">${f(sum)}</td></tr>`;
+    $("vs-mean").textContent = f(m) + "%";
+    $("vs-var").textContent = f(sum / 4);
+    $("vs-sd").textContent = f(sd) + "%";
+    $("vs-ann").textContent = f(sd * Math.sqrt(252), 1) + "%";
+    $("vs-msg").innerHTML = sd < 1e-9
+      ? "😴 <strong>Zero volatility.</strong> Every day is identical, so there's no uncertainty, whatever the average is."
+      : sd < 2.5
+      ? `A typical day was about <strong>${f(sd)}%</strong> away from the average. The deviations always sum to zero, which is why we have to square them.`
+      : `🌪️ <strong>High volatility.</strong> A typical day was about ${f(sd)}% away from the average. Look at the Squared column: the biggest moves dominate the result.`;
+  }
+  $("vs-in").addEventListener("input", vsUpdate);
+  $("vs-presets").querySelectorAll("button").forEach(b => b.onclick = () => { b.dataset.v.split(",").forEach((v, i) => $("vs-" + i).value = v); vsUpdate(); });
+  vsUpdate();
+
+  /* ---------- 5. Simulated futures ---------- */
+  // Random draws are kept while the sliders move, so you see the effect of the slider and not of new luck.
+  let fsZ, fsEnd;
+  function fsDraw() {
+    fsZ = Array.from({ length: 15 }, () => Array.from({ length: 126 }, gauss));
+    fsEnd = Array.from({ length: 1000 }, gauss); fsEnd = fsEnd.concat(fsEnd.map(z => -z));   // mirrored pairs steady the average
+    fsUpdate();
+  }
+  function fsUpdate() {
+    const m = +$("fs-m").value / 100, s = +$("fs-s").value / 100, drift = Math.log(1 + m) - s * s / 2, dt = 1 / 126;
+    $("fs-m-v").textContent = vpct(m, 0); $("fs-s-v").textContent = vpct(s, 0);
+    const paths = fsZ.map(z => { let x = 0; return [100000, ...z.map(e => { x += drift * dt + s * Math.sqrt(dt) * e; return 100000 * Math.exp(x); })]; });
+    $("fs-chart").innerHTML = lineChart(paths, { h: 240, colors: ["rgba(122,162,255,.6)"], hlines: [{ y: 100000, color: "var(--faint)" }], yfmt: v => inr(v) });
+    const ends = fsEnd.map(z => 100000 * Math.exp(drift + s * z)).sort((a, b) => a - b);
+    $("fs-avg").textContent = inr(avg(ends));
+    $("fs-rng").textContent = inr(ends[320]) + " to " + inr(ends[1679]);
+    const lost = ends.filter(e => e < 100000).length / ends.length;
+    $("fs-loss").textContent = vpct(lost, 0); $("fs-loss").className = lost > 0.25 ? "v neg" : "v";
+  }
+  ["fs-m", "fs-s"].forEach(id => $(id).addEventListener("input", fsUpdate));
+  $("fs-new").onclick = fsDraw;
+  fsDraw();
+
+  /* ---------- 6. Sharpe ratio ---------- */
+  function shUpdate() {
+    const g = id => +$(id).value / 100, f = g("sh-f");
+    const A = { r: g("sh-ar"), s: g("sh-as") }, B = { r: g("sh-br"), s: g("sh-bs") };
+    $("sh-ar-v").textContent = vpct(A.r, 0); $("sh-as-v").textContent = vpct(A.s, 0);
+    $("sh-br-v").textContent = vpct(B.r, 0); $("sh-bs-v").textContent = vpct(B.s, 0);
+    $("sh-f-v").textContent = vpct(f);
+    const a = (A.r - f) / A.s, b = (B.r - f) / B.s;
+    const num = x => (x < 0 ? "−" : "") + Math.abs(x).toFixed(2);
+    $("sh-a").textContent = num(a); $("sh-a").className = cls(a);
+    $("sh-b").textContent = num(b); $("sh-b").className = cls(b);
+    // Extend each line to the edge of the plot (volatility 50%, return 0–30%)
+    const ray = k => { const x = k > 0 ? Math.min(0.5, (0.3 - f) / k) : k < 0 ? Math.min(0.5, f / -k) : 0.5; return [[0, f], [x, f + k * x]]; };
+    $("sh-chart").innerHTML = xyChart({
+      curves: [{ pts: ray(a), color: "var(--accent)" }, { pts: ray(b), color: "var(--warn)" }],
+      points: [{ x: 0, y: f, color: "var(--muted)", label: "Risk-free", below: true }, { x: A.s, y: A.r, color: "var(--accent)", label: "Fund A", below: a < b }, { x: B.s, y: B.r, color: "var(--warn)", label: "Fund B", below: b <= a }],
+      xr: [0, 0.5], yr: [0, 0.3], ticks: 5, xfmt: v => vpct(v, 0), yfmt: v => vpct(v, 0), xlabel: "Volatility", ylabel: "Return"
+    });
+    const win = a > b ? "A" : "B", lose = a > b ? "B" : "A", W = a > b ? A : B, O = a > b ? B : A;
+    $("sh-msg").innerHTML = a <= 0 && b <= 0
+      ? "🚫 <strong>Neither fund beat the risk-free rate.</strong> You would have been better off taking no risk at all."
+      : Math.abs(a - b) < 0.005
+      ? "🤝 <strong>A tie.</strong> Both funds earned the same reward per unit of risk."
+      : `🏆 <strong>Fund ${win} used its risk better.</strong> ` + (W.r < O.r
+        ? `It earned less than Fund ${lose}, but for much less risk.`
+        : W.s > O.s ? `It took more risk than Fund ${lose}, and was paid well for it.` : `It earned at least as much as Fund ${lose} without taking more risk.`);
+  }
+  ["sh-ar", "sh-as", "sh-br", "sh-bs", "sh-f"].forEach(id => $(id).addEventListener("input", shUpdate));
+  shUpdate();
+
+  /* ---------- 7. Flashcards ---------- */
+  let CARDS = [
+    ["Return", "Gain or loss as a percentage of the amount invested"],
+    ["Simple return", "P₁/P₀ − 1. Combines neatly across assets"],
+    ["Log return", "ln(P₁/P₀). Adds up neatly over time"],
+    ["Annualising", "Converting a figure to a per-year basis so it can be compared"],
+    ["Arithmetic mean", "Add up the returns and divide by how many there are"],
+    ["CAGR", "The steady yearly rate that gives the same final amount"],
+    ["Volatility drag", "How bumpy returns reduce growth: about ½ × volatility²"],
+    ["Variance", "The average squared distance from the mean"],
+    ["Volatility", "Standard deviation of returns: the typical distance from the average"],
+    ["√time rule", "Annual volatility = daily volatility × √252"],
+    ["Risk-free rate", "The return available with almost no risk, e.g. treasury bills"],
+    ["Risk premium", "Extra expected return for taking on risk"],
+    ["Sharpe ratio", "(Return − risk-free rate) ÷ volatility"],
+    ["Drawdown", "How far an investment is below its highest value so far"],
+    ["Maximum drawdown", "The worst fall from a peak to a later low"],
+    ["Fat tails", "Extreme moves happen more often than a bell curve predicts"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

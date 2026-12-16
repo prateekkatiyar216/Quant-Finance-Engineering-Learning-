@@ -446,6 +446,46 @@ tr.hl td { background: var(--accent-soft); }
 .kv b { font-family: var(--mono); font-weight: 600; }
 @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
 
+/* ---------- Python editor ---------- */
+/* Show >= and == exactly as typed, not as joined symbols */
+code, pre, .py-code, .mono-btns button { font-variant-ligatures: none; }
+.py { border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; background: var(--bg-2); }
+.py:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.py-head { display: flex; justify-content: space-between; padding: 7px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--border); }
+.py-tip { font-weight: 400; color: var(--faint); }
+.py-code {
+  display: block; width: 100%; border: 0; padding: 14px 16px; resize: vertical; outline: none; background: transparent; color: var(--text);
+  font-family: var(--mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; tab-size: 4;
+}
+.py-text {
+  margin: 12px 0 0; padding: 12px 16px; max-height: 420px; overflow: auto; white-space: pre; font-family: var(--mono); font-size: 13.5px; line-height: 1.55;
+  background: #07090d; border: 1px solid var(--border); border-left: 3px solid var(--good); border-radius: 10px; color: var(--text);
+}
+.py-text.py-err { border-left-color: var(--bad); color: #fca5a5; }
+.py-img { display: block; width: 100%; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.py-status { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14.5px; color: var(--muted); }
+.py-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cells { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.cell { min-width: 58px; padding: 6px 8px; text-align: center; font-family: var(--mono); font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.cell small { display: block; font-size: 11px; color: var(--faint); }
+.cell.on { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
+.scen pre.code, .widget pre.code { margin: 10px 0; }
+.scen .btn-row button { font-size: 14px; }
+.mono-btns button { font-family: var(--mono); font-size: 13.5px; }
+
+/* ---------- Module assessment ---------- */
+.quiz-part { margin: 44px 0 6px; font-size: 1.25rem; scroll-margin-top: 110px; }
+.quiz-part:first-of-type { margin-top: 20px; }
+.topic.assess { border-style: dashed; border-color: rgba(167, 139, 250, .5); }
+.q pre.code { margin: 8px 0 12px; font-weight: 400; }
+.part-row { display: grid; grid-template-columns: 1fr 120px 56px 92px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+.part-row:last-child { border-bottom: 0; }
+.part-row b { font-family: var(--mono); font-weight: 600; text-align: right; }
+.part-row .progress-bar { margin: 0; }
+.part-row a { font-size: 14px; }
+@media (max-width: 640px) { .part-row { grid-template-columns: 1fr 56px 88px; } .part-row .progress-bar { display: none; } }
+
 /* ---------- Responsive & motion ---------- */
 @media (max-width: 640px) {
   body { font-size: 16px; }

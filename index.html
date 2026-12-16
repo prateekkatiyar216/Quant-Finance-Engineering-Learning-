@@ -28,13 +28,14 @@
 <script>
   // ===== Curriculum =====
   // To unlock a topic, give it an href, e.g. href: "topics/02-time-value-of-money.html"
+  // A module can also have an assessment: { id, title, sub, href }, shown after its topics.
   const CURRICULUM = [
     { name: "Finance Foundations", icon: "🏦", desc: "The language of finance: what's traded, why, and how money grows over time.", topics: [
       { id: "t01", title: "What Is Finance? Markets, Assets & Who Trades", sub: "Stocks, bonds, exchanges, bid/ask, and where quants fit in", href: "topics/01-what-is-finance.html" },
       { id: "t02", title: "Time Value of Money & Interest", sub: "Compounding, present value, future value, discounting", href: "topics/02-time-value-of-money.html" },
-      { id: "t03", title: "Returns & Risk", sub: "Simple vs log returns, volatility, the risk–return trade-off" },
-      { id: "t04", title: "Python for Finance", sub: "NumPy, pandas, and loading and plotting price data" }
-    ]},
+      { id: "t03", title: "Returns & Risk", sub: "Simple vs log returns, volatility, the risk–return trade-off", href: "topics/03-returns-and-risk.html" },
+      { id: "t04", title: "Python for Finance", sub: "NumPy, pandas, and loading and plotting price data", href: "topics/04-python-for-finance.html" }
+    ], assessment: { id: "m1", title: "Module 1 Assessment", sub: "50 questions on everything in this module. Score 80% to complete it.", href: "topics/module-1-assessment.html" } },
     { name: "The Math Toolkit", icon: "🧮", desc: "Only the math quants actually use, explained with finance examples.", topics: [
       { id: "t05", title: "Probability Basics", sub: "Random variables, expectation, conditional probability" },
       { id: "t06", title: "Statistics & Distributions", sub: "Mean, variance, the normal distribution, correlation" },
@@ -78,7 +79,9 @@
   const done = all.filter(isDone);
   const attempted = available.filter(t => progress[t.id]);
   const avg = attempted.length ? Math.round(attempted.reduce((s, t) => s + pct(progress[t.id]), 0) / attempted.length * 100) : null;
-  const next = available.find(t => !isDone(t));
+  // Next thing to do, in order. A module's assessment comes after its topics.
+  const path = CURRICULUM.flatMap(m => m.assessment ? [...m.topics, m.assessment] : m.topics).filter(t => t.href);
+  const next = path.find(t => !isDone(t));
 
   document.getElementById("stats").innerHTML = `
     <div class="stat-tile"><div class="k">Topics completed</div><div class="v">${done.length}<small> / ${all.length}</small></div>
@@ -89,10 +92,10 @@
 
   document.getElementById("continue").innerHTML = next
     ? `<div class="continue"><div><div class="k">${progress[next.id] ? "Continue learning" : "Up next"}</div>
-         <div class="t">Topic ${next.n}: ${next.title}</div></div>
-         <a class="btn" href="${next.href}">${progress[next.id] ? "Resume" : "Start lesson"} →</a></div>`
+         <div class="t">${next.n ? `Topic ${next.n}: ` : ""}${next.title}</div></div>
+         <a class="btn" href="${next.href}">${progress[next.id] ? "Resume" : (next.n ? "Start lesson" : "Start assessment")} →</a></div>`
     : `<div class="continue"><div><div class="k">All caught up</div>
-         <div class="t">🎉 You've completed every unlocked topic. The next one is coming soon!</div></div></div>`;
+         <div class="t">🎉 You've completed everything unlocked so far. The next topic is coming soon!</div></div></div>`;
 
   document.getElementById("modules").innerHTML = CURRICULUM.map((m, mi) => {
     const mDone = m.topics.filter(isDone).length;
@@ -100,17 +103,17 @@
       <div class="module-head">
         <div class="module-icon">${m.icon}</div>
         <div><div class="module-k">Module ${mi + 1}</div><h2>${m.name}</h2><p class="desc">${m.desc}</p></div>
-        <div class="module-meta">${mDone} / ${m.topics.length} done<div class="mini-bar"><div style="width:${mDone / m.topics.length * 100}%"></div></div></div>
+        <div class="module-meta">${mDone} / ${m.topics.length} done${m.assessment && isDone(m.assessment) && mDone === m.topics.length ? " · 🎓" : ""}<div class="mini-bar"><div style="width:${mDone / m.topics.length * 100}%"></div></div></div>
       </div>
-      <ul class="topic-list">${m.topics.map(t => {
+      <ul class="topic-list">${(m.assessment ? [...m.topics, m.assessment] : m.topics).map(t => {
         const rec = progress[t.id];
         const state = !t.href ? "locked" : isDone(t) ? "done" : "open";
         const badge = state === "locked" ? `<span class="badge soon">🔒 Coming soon</span>`
                     : state === "done" ? `<span class="badge passed">✓ ${rec.score}/${rec.total}</span>`
                     : rec ? `<span class="badge ready">Best ${rec.score}/${rec.total}</span>` : `<span class="badge ready">Start</span>`;
         const title = t.href ? `<a class="title" href="${t.href}">${t.title}</a>` : `<div class="title">${t.title}</div>`;
-        return `<li class="topic ${state}${t === next ? " next" : ""}">
-          <span class="num">${state === "done" ? "✓" : String(t.n).padStart(2, "0")}</span>
+        return `<li class="topic ${state}${t === next ? " next" : ""}${t.n ? "" : " assess"}">
+          <span class="num">${state === "done" ? "✓" : t.n ? String(t.n).padStart(2, "0") : "🎓"}</span>
           <div class="body">${title}<div class="sub">${t.sub}</div></div>
           ${badge}${t.href ? `<span class="arrow">→</span>` : ""}
         </li>`;

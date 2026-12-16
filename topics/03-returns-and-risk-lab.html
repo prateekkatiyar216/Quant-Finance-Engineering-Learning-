@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 3 Practice Lab: Returns &amp; Risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="lab" data-lab="t03">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 3 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 1 · Topic 3 · Practice Lab</span>
+  <h1>Practice Lab: Returns &amp; Risk</h1>
+  <p class="lead">15 extra hands-on activities for Topic 3. Read risk from a chart, catch misleading averages, survive a crash and see what leverage really does. All prices here are simulated.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Which measure do you need?</a></li>
+      <li><a href="#a2">Guess the volatility</a></li>
+      <li><a href="#a3">Volatility drag</a></li>
+      <li><a href="#a4">The misleading brochure</a></li>
+      <li><a href="#a5">Drawdown hunter</a></li>
+      <li><a href="#a6">Bell curve vs fat tails</a></li>
+      <li><a href="#a7">The √time rule</a></li>
+      <li><a href="#a8">Pick the best Sharpe ratio</a></li>
+      <li><a href="#a9">The leverage dial</a></li>
+      <li><a href="#a10">Does time reduce risk?</a></li>
+      <li><a href="#a11">Mix two assets</a></li>
+      <li><a href="#a12">When do log and simple returns differ?</a></li>
+      <li><a href="#a13">Survive the crash</a></li>
+      <li><a href="#a14">The lucky fund managers</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Which measure do you need?</h2>
+    <p>Every question about an investment has a measure that answers it. Pick the right one.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Choose a measure</span><strong id="wm-score">0 / 0</strong></div>
+      <div id="wm"></div>
+      <div class="btn-row"><button class="ghost" id="wm-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Growth over time → CAGR. Bumpiness → volatility. Worst stretch → maximum drawdown. Reward for the risk → Sharpe ratio.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Guess the volatility</h2>
+    <p>Here's one simulated year of daily prices, starting at ₹100. What was its annual volatility? <strong>Read the price labels on the left</strong>, because every chart is stretched to fill the box.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Round <strong id="gv-round">1</strong> / 6</span><span>Score: <strong id="gv-score">0</strong></span></div>
+      <div id="gv-chart"></div>
+      <div class="btn-row" id="gv-btns"></div>
+      <div class="result" id="gv-msg"></div>
+      <div class="btn-row"><button class="ghost" id="gv-next">Next chart</button></div>
+    </div>
+    <p class="takeaway">A chart's shape tells you little about risk. A calm stock and a wild one look equally jagged until you check the scale.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. Volatility drag</h2>
+    <p>A stock goes up by some percentage, then down by the <em>same</em> percentage, over and over. The average return is exactly zero. So you break even, right?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Size of each move: <strong id="vd-x-v"></strong></div>
+      <input type="range" id="vd-x" min="0" max="50" step="1" value="10">
+      <div style="margin-top:10px;font-size:15px">Number of up–down pairs: <strong id="vd-n-v"></strong></div>
+      <input type="range" id="vd-n" min="1" max="50" step="1" value="20">
+      <div id="vd-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Value of ₹1,00,000 <span class="sw" style="background:var(--faint)"></span>Starting value</div>
+      <div class="out">
+        <div class="stat"><div class="k">Average return per move</div><div class="v">0%</div></div>
+        <div class="stat"><div class="k">₹1,00,000 becomes</div><div class="v" id="vd-end"></div></div>
+        <div class="stat"><div class="k">Real growth per move</div><div class="v" id="vd-g"></div></div>
+        <div class="stat"><div class="k">Shortcut: −½ × volatility²</div><div class="v" id="vd-a"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Each pair multiplies your money by (1 + x)(1 − x) = 1 − x², which is always below 1. Double the size of the moves and the drag becomes about four times as big.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. The misleading brochure</h2>
+    <p>A brochure says: "Our fund averaged <strong>12% a year</strong>!" The boring fund next door made 10% every year. Which one would you choose? Check the yearly returns first.</p>
+    <div class="card widget">
+      <div class="btn-row" id="br-presets" style="margin-top:0">
+        <button class="ghost active" data-v="40,-20,35,-25,30">🎢 Brochure fund (12% average)</button>
+        <button class="ghost" data-v="100,-50,100,-50,0">🚀 Rocket fund (20% average)</button>
+        <button class="ghost" data-v="10,12,8,11,9">🐢 Gentle fund (10% average)</button>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin:12px 0 4px">Returns for each year (%). Edit them if you like:</p>
+      <div id="br-in"></div>
+      <div id="br-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--warn)"></span>This fund <span class="sw" style="background:var(--accent)"></span>Boring fund: 10% every year · value of ₹1,00,000 over 5 years</div>
+      <div class="out">
+        <div class="stat"><div class="k">What the brochure says (arithmetic mean)</div><div class="v" id="br-am"></div></div>
+        <div class="stat"><div class="k">What your money did (CAGR)</div><div class="v" id="br-gm"></div></div>
+        <div class="stat"><div class="k">This fund's ending value</div><div class="v" id="br-end"></div></div>
+        <div class="stat"><div class="k">Boring fund's ending value</div><div class="v" id="br-bore"></div></div>
+      </div>
+      <div class="result" id="br-msg"></div>
+    </div>
+    <p class="takeaway">The Rocket fund averaged +20% a year and made nothing at all. Whenever you see "average return", ask: <em>arithmetic, or CAGR?</em></p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. Drawdown hunter</h2>
+    <p>Find the worst fall from any peak to a <em>later</em> low. Estimate it from the chart, then check. You score if you're within 5 percentage points.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Three simulated years of prices</span><span>Score: <strong id="dd-score">0 / 0</strong></span></div>
+      <div id="dd-chart"></div>
+      <div style="margin-top:12px;font-size:15px">Your estimate of the maximum drawdown: <strong id="dd-g-v"></strong></div>
+      <input type="range" id="dd-g" min="0" max="80" step="1" value="20">
+      <div class="btn-row"><button class="primary" id="dd-check">Check</button><button class="ghost" id="dd-new">New chart</button></div>
+      <div class="result" id="dd-msg"></div>
+      <div id="dd-under"></div>
+    </div>
+    <p class="takeaway">The "underwater" chart that appears after you check shows how far below its previous peak the investment was each week. Many investments spend most of their time below a previous peak.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. Bell curve vs fat tails</h2>
+    <p>Both markets below have the same volatility: 1% a day. One follows a perfect bell curve. The other has fat tails, like real markets. Simulate 5,000 days (about 20 years) of each and compare the extremes.</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="ft-n">🔔 Bell-curve market</button><button class="primary" id="ft-t">🐘 Fat-tailed market</button></div>
+      <div class="bars" id="ft-bars"></div>
+      <div class="axis-labels"><span>−5% or worse</span><span>0%</span><span>+5% or better</span></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Days within 3 volatilities <span class="sw" style="background:var(--warn)"></span>Days beyond 3 volatilities · bar height = number of days</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Days within…</th><th class="num">Bell-curve theory</th><th class="num">This simulation</th></tr></thead>
+        <tbody id="ft-body"></tbody>
+      </table></div>
+      <div class="result" id="ft-msg"></div>
+    </div>
+    <p class="takeaway">Fat-tailed markets have <em>more calm days and more extreme days</em>, with fewer in between. A risk model built on a bell curve looks fine most days and then fails on exactly the days that matter.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. The √time rule</h2>
+    <p>Risk grows with the square root of time. Choose a daily volatility and see the range of likely outcomes spread out like a cone.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Daily volatility: <strong id="st-d-v"></strong></div>
+      <input type="range" id="st-d" min="0.2" max="4" step="0.1" value="1">
+      <div id="st-chart"></div>
+      <div class="axis-labels" style="padding-left:13%"><span>Today</span><span>6 months</span><span>1 year</span></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>One volatility up or down (about 68% of outcomes fall inside) <span class="sw" style="background:var(--bad)"></span>The wrong way: multiplying by days</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Horizon</th><th class="num">Trading days</th><th class="num">× √days ✅</th><th class="num">× days ❌</th></tr></thead>
+        <tbody id="st-body"></tbody>
+      </table></div>
+    </div>
+    <p class="takeaway">Going from 1 day to 4 days doubles the risk. It doesn't quadruple it. A quick shortcut: annual volatility ÷ 16 ≈ daily volatility, because √252 ≈ 16.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Pick the best Sharpe ratio</h2>
+    <p>The risk-free rate is <strong>6%</strong>. Which fund gave the most extra return per unit of risk? Try it in your head: (return − 6) ÷ volatility.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Three funds, one winner</span><span>Score: <strong id="sp-score">0 / 0</strong></span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Fund</th><th class="num">Return</th><th class="num">Volatility</th><th class="num">Sharpe ratio</th></tr></thead>
+        <tbody id="sp-body"></tbody>
+      </table></div>
+      <div class="btn-row" id="sp-btns"></div>
+      <div class="result" id="sp-msg"></div>
+      <div class="btn-row"><button class="ghost" id="sp-new">New funds</button></div>
+    </div>
+    <p class="takeaway">The highest return often isn't the best Sharpe ratio. Remember to subtract the risk-free rate first. That's the step people forget.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. The leverage dial</h2>
+    <p><strong>Leverage</strong> means investing with borrowed money. At 2×, you put in ₹1 lakh, borrow ₹1 lakh and invest ₹2 lakh. Here the stock index earns 12% a year on average, and you borrow at 8%. Is more leverage always better?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Leverage: <strong id="lv-l-v"></strong></div>
+      <input type="range" id="lv-l" min="0" max="5" step="0.1" value="1">
+      <div style="margin-top:10px;font-size:15px">Index volatility: <strong id="lv-s-v"></strong></div>
+      <input type="range" id="lv-s" min="10" max="40" step="1" value="16">
+      <div id="lv-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--warn)"></span>Average yearly return <span class="sw" style="background:var(--accent)"></span>Long-run growth after volatility drag</div>
+      <div class="out">
+        <div class="stat"><div class="k">Average yearly return</div><div class="v" id="lv-am"></div></div>
+        <div class="stat"><div class="k">Your volatility</div><div class="v" id="lv-vol"></div></div>
+        <div class="stat"><div class="k">Long-run growth (approx.)</div><div class="v" id="lv-g"></div></div>
+        <div class="stat"><div class="k">If the index drops 25% at once</div><div class="v" id="lv-cr"></div></div>
+      </div>
+      <div class="result" id="lv-msg"></div>
+    </div>
+    <p class="takeaway">Return grows in a straight line with leverage, but drag grows with its <em>square</em>. Past a certain point, more leverage means less growth. (This uses the ½ × volatility² approximation and assumes leverage is kept constant every day.)</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Does time reduce risk?</h2>
+    <p>You often hear that "stocks are safe if you hold long enough". Choose the assumptions and a holding period, and see which part of that is true.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Holding period: <strong id="ht-t-v"></strong></div>
+      <input type="range" id="ht-t" min="1" max="30" step="1" value="5">
+      <div style="margin-top:10px;font-size:15px">Expected return: <strong id="ht-m-v"></strong> a year</div>
+      <input type="range" id="ht-m" min="0" max="20" step="1" value="12">
+      <div style="margin-top:10px;font-size:15px">Volatility: <strong id="ht-s-v"></strong> a year</div>
+      <input type="range" id="ht-s" min="5" max="60" step="1" value="20">
+      <div id="ht-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Chance of ending with a loss</div><div class="v" id="ht-p"></div></div>
+        <div class="stat"><div class="k">Bad case (worst 5%): ₹1 lakh becomes less than</div><div class="v" id="ht-lo"></div></div>
+        <div class="stat"><div class="k">Middle case</div><div class="v" id="ht-mid"></div></div>
+        <div class="stat"><div class="k">Good case (best 5%): more than</div><div class="v" id="ht-hi"></div></div>
+      </div>
+      <div class="result" id="ht-msg"></div>
+    </div>
+    <p class="takeaway">When expected growth outweighs the drag, the <em>chance</em> of a loss falls with time. But the range of rupee outcomes gets wider, not narrower. And this all depends on the expected return being right, which nobody can promise.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Mix two assets</h2>
+    <p>Stocks: 12% return, 20% volatility. Gold: 9% return, 15% volatility. <strong>Correlation</strong> says how closely they move together: +1 means in lockstep, 0 means unrelated, −1 means exactly opposite. Can a mix be less risky than <em>either</em> asset alone?</p>
+    <div class="card widget">
+      <div style="font-size:15px">In stocks: <strong id="mx-w-v"></strong></div>
+      <input type="range" id="mx-w" min="0" max="100" step="1" value="60">
+      <div style="margin-top:10px;font-size:15px">Correlation: <strong id="mx-c-v"></strong></div>
+      <input type="range" id="mx-c" min="-1" max="1" step="0.1" value="0">
+      <div id="mx-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Portfolio return</div><div class="v" id="mx-r"></div></div>
+        <div class="stat"><div class="k">Portfolio volatility</div><div class="v" id="mx-s"></div></div>
+        <div class="stat"><div class="k">Lowest-risk mix</div><div class="v" id="mx-min" style="font-size:1.05rem"></div></div>
+      </div>
+      <div class="result" id="mx-msg"></div>
+    </div>
+    <p class="takeaway">The portfolio's return is always the weighted average, but its volatility is usually <em>less</em> than the weighted average. That's diversification in one picture, and the starting point of Topic 18.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. When do log and simple returns differ?</h2>
+    <p>For small moves the two are nearly the same. Slide to a big move and watch them separate.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Simple return: <strong id="ls-r-v"></strong></div>
+      <input type="range" id="ls-r" min="-90" max="150" step="1" value="5">
+      <div class="btn-row" id="ls-presets">
+        <button class="ghost" data-v="1">Quiet day (+1%)</button>
+        <button class="ghost" data-v="-23">1987-style crash (−23%)</button>
+        <button class="ghost" data-v="100">Doubling (+100%)</button>
+        <button class="ghost" data-v="-50">Halving (−50%)</button>
+      </div>
+      <div id="ls-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Log return <span class="sw" style="background:var(--faint)"></span>If log and simple returns were equal</div>
+      <div class="out">
+        <div class="stat"><div class="k">Price goes from ₹100 to</div><div class="v" id="ls-p"></div></div>
+        <div class="stat"><div class="k">Log return</div><div class="v" id="ls-l"></div></div>
+        <div class="stat"><div class="k">Difference</div><div class="v" id="ls-d"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Compare doubling (+69.3%) with halving (−69.3%). In log returns they're equal and opposite, so one exactly cancels the other. Simple returns hide that symmetry.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. Survive the crash</h2>
+    <p>You have ₹10,00,000 in the stock market. Move through 36 months one at a time. You can sell everything and hold cash, then buy back whenever you like. A crash is coming, but you don't know when. Can you beat someone who simply holds?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Month <strong id="cr-m">0</strong> / 36</span><span id="cr-state"></span></div>
+      <div id="cr-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Market (₹10 lakh, never sold) <span class="sw" style="background:var(--warn)"></span>You</div>
+      <div class="btn-row">
+        <button class="primary" id="cr-next">Next month →</button>
+        <button class="ghost" id="cr-toggle">Sell everything</button>
+        <button class="ghost" id="cr-reset">New game</button>
+      </div>
+      <div class="result" id="cr-msg"></div>
+    </div>
+    <p class="takeaway">Selling is the easy half. You also have to buy back in time, and the best months often arrive right after the worst. This game always includes at least a partial recovery. Real markets make no such promise, and a single stock may never recover.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. The lucky fund managers</h2>
+    <p>1,024 fund managers have <strong>no skill at all</strong>. Each year, each one has a 50% chance of beating the market, like a coin flip. How many will still have a perfect record after several years?</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="lk-next">⏩ Next year</button><button class="ghost" id="lk-reset">Start again</button></div>
+      <div class="bars" id="lk-bars"></div>
+      <div class="axis-labels"><span>Start</span><span>Year 5</span><span>Year 10</span></div>
+      <div class="legend">Bar height = managers who have beaten the market <em>every</em> year so far</div>
+      <div class="out">
+        <div class="stat"><div class="k">Years passed</div><div class="v" id="lk-y"></div></div>
+        <div class="stat"><div class="k">Perfect records left</div><div class="v" id="lk-n"></div></div>
+        <div class="stat"><div class="k">Expected from pure luck</div><div class="v" id="lk-e"></div></div>
+      </div>
+      <div class="result" id="lk-msg"></div>
+    </div>
+    <p class="takeaway">With enough managers, a few look like geniuses by chance alone. The same trap catches quants who test hundreds of strategies and keep the best one. You'll meet it again as <em>overfitting</em> in Topic 22.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="03-returns-and-risk.html"><div class="k">← Back to lesson</div><div class="t">Returns &amp; Risk</div></a>
+    <a class="nav-card next" href="03-returns-and-risk.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 3 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const vpct = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + "%";   // percentage without a plus sign
+  const on = (ids, f) => { ids.forEach(id => $(id).addEventListener("input", f)); f(); };
+
+  /* ---------- 1. Which measure ---------- */
+  const wm = classifier("wm", "wm-score", [
+    ["Your money went from ₹2 lakh to ₹5 lakh in 7 years. What steady yearly growth is that?", "cagr", "CAGR is the steady yearly rate linking a start value to an end value."],
+    ["How bumpy are this stock's day-to-day moves?", "vol", "Volatility measures how spread out the returns are."],
+    ["What is the worst loss I'd have suffered if I'd bought at the top?", "dd", "Maximum drawdown is the worst fall from a peak to a later low."],
+    ["Fund A earned more than Fund B but took more risk. Which was paid better for its risk?", "sh", "The Sharpe ratio compares extra return per unit of risk."],
+    ["I have 250 daily returns and want to add them up to get the yearly total.", "log", "Log returns can be added over time. Simple returns can't."],
+    ["An investor can't stomach being more than 25% below their best-ever balance. What should they check?", "dd", "That's a limit on drawdown: the fall from the highest value so far."],
+    ["An option pricing model asks how uncertain the stock's future price is.", "vol", "Volatility is the key input for option pricing."],
+    ["A bank wants to rank ten strategies that all take different amounts of risk.", "sh", "The Sharpe ratio adjusts for risk, so different strategies can be compared."]
+  ], [["cagr", "📈 CAGR"], ["vol", "🌊 Volatility"], ["dd", "🕳️ Max drawdown"], ["sh", "⚖️ Sharpe ratio"], ["log", "➕ Log returns"]]);
+  $("wm-reset").onclick = wm;
+
+  /* ---------- 2. Guess the volatility ---------- */
+  const GV = [0.05, 0.15, 0.35, 0.8];
+  let gvRound, gvScore, gvAns, gvDone;
+  function gvShow() {
+    gvDone = false;
+    gvAns = GV[Math.floor(Math.random() * GV.length)];
+    // Rescale the random draws so the sample's volatility is exactly the answer
+    const z = Array.from({ length: 252 }, gauss), m = avg(z), s = stdev(z), end = gauss() * 0.5 * gvAns;
+    let x = 0; const p = [100, ...z.map(e => { x += (e - m) / s * gvAns / Math.sqrt(252) + end / 252; return 100 * Math.exp(x); })];
+    $("gv-round").textContent = gvRound; $("gv-score").textContent = gvScore;
+    $("gv-chart").innerHTML = lineChart([p], { h: 220, yfmt: v => inr(v, 1) });
+    $("gv-msg").innerHTML = "";
+    $("gv-next").textContent = gvRound === 6 ? "Play again" : "Next chart";
+    $("gv-btns").innerHTML = GV.map(v => `<button class="ghost" data-v="${v}">${vpct(v, 0)}</button>`).join("");
+    $("gv-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      if (gvDone) return;
+      gvDone = true;
+      const ok = +b.dataset.v === gvAns;
+      if (ok) gvScore++;
+      $("gv-score").textContent = gvScore;
+      $("gv-btns").querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.v === gvAns) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      $("gv-msg").innerHTML = `${ok ? "✅ Correct!" : `❌ It was ${vpct(gvAns, 0)}.`} The price ranged from ${inr(Math.min(...p), 1)} to ${inr(Math.max(...p), 1)}, and a typical day moved about ${vpct(gvAns / Math.sqrt(252))}.`
+        + (gvRound === 6 ? `<br><br>🏁 <strong>Final score: ${gvScore} / 6.</strong>` : "");
+    });
+  }
+  function gvStart() { gvRound = 1; gvScore = 0; gvShow(); }
+  $("gv-next").onclick = () => {
+    if (!gvDone) { $("gv-msg").innerHTML = "Make a guess first."; return; }
+    if (gvRound === 6) gvStart(); else { gvRound++; gvShow(); }
+  };
+  gvStart();
+
+  /* ---------- 3. Volatility drag ---------- */
+  on(["vd-x", "vd-n"], () => {
+    const x = +$("vd-x").value / 100, n = +$("vd-n").value;
+    $("vd-x-v").textContent = `+${(x * 100).toFixed(0)}% then −${(x * 100).toFixed(0)}%`; $("vd-n-v").textContent = n;
+    const p = [100000]; for (let i = 0; i < 2 * n; i++) p.push(p[i] * (i % 2 ? 1 - x : 1 + x));
+    const g = Math.sqrt(1 - x * x) - 1, d = v => (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(2) + "%";
+    $("vd-chart").innerHTML = lineChart([p], { hlines: [{ y: 100000, color: "var(--faint)" }], yfmt: v => inr(v) });
+    $("vd-end").textContent = inr(p[2 * n]); $("vd-end").className = x ? "v neg" : "v";
+    $("vd-g").textContent = d(g); $("vd-a").textContent = d(-x * x / 2);
+  });
+
+  /* ---------- 4. Brochure ---------- */
+  $("br-in").innerHTML = [40, -20, 35, -25, 30].map((v, i) => `<label>Y${i + 1} <input type="number" id="br-${i}" value="${v}" min="-100" step="1" style="width:80px"></label>`).join("");
+  function brUpdate() {
+    const r = [0, 1, 2, 3, 4].map(i => Math.max(-1, (+$("br-" + i).value || 0) / 100));
+    const path = [100000], bore = [100000];
+    r.forEach((x, i) => { path.push(path[i] * (1 + x)); bore.push(bore[i] * 1.1); });
+    const am = avg(r), gm = (path[5] / 100000) ** 0.2 - 1;
+    $("br-chart").innerHTML = lineChart([path, bore], { colors: ["var(--warn)", "var(--accent)"], yfmt: v => inr(v) });
+    $("br-am").textContent = pct(am); $("br-am").className = cls(am);
+    $("br-gm").textContent = pct(gm); $("br-gm").className = Math.abs(gm) < 1e-9 ? "v" : cls(gm);
+    $("br-end").textContent = inr(path[5]); $("br-bore").textContent = inr(bore[5]);
+    const gap = path[5] - bore[5];
+    $("br-msg").innerHTML = Math.abs(gap) < 500
+      ? `🤝 <strong>Practically a tie.</strong> Small bumps create very little drag.`
+      : gap < 0
+      ? `🐢 <strong>The boring fund wins by ${inr(-gap)}</strong>${am > 0.1 ? `, even though the brochure's average (${pct(am)}) is higher than 10%` : ""}. Volatility drag cost this fund ${((am - gm) * 100).toFixed(1)} percentage points a year.`
+      : `🎉 <strong>This fund wins by ${inr(gap)}.</strong> Its average was high enough to cover the ${((am - gm) * 100).toFixed(1)} points a year lost to drag.`;
+  }
+  const brBtns = $("br-presets").querySelectorAll("button");
+  $("br-in").addEventListener("input", () => { brBtns.forEach(x => x.classList.remove("active")); brUpdate(); });
+  brBtns.forEach(b => b.onclick = () => {
+    brBtns.forEach(x => x.classList.toggle("active", x === b));
+    b.dataset.v.split(",").forEach((v, i) => $("br-" + i).value = v); brUpdate();
+  });
+  brUpdate();
+
+  /* ---------- 5. Drawdown hunter ---------- */
+  let ddP, ddRes, ddRight = 0, ddTries = 0;
+  function ddCalc(p) {
+    let peak = 0, worst = { dd: 0, a: 0, b: 0 }; const under = [];
+    p.forEach((v, i) => { if (v > p[peak]) peak = i; const d = v / p[peak] - 1; under.push(d); if (d < worst.dd) worst = { dd: d, a: peak, b: i }; });
+    return { ...worst, under };
+  }
+  function ddNew() {
+    const s = 0.12 + Math.random() * 0.3;
+    do { let x = 0; ddP = [100]; for (let i = 0; i < 156; i++) { x += 0.06 / 52 + s / Math.sqrt(52) * gauss(); ddP.push(100 * Math.exp(x)); } ddRes = ddCalc(ddP); } while (ddRes.dd > -0.08 || ddRes.dd < -0.75);
+    $("dd-chart").innerHTML = lineChart([ddP], { h: 240, yfmt: v => inr(v) });
+    $("dd-msg").innerHTML = ""; $("dd-under").innerHTML = ""; $("dd-check").disabled = false;
+  }
+  on(["dd-g"], () => $("dd-g-v").textContent = "−" + $("dd-g").value + "%");
+  $("dd-check").onclick = () => {
+    const g = +$("dd-g").value / 100, ok = Math.abs(g + ddRes.dd) <= 0.05;
+    $("dd-check").disabled = true; ddTries++; if (ok) ddRight++;
+    $("dd-score").textContent = `${ddRight} / ${ddTries}`;
+    $("dd-chart").innerHTML = lineChart([ddP], { h: 240, yfmt: v => inr(v), dots: [{ i: ddRes.a, v: ddP[ddRes.a], color: "var(--good)" }, { i: ddRes.b, v: ddP[ddRes.b], color: "var(--bad)" }] });
+    const below = ddRes.under.filter(d => d < -1e-9).length / ddRes.under.length;
+    $("dd-msg").innerHTML = `${ok ? "✅ <strong class='pos'>Good eye!</strong>" : "❌ <strong class='neg'>Not quite.</strong>"} The maximum drawdown was <strong>${vpct(ddRes.dd)}</strong>: from a peak of ${inr(ddP[ddRes.a])} (green dot) down to ${inr(ddP[ddRes.b])} (red dot). Recovering from it takes a gain of ${pct(1 / (1 + ddRes.dd) - 1)}.<br>The price was below its previous peak ${vpct(below, 0)} of the time.`;
+    $("dd-under").innerHTML = `<div class="legend" style="margin-top:14px">Underwater chart: distance below the highest price so far</div>` + lineChart([ddRes.under], { h: 130, colors: ["var(--bad)"], yfmt: v => vpct(v, 0) });
+  };
+  $("dd-new").onclick = ddNew;
+  ddNew();
+
+  /* ---------- 6. Fat tails ---------- */
+  // Student-t with 3 degrees of freedom, scaled to have the same theoretical volatility as the normal (variance of t3 is 3)
+  const fatDraw = () => { const c = gauss() ** 2 + gauss() ** 2 + gauss() ** 2; return gauss() / Math.sqrt(c / 3) / Math.sqrt(3); };
+  function ftRun(fat) {
+    const N = 5000, d = Array.from({ length: N }, fat ? fatDraw : gauss);   // in units of 1% = one volatility
+    const bins = Array(40).fill(0);
+    d.forEach(x => bins[Math.min(39, Math.max(0, Math.floor((x + 5) / 0.25)))]++);
+    const top = Math.max(...bins);
+    $("ft-bars").innerHTML = bins.map((c, i) => {
+      const lo = -5 + i * 0.25, far = lo >= 3 || lo + 0.25 <= -3;
+      return `<div class="bar" style="height:${c ? Math.max(2, c / top * 100) : 0}%;background:var(${far ? "--warn" : "--accent"})" title="${lo.toFixed(2)}% to ${(lo + 0.25).toFixed(2)}%: ${c} days"></div>`;
+    }).join("");
+    const within = k => d.filter(x => Math.abs(x) <= k).length / N, beyond = d.filter(x => Math.abs(x) > 3).length;
+    $("ft-body").innerHTML = [1, 2, 3].map(k => `<tr><td>±${k} volatilit${k === 1 ? "y" : "ies"} (±${k}%)</td><td class="num">${(100 * (2 * normCdf(k) - 1)).toFixed(1)}%</td><td class="num">${(within(k) * 100).toFixed(1)}%</td></tr>`).join("");
+    const worst = d.reduce((a, b) => Math.min(a, b), 0);
+    $("ft-msg").innerHTML = `${fat ? "🐘 <strong>Fat-tailed market:</strong>" : "🔔 <strong>Bell-curve market:</strong>"} <strong>${beyond}</strong> days moved more than 3%. A bell curve predicts about 14 in 5,000 days. The worst day was <strong>${worst.toFixed(1).replace("-", "−")}%</strong>.`
+      + (fat ? " Notice the tall middle too: there are more very quiet days than the bell curve predicts." : " Now try the fat-tailed market.");
+  }
+  $("ft-n").onclick = () => ftRun(false);
+  $("ft-t").onclick = () => ftRun(true);
+  ftRun(false);
+
+  /* ---------- 7. Square root of time ---------- */
+  on(["st-d"], () => {
+    const d = +$("st-d").value / 100, days = Array.from({ length: 253 }, (_, i) => i);
+    $("st-d-v").textContent = vpct(d);
+    // The wrong line is cut off at the cone's height times 1.5 so the cone stays readable
+    const cap = d * Math.sqrt(252) * 1.5, wrong = days.map(t => d * t).filter(v => v <= cap);
+    $("st-chart").innerHTML = lineChart([days.map(t => d * Math.sqrt(t)), days.map(t => -d * Math.sqrt(t)), wrong], { h: 240, colors: ["var(--accent)", "var(--accent)", "var(--bad)"], dashed: [false, false, true], hlines: [{ y: 0, color: "var(--faint)" }], yfmt: v => pct(v, 0) });
+    $("st-body").innerHTML = [["1 day", 1], ["1 week", 5], ["1 month", 21], ["3 months", 63], ["1 year", 252]].map(([n, t]) =>
+      `<tr${t === 252 ? ' class="hl"' : ""}><td>${n}</td><td class="num">${t}</td><td class="num">${vpct(d * Math.sqrt(t))}</td><td class="num">${vpct(d * t)}</td></tr>`).join("");
+  });
+
+  /* ---------- 8. Best Sharpe ---------- */
+  let spF, spRight = 0, spTries = 0;
+  const spS = f => (f.r - 6) / f.s;
+  function spNew() {
+    const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    let sorted;
+    do {
+      spF = [{ r: ri(8, 12), s: ri(4, 14) }, { r: ri(11, 18), s: ri(10, 28) }, { r: ri(16, 28), s: ri(20, 45) }];
+      sorted = spF.map(spS).sort((a, b) => b - a);
+    } while (sorted[0] - sorted[1] < 0.08 || sorted[0] > 1.3);
+    shuffle(spF);
+    spPaint(false);
+    $("sp-msg").innerHTML = "";
+    $("sp-btns").innerHTML = spF.map((_, i) => `<button class="ghost" data-i="${i}">Fund ${"ABC"[i]}</button>`).join("");
+    $("sp-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const s = spF.map(spS), best = s.indexOf(Math.max(...s)), hiRet = spF.map(f => f.r).indexOf(Math.max(...spF.map(f => f.r))), ok = +b.dataset.i === best;
+      spTries++; if (ok) spRight++;
+      $("sp-score").textContent = `${spRight} / ${spTries}`;
+      $("sp-btns").querySelectorAll("button").forEach((x, i) => { x.disabled = true; if (i === best) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      spPaint(true, best);
+      $("sp-msg").innerHTML = `${ok ? "✅ Correct!" : "❌ Not this one."} Fund ${"ABC"[best]}: (${spF[best].r} − 6) ÷ ${spF[best].s} = <strong>${s[best].toFixed(2)}</strong>.`
+        + (hiRet !== best ? ` Fund ${"ABC"[hiRet]} had the highest return, but took too much risk to get it.` : " This time the highest return also won on risk.");
+    });
+  }
+  function spPaint(show, best) {
+    $("sp-body").innerHTML = spF.map((f, i) => `<tr${show && i === best ? ' class="hl"' : ""}><td>Fund ${"ABC"[i]}</td><td class="num">${f.r}%</td><td class="num">${f.s}%</td><td class="num">${show ? spS(f).toFixed(2) : "?"}</td></tr>`).join("");
+  }
+  $("sp-new").onclick = spNew;
+  spNew();
+
+  /* ---------- 9. Leverage ---------- */
+  on(["lv-l", "lv-s"], () => {
+    const L = +$("lv-l").value, s = +$("lv-s").value / 100, mu = 0.12, rb = 0.08;
+    const am = l => rb + l * (mu - rb), gr = l => am(l) - (l * s) ** 2 / 2, best = (mu - rb) / (s * s);
+    $("lv-l-v").textContent = L.toFixed(1) + "×" + (L === 0 ? " (everything lent out at 8%)" : L < 1 ? " (part invested, the rest lent out at 8%)" : L === 1 ? " (no borrowing)" : "");
+    $("lv-s-v").textContent = vpct(s, 0);
+    const ls = Array.from({ length: 51 }, (_, i) => i / 10), lo = Math.min(0, Math.floor(gr(5) * 10) / 10);
+    $("lv-chart").innerHTML = xyChart({
+      curves: [{ pts: ls.map(l => [l, am(l)]), color: "var(--warn)" }, { pts: ls.map(l => [l, gr(l)]), color: "var(--accent)" }],
+      points: [{ x: L, y: am(L), color: "var(--warn)", label: "Average" }, { x: L, y: gr(L), color: "var(--accent)", label: "Growth", below: true }],
+      xr: [0, 5], yr: [lo, 0.4], ticks: 5, xfmt: v => v.toFixed(0) + "×", yfmt: v => vpct(v, 0), xlabel: "Leverage", ylabel: "Yearly return"
+    });
+    $("lv-am").textContent = pct(am(L)); $("lv-vol").textContent = vpct(L * s);
+    $("lv-g").textContent = pct(gr(L)); $("lv-g").className = cls(gr(L));
+    const cr = -0.25 * L;
+    $("lv-cr").textContent = cr <= -1 ? "Wiped out" : cr === 0 ? "0%" : pct(cr, 0); $("lv-cr").className = cr ? "v neg" : "v";
+    $("lv-msg").innerHTML = `With ${vpct(s, 0)} volatility, long-run growth is highest at about <strong>${best.toFixed(1)}×</strong>. ` + (
+      gr(L) < 0 ? `💥 At ${L.toFixed(1)}×, your average return is ${pct(am(L))} but the drag is so large that your money <strong class="neg">shrinks over time</strong>.`
+      : L > best + 0.15 ? `⚠️ You're past that point: more risk <em>and</em> less growth.`
+      : L < best - 0.15 ? `You're below that point, taking less risk for somewhat less growth. Most sensible investors stay here.`
+      : `You're right at the peak. It's still a very bumpy ride, so most professionals use less.`)
+      + (cr <= -1 ? ` And at ${L.toFixed(1)}×, a sudden 25% drop <strong class="neg">wipes you out completely</strong>.` : "");
+  });
+
+  /* ---------- 10. Holding period ---------- */
+  on(["ht-t", "ht-m", "ht-s"], () => {
+    const T = +$("ht-t").value, m = +$("ht-m").value / 100, s = +$("ht-s").value / 100, g = Math.log(1 + m) - s * s / 2;
+    $("ht-t-v").textContent = T + (T === 1 ? " year" : " years"); $("ht-m-v").textContent = vpct(m, 0); $("ht-s-v").textContent = vpct(s, 0);
+    const P = t => normCdf(-g * Math.sqrt(t) / s), val = z => 100000 * Math.exp(g * T + z * s * Math.sqrt(T));
+    $("ht-chart").innerHTML = xyChart({
+      curves: [{ pts: Array.from({ length: 59 }, (_, i) => [1 + i / 2, P(1 + i / 2)]), color: "var(--accent)" }],
+      points: [{ x: T, y: P(T), color: "var(--warn)", label: `${T} yr: ${vpct(P(T))}` }],
+      xr: [0, 30], yr: [0, 1], ticks: 5, xfmt: v => v.toFixed(0), yfmt: v => vpct(v, 0), xlabel: "Years held", ylabel: "Chance of ending with a loss", h: 260
+    });
+    $("ht-p").textContent = vpct(P(T));
+    $("ht-lo").textContent = inr(val(-1.645)); $("ht-lo").className = val(-1.645) < 100000 ? "v neg" : "v pos";
+    $("ht-mid").textContent = inr(val(0)); $("ht-hi").textContent = inr(val(1.645));
+    $("ht-msg").innerHTML = g > 0.002
+      ? `Growth after volatility drag is positive, so holding longer lowers the chance of a loss: ${vpct(P(1), 0)} after 1 year, ${vpct(P(10), 0)} after 10 and ${vpct(P(30), 0)} after 30.`
+      : g < -0.002
+      ? `⚠️ <strong class="neg">Here time works against you.</strong> Volatility drag is bigger than the expected return, so the typical investor loses money, and the chance of a loss <em>rises</em> the longer you hold.`
+      : `Expected return and volatility drag almost cancel out, so the chance of a loss stays near 50% however long you hold.`;
+  });
+
+  /* ---------- 11. Two assets ---------- */
+  on(["mx-w", "mx-c"], () => {
+    const w = +$("mx-w").value / 100, c = +$("mx-c").value;
+    const ret = x => 0.12 * x + 0.09 * (1 - x), vol = x => Math.sqrt(Math.max(0, (0.2 * x) ** 2 + (0.15 * (1 - x)) ** 2 + 2 * c * 0.2 * x * 0.15 * (1 - x)));
+    const xs = Array.from({ length: 101 }, (_, i) => i / 100), min = xs.reduce((a, x) => vol(x) < vol(a) - 1e-12 ? x : a, 0);
+    $("mx-w-v").textContent = `${(w * 100).toFixed(0)}% (gold: ${(100 - w * 100).toFixed(0)}%)`;
+    $("mx-c-v").textContent = (c > 0 ? "+" : c < 0 ? "−" : "") + Math.abs(c).toFixed(1);
+    $("mx-chart").innerHTML = xyChart({
+      curves: [{ pts: xs.map(x => [vol(x), ret(x)]), color: "var(--accent)" }],
+      points: [{ x: 0.15, y: 0.09, color: "var(--muted)", label: "All gold", below: true }, { x: 0.2, y: 0.12, color: "var(--muted)", label: "All stocks" }, { x: vol(w), y: ret(w), color: "var(--warn)", label: w === 0 || w === 1 ? "" : "Your mix" }],
+      xr: [0, 0.25], yr: [0.08, 0.13], ticks: 5, xfmt: v => vpct(v, 0), yfmt: v => vpct(v, 0), xlabel: "Volatility", ylabel: "Return"
+    });
+    $("mx-r").textContent = vpct(ret(w)); $("mx-s").textContent = vpct(vol(w));
+    $("mx-min").textContent = `${(min * 100).toFixed(0)}% stocks → ${vpct(vol(min))}`;
+    const wa = 0.2 * w + 0.15 * (1 - w);
+    $("mx-msg").innerHTML = w === 0 || w === 1 ? "This is a single asset, so there's no diversification. Try a mix."
+      : vol(w) < 0.15 - 1e-9 ? `✨ <strong>Less risky than either asset alone!</strong> Your mix has ${vpct(vol(w))} volatility, compared with 15% for gold and 20% for stocks. Yet it's expected to earn more than gold.`
+      : c > 0.95 ? `With a correlation of +1 the assets move in lockstep, so volatility is just the weighted average (${vpct(wa)}). <strong>No diversification benefit.</strong>`
+      : `The weighted average of the two volatilities is ${vpct(wa)}, but your mix has only ${vpct(vol(w))}. Try lowering the correlation or moving the mix.`;
+  });
+
+  /* ---------- 12. Log vs simple ---------- */
+  const lsUpdate = () => {
+    const r = +$("ls-r").value / 100, l = Math.log(1 + r), xs = Array.from({ length: 121 }, (_, i) => -0.9 + i * 0.02);
+    $("ls-r-v").textContent = pct(r, 0);
+    $("ls-chart").innerHTML = xyChart({
+      curves: [{ pts: [[-1, -1], [1.5, 1.5]], color: "var(--faint)", dash: true }, { pts: xs.map(x => [x, Math.log(1 + x)]), color: "var(--accent)" }],
+      points: [{ x: r, y: l, color: "var(--warn)", label: `log: ${pct(l)}` }],
+      xr: [-1, 1.5], yr: [-3, 2], ticks: 5, xfmt: v => vpct(v, 0), yfmt: v => vpct(v, 0), xlabel: "Simple return", ylabel: "Log return"
+    });
+    $("ls-p").textContent = inr(100 * (1 + r)); $("ls-l").textContent = pct(l, 2); $("ls-l").className = cls(l);
+    $("ls-d").textContent = ((r - l) * 100).toFixed(2) + " pts";
+  };
+  on(["ls-r"], lsUpdate);
+  $("ls-presets").querySelectorAll("button").forEach(b => b.onclick = () => { $("ls-r").value = b.dataset.v; lsUpdate(); });
+
+  /* ---------- 13. Survive the crash ---------- */
+  let crR, crM, crMkt, crYou, crIn, crTrades;
+  function crReset() {
+    const start = 6 + Math.floor(Math.random() * 14);   // the crash begins somewhere in months 7–20
+    crR = Array.from({ length: 36 }, (_, i) => {
+      const k = i - start;
+      return k < 0 ? 0.012 + 0.03 * gauss() : k < 4 ? [-0.09, -0.16, 0.03, -0.14][k] + 0.02 * gauss() : k < 10 ? 0.055 + 0.035 * gauss() : 0.012 + 0.03 * gauss();
+    });
+    crM = 0; crMkt = [1e6]; crYou = [1e6]; crIn = true; crTrades = 0;
+    $("cr-msg").innerHTML = "You're fully invested. Press <em>Next month</em>.";
+    crPaint();
+  }
+  function crPaint() {
+    const over = crM === 36;
+    $("cr-m").textContent = crM;
+    $("cr-state").innerHTML = crIn ? `📈 <strong>Invested</strong>` : `💵 <strong>In cash</strong>`;
+    $("cr-toggle").textContent = crIn ? "Sell everything" : "Buy back in";
+    $("cr-next").disabled = $("cr-toggle").disabled = over;
+    // Pad to 36 months so the time axis stays fixed while the lines grow
+    const opt = { h: 240, colors: ["var(--accent)", "var(--warn)", "transparent"], dashed: [false, true], hlines: [{ y: 7e5, color: "transparent" }, { y: 1.3e6, color: "transparent" }, { y: 1e6, color: "var(--faint)" }], yfmt: v => inr(v) };
+    $("cr-chart").innerHTML = lineChart([crMkt, crYou, Array(37).fill(1e6)], opt);
+  }
+  $("cr-next").onclick = () => {
+    if (crM >= 36) return;
+    const r = crR[crM], prev = crYou[crM];
+    crMkt.push(crMkt[crM] * (1 + r)); crYou.push(prev * (1 + (crIn ? r : 0))); crM++;
+    const peak = Math.max(...crMkt), dd = crMkt[crM] / peak - 1;
+    $("cr-msg").innerHTML = `The market moved <strong class="${r >= 0 ? "pos" : "neg"}">${pct(r)}</strong> this month. ${crIn ? `You ${r >= 0 ? "made" : "lost"} ${inr(Math.abs(prev * r))}.` : "You're in cash, so nothing changed."} You have <strong>${inr(crYou[crM])}</strong>.`
+      + (dd < -0.15 ? ` The market is ${vpct(-dd, 0)} below its peak. ${crIn ? "Hold or sell?" : "Time to buy back, or wait?"}` : "");
+    if (crM === 36) {
+      const diff = crYou[36] - crMkt[36];
+      $("cr-msg").innerHTML = `🏁 <strong>You finished with ${inr(crYou[36])}.</strong> Simply holding gave ${inr(crMkt[36])}, with a maximum drawdown of ${vpct(ddCalc(crMkt).dd)} along the way. Yours was ${vpct(ddCalc(crYou).dd)}.<br>`
+        + (crTrades === 0 ? "🧘 You held all the way through. Most people find that much harder with real money."
+          : diff > 0 ? `🎉 You beat the market by ${inr(diff)} with ${crTrades} trade${crTrades > 1 ? "s" : ""}. Was that skill or luck? Play a few more games to find out.`
+          : `😬 Your ${crTrades} trade${crTrades > 1 ? "s" : ""} cost you ${inr(-diff)} compared with doing nothing. Real trading would also add fees and taxes.`);
+    }
+    crPaint();
+  };
+  $("cr-toggle").onclick = () => {
+    if (crM >= 36) return;
+    crIn = !crIn; crTrades++;
+    $("cr-msg").innerHTML = crIn ? `You bought back in with ${inr(crYou[crM])}.` : `You sold everything and hold ${inr(crYou[crM])} in cash.`;
+    crPaint();
+  };
+  $("cr-reset").onclick = crReset;
+  crReset();
+
+  /* ---------- 14. Lucky managers ---------- */
+  let lk;
+  function lkPaint() {
+    const y = lk.length - 1, n = lk[y], exp = 1024 / 2 ** y;
+    $("lk-bars").innerHTML = Array.from({ length: 11 }, (_, i) => `<div class="bar" style="height:${lk[i] ? Math.max(2, lk[i] / 1024 * 100) : 0}%;background:var(--accent)" title="${i <= y ? `Year ${i}: ${lk[i]} managers` : ""}"></div>`).join("");
+    $("lk-y").textContent = y; $("lk-n").textContent = n; $("lk-e").textContent = exp;
+    $("lk-next").disabled = y >= 10 || n === 0;
+    $("lk-msg").innerHTML = y === 0 ? "Press <em>Next year</em> to flip 1,024 coins."
+      : n === 0 ? "Nobody has a perfect record any more. Start again, and some other year there'll be a \"genius\"."
+      : y < 5 ? `${n} managers have beaten the market ${y === 1 ? "this year" : `${y} years in a row`}.`
+      : y < 10 ? `📰 "Star manager beats the market ${y} years running!" There ${n === 1 ? "is" : "are"} ${n} of them, and none has any skill.`
+      : `🏆 <strong>${n} manager${n === 1 ? " has" : "s have"} a perfect 10-year record</strong>, from pure coin flips. Would you have trusted them with your savings?`;
+  }
+  const lkReset = () => { lk = [1024]; lkPaint(); };
+  $("lk-next").onclick = () => { let n = 0; for (let i = 0; i < lk[lk.length - 1]; i++) if (Math.random() < 0.5) n++; lk.push(n); lkPaint(); };
+  $("lk-reset").onclick = lkReset;
+  lkReset();
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["A 50% loss followed by a 50% gain gets you back to where you started.", false, "0.5 × 1.5 = 0.75, so you're still down 25%."],
+    ["Log returns can be added up over time.", true, "That's their main advantage."],
+    ["Volatility is the standard deviation of returns.", true, "That's the definition."],
+    ["Annual volatility = daily volatility × 252.", false, "Multiply by √252, which is about 16."],
+    ["The CAGR can be higher than the arithmetic average return.", false, "It's always lower, or equal if every return is identical."],
+    ["Higher risk guarantees a higher return.", false, "It only widens the range of outcomes. Nothing is guaranteed."],
+    ["The Sharpe ratio subtracts the risk-free rate from the return.", true, "(Return − risk-free rate) ÷ volatility."],
+    ["A sudden +10% day increases volatility.", true, "Volatility counts surprises in both directions."],
+    ["Real markets have fewer extreme days than a bell curve predicts.", false, "They have more. These are called fat tails."],
+    ["Maximum drawdown is the worst fall from a peak to a later low.", true, "It shows the worst stretch an investor could have lived through."],
+    ["If a price doubles, its log return is about 69%.", true, "ln(2) ≈ 0.693."],
+    ["A daily volatility of 1% is roughly 16% a year.", true, "1% × √252 ≈ 15.9%."],
+    ["An investment that returns exactly 1% every month has zero volatility.", true, "The returns never vary, so there's no spread."],
+    ["A 20% loss needs a 20% gain to recover.", false, "It needs 25%: 0.8 × 1.25 = 1."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>
