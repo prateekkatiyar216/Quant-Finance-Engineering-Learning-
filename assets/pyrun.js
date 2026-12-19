@@ -53,10 +53,10 @@ def _qf_run(code, check):
             plt.switch_backend("agg")   # draw to an image, because the worker has no page to draw on
             plt.close("all")
             plt.rcdefaults()
-            plt.rcParams.update({"figure.figsize": (8, 4), "figure.facecolor": "#10131a", "axes.facecolor": "#10131a",
-                "savefig.facecolor": "#10131a", "text.color": "#e8eaef", "axes.labelcolor": "#98a2b3", "axes.edgecolor": "#353c4b",
-                "xtick.color": "#98a2b3", "ytick.color": "#98a2b3", "grid.color": "#262c38", "legend.facecolor": "#1b2029",
-                "legend.edgecolor": "#353c4b", "axes.prop_cycle": plt.cycler(color=["#7aa2ff", "#fbbf24", "#3ecf8e", "#f87171", "#a78bfa"])})
+            plt.rcParams.update({"figure.figsize": (8, 4), "figure.facecolor": "#111114", "axes.facecolor": "#111114",
+                "savefig.facecolor": "#111114", "text.color": "#f3efe7", "axes.labelcolor": "#a8a297", "axes.edgecolor": "#38363c",
+                "xtick.color": "#a8a297", "ytick.color": "#a8a297", "grid.color": "#26252a", "legend.facecolor": "#1b1b20",
+                "legend.edgecolor": "#38363c", "axes.prop_cycle": plt.cycler(color=["#d9b46c", "#8fa8d8", "#5cc79a", "#ef7d7d", "#ec8f5e"])})
             plt.show = lambda *a, **k: None
         try:
             exec(compile(code, "your code", "exec"), ns)

@@ -439,7 +439,7 @@ max_dd = (prices / peak - <span class="n">1</span>).min()          <span class="
     const m = +$("fs-m").value / 100, s = +$("fs-s").value / 100, drift = Math.log(1 + m) - s * s / 2, dt = 1 / 126;
     $("fs-m-v").textContent = vpct(m, 0); $("fs-s-v").textContent = vpct(s, 0);
     const paths = fsZ.map(z => { let x = 0; return [100000, ...z.map(e => { x += drift * dt + s * Math.sqrt(dt) * e; return 100000 * Math.exp(x); })]; });
-    $("fs-chart").innerHTML = lineChart(paths, { h: 240, colors: ["rgba(122,162,255,.6)"], hlines: [{ y: 100000, color: "var(--faint)" }], yfmt: v => inr(v) });
+    $("fs-chart").innerHTML = lineChart(paths, { h: 240, colors: ["color-mix(in srgb, var(--accent) 60%, transparent)"], hlines: [{ y: 100000, color: "var(--faint)" }], yfmt: v => inr(v) });
     const ends = fsEnd.map(z => 100000 * Math.exp(drift + s * z)).sort((a, b) => a - b);
     $("fs-avg").textContent = inr(avg(ends));
     $("fs-rng").textContent = inr(ends[320]) + " to " + inr(ends[1679]);

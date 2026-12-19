@@ -22,7 +22,7 @@ function saveScore(topicId, score, total) {
 
 function launchConfetti() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#7aa2ff", "#a78bfa", "#3ecf8e", "#fbbf24", "#f87171"];
+  const colors = ["#f1d9a0", "#d4ab5f", "#a87a33", "#8fa8d8", "#f3efe7"];
   for (let i = 0; i < 100; i++) {
     const c = document.createElement("div");
     c.className = "confetti";

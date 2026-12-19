@@ -636,8 +636,8 @@ print(f"Average ending value:  ₹{end.mean():,.0f}")
 print(f"Chance of a loss:      {(end < start).mean():.1%}")
 print(f"Worst 5% end below:    ₹{np.percentile(end, 5):,.0f}")
 
-plt.plot(value[:, :60], color="#7aa2ff", alpha=0.35, linewidth=1)    # draw the first 60
-plt.axhline(start, color="#98a2b3", linestyle="--")
+plt.plot(value[:, :60], color="#d9b46c", alpha=0.35, linewidth=1)    # draw the first 60
+plt.axhline(start, color="#a8a297", linestyle="--")
 plt.title("60 of 1,000 simulated futures")
 plt.xlabel("Trading days")
 plt.ylabel("Value (₹)")
