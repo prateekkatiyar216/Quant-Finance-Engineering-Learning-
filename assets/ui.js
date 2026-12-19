@@ -1,4 +1,4 @@
-// Shared UI enhancements: reading progress, sidebar menu with scrollspy, back-to-top,
+// Shared UI enhancements: reading progress, full screen toggle, sidebar menu with scrollspy, back-to-top,
 // table wrapping, topic info chips, scroll reveal and footer. Loaded last on every page.
 (function () {
   const main = document.querySelector("main");
@@ -36,6 +36,53 @@
     bar = document.createElement("div");
     bar.id = "read-progress";
     header.appendChild(bar);
+  }
+
+  // Full screen toggle in the header (button + "F" key); hidden where the browser lacks the API
+  const root = document.documentElement;
+  const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const wrap = header && header.querySelector(".wrap");
+  if (wrap && canFs) {
+    const actions = document.createElement("div");
+    actions.className = "header-actions";
+    const crumb = wrap.querySelector(".crumb");
+    if (crumb) actions.appendChild(crumb);
+    const fsBtn = document.createElement("button");
+    fsBtn.id = "fs-toggle";
+    fsBtn.type = "button";
+    actions.appendChild(fsBtn);
+    wrap.appendChild(actions);
+
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const toggleFs = () => {
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (p && p.catch) p.catch(() => {});
+      }
+    };
+    const syncFs = () => {
+      const on = !!fsEl();
+      fsBtn.innerHTML = on
+        ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit</span>`
+        : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span>`;
+      fsBtn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
+      fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen");
+      fsBtn.setAttribute("aria-pressed", on);
+      root.classList.toggle("is-fullscreen", on);
+    };
+    fsBtn.onclick = toggleFs;
+    document.addEventListener("fullscreenchange", syncFs);
+    document.addEventListener("webkitfullscreenchange", syncFs);
+    document.addEventListener("keydown", e => {
+      if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const t = e.target;
+        if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        e.preventDefault();
+        toggleFs();
+      }
+    });
+    syncFs();
   }
 
   // Sidebar menu with scrollspy (shown on wide screens only)

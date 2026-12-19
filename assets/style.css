@@ -72,6 +72,19 @@ header.site .crumb {
   font-size: 13px; color: var(--muted); background: var(--surface);
   border: 1px solid var(--border); padding: 3px 12px; border-radius: 999px; white-space: nowrap;
 }
+.header-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#fs-toggle {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  font: 600 13px var(--font); color: var(--muted); background: var(--surface);
+  border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+#fs-toggle:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+#fs-toggle[aria-pressed="true"] { color: var(--accent); border-color: rgba(122, 162, 255, .4); background: var(--accent-soft); }
+#fs-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) { #fs-toggle span { display: none; } #fs-toggle { padding: 5px 8px; } }
+/* Full screen fills the page background (otherwise some browsers show black behind it) */
+html.is-fullscreen, html:fullscreen { background: var(--bg); overflow-y: auto; }
 #read-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--grad); }
 
 footer.site { border-top: 1px solid var(--border); color: var(--faint); font-size: 13px; text-align: center; padding: 28px 20px; }
