@@ -12,7 +12,16 @@ No installation or server is needed. It's plain HTML, CSS and JavaScript.
 2. Open `index.html` in any modern browser.
 3. Pick an unlocked topic, work through the lesson and its **Try it** activities, then take the quiz.
 
-Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ complete when you score **80% or more**.
+Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ complete when you score **80% or more**. The home page shows your topics, scores, lab activities and modules completed.
+
+## 🔄 Sync across devices (optional)
+
+Sign in with Google from the settings menu (⚙️) to see the same scores and lab progress on every device. Best scores win when devices are combined. Unfinished assessment answers and the theme stay on each device. To turn sync on:
+
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com) and register a web app in it.
+2. Under **Authentication**, enable **Google** sign-in and add your site's address to **Authorized domains**.
+3. Create a **Firestore** database and publish the rules from `firestore.rules`.
+4. Replace `null` in `assets/firebase-config.js` with your app's `firebaseConfig` values.
 
 ## 🗺️ Curriculum
 
@@ -87,11 +96,14 @@ Quiz scores are saved in your browser (`localStorage`). A topic is marked ✅ co
 
 ```
 ├── index.html          # Learning path home page with progress tracking
+├── firestore.rules     # Keeps each person's synced progress private
 ├── assets/
 │   ├── style.css       # Shared dark theme and component styles
 │   ├── quiz.js         # Shared quiz engine, progress saving, confetti
 │   ├── pyrun.js        # Runs Python in the page (Pyodide in a worker), code editor, answer checks, price data
 │   ├── lab.js          # Shared helpers for activities: charts, games, lab progress, speed round
+│   ├── firebase-config.js  # Your Firebase settings (sync is off while this is null)
+│   ├── sync.js         # Google sign-in and progress sync between devices
 │   └── ui.js           # Sidebar menu, reading progress, back-to-top, scroll animations
 └── topics/
     ├── 01-what-is-finance.html       # Lesson + quiz

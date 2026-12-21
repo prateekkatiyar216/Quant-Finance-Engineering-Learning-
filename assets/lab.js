@@ -132,10 +132,17 @@ function speedRound(TF, secs = 60) {
     $("lab-bar").style.width = (tried.size / acts.length * 100) + "%";
   };
   acts.forEach(s => {
-    const mark = () => { if (tried.has(s.dataset.act)) return; tried.add(s.dataset.act); localStorage.setItem(KEY, JSON.stringify([...tried])); paint(); };
+    const mark = () => { if (tried.has(s.dataset.act)) return; tried.add(s.dataset.act); localStorage.setItem(KEY, JSON.stringify([...tried])); paint(); document.dispatchEvent(new Event("qf-progress-changed")); };
     s.addEventListener("click", e => { if (e.target.closest("button")) mark(); });
     s.addEventListener("input", mark);
   });
-  $("lab-reset").onclick = () => { tried = new Set(); localStorage.removeItem(KEY); paint(); };
+  $("lab-reset").onclick = () => {
+    tried = new Set();
+    localStorage.removeItem(KEY);
+    localStorage.setItem(KEY.replace("qf-lab-", "qf-labreset-"), Date.now());   // so syncing doesn't bring old ticks back
+    paint();
+    document.dispatchEvent(new Event("qf-progress-changed"));
+  };
+  document.addEventListener("qf-synced", () => { tried = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); paint(); });
   paint();
 })();

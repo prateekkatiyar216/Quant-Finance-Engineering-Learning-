@@ -18,6 +18,7 @@ function saveScore(topicId, score, total) {
   const prev = p[topicId];
   if (!prev || score > prev.score) p[topicId] = { score, total, date: new Date().toISOString() };
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+  document.dispatchEvent(new Event("qf-progress-changed"));   // sync.js saves it to the cloud when signed in
 }
 
 function launchConfetti() {

@@ -74,6 +74,8 @@
   ];
 
   // ===== Render =====
+  const LAB_ACTIVITIES = 15;   // activities in each topic's Practice Lab
+  function render() {
   const progress = getProgress();
   const pct = r => r ? r.score / r.total : 0;
   const isDone = t => t.href && pct(progress[t.id]) >= 0.8;
@@ -83,6 +85,10 @@
   const done = all.filter(isDone);
   const attempted = available.filter(t => progress[t.id]);
   const avg = attempted.length ? Math.round(attempted.reduce((s, t) => s + pct(progress[t.id]), 0) / attempted.length * 100) : null;
+  const labTried = available.reduce((n, t) => {
+    try { return n + (JSON.parse(localStorage.getItem("qf-lab-" + t.id)) || []).length; } catch { return n; }
+  }, 0);
+  const modulesDone = CURRICULUM.filter(m => m.topics.every(isDone) && (!m.assessment || isDone(m.assessment))).length;
   // Next thing to do, in order. A module's assessment comes after its topics.
   const path = CURRICULUM.flatMap(m => m.assessment ? [...m.topics, m.assessment] : m.topics).filter(t => t.href);
   const next = path.find(t => !isDone(t));
@@ -90,9 +96,10 @@
   document.getElementById("stats").innerHTML = `
     <div class="stat-tile"><div class="k">Topics completed</div><div class="v">${done.length}<small> / ${all.length}</small></div>
       <div class="progress-bar"><div style="width:${done.length / all.length * 100}%"></div></div></div>
-    <div class="stat-tile"><div class="k">Topics unlocked</div><div class="v">${available.length}<small> / ${all.length}</small></div></div>
+    <div class="stat-tile"><div class="k">Lab activities tried</div><div class="v">${labTried}<small> / ${available.length * LAB_ACTIVITIES}</small></div>
+      <div class="progress-bar"><div style="width:${available.length ? labTried / (available.length * LAB_ACTIVITIES) * 100 : 0}%"></div></div></div>
     <div class="stat-tile"><div class="k">Avg. quiz score</div><div class="v">${avg === null ? "–" : avg + "<small>%</small>"}</div></div>
-    <div class="stat-tile"><div class="k">Modules</div><div class="v">${CURRICULUM.length}</div></div>`;
+    <div class="stat-tile"><div class="k">Modules completed</div><div class="v">${modulesDone}<small> / ${CURRICULUM.length}</small></div></div>`;
 
   document.getElementById("continue").innerHTML = next
     ? `<div class="continue"><div><div class="k">${progress[next.id] ? "Continue learning" : "Up next"}</div>
@@ -124,6 +131,9 @@
       }).join("")}</ul>
     </section>`;
   }).join("");
+  }
+  render();
+  document.addEventListener("qf-synced", render);   // progress arrived from another device
 </script>
 <script src="assets/ui.js"></script>
 </body>

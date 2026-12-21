@@ -1,6 +1,7 @@
 // Shared UI enhancements: reading progress, settings menu (theme + full screen), sidebar menu with scrollspy, back-to-top,
 // table wrapping, topic info chips, scroll reveal and footer. Loaded last on every page.
 (function () {
+  const ASSETS = document.currentScript.src.replace(/[^/]*$/, "");
   const main = document.querySelector("main");
   const header = document.querySelector("header.site");
   const isTopic = !!document.getElementById("quiz") || document.body.classList.contains("lab");
@@ -173,4 +174,12 @@
   // Footer
   document.body.insertAdjacentHTML("beforeend",
     `<footer class="site">Quant Finance Engineering · a learn-as-you-build project · Progress is saved in this browser</footer>`);
+
+  // Cloud sync (does nothing until assets/firebase-config.js is filled in)
+  ["firebase-config.js", "sync.js"].forEach(f => {
+    const s = document.createElement("script");
+    s.src = ASSETS + f;
+    s.async = false;   // keep them in order
+    document.body.appendChild(s);
+  });
 })();
