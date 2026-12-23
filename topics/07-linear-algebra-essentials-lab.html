@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 7 Practice Lab: Linear Algebra Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body class="lab" data-lab="t07">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 7 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · Topic 7 · Practice Lab</span>
+  <h1>Practice Lab: Linear Algebra Essentials</h1>
+  <p class="lead">15 extra hands-on activities for Topic 7. Check shapes, multiply step by step, watch a matrix stretch space, catch impossible correlation matrices, and hedge a portfolio by solving equations. All numbers are made-up examples.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Can you multiply these?</a></li>
+      <li><a href="#a2">Dot product drill</a></li>
+      <li><a href="#a3">Matrix multiplication, cell by cell</a></li>
+      <li><a href="#a4">Transpose and symmetry</a></li>
+      <li><a href="#a5">A matrix bends space</a></li>
+      <li><a href="#a6">The 2 × 2 inverse machine</a></li>
+      <li><a href="#a7">Valid correlation matrix?</a></li>
+      <li><a href="#a8">wᵀΣw, term by term</a></li>
+      <li><a href="#a9">How far can diversification go?</a></li>
+      <li><a href="#a10">How big is the covariance matrix?</a></li>
+      <li><a href="#a11">Find the state prices</a></li>
+      <li><a href="#a12">From a returns table to Σ</a></li>
+      <li><a href="#a13">Order matters: AB vs BA</a></li>
+      <li><a href="#a14">Hedge two risks at once</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Can you multiply these?</h2>
+    <p>Check the inner numbers of each shape. If they match, the product exists.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Allowed or not?</span><strong id="sc-score">0 / 0</strong></div>
+      <div id="sc"></div>
+      <div class="btn-row"><button class="ghost" id="sc-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Shape errors are the most common NumPy bug in quant code. When a product fails, write down the shapes first.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Dot product drill</h2>
+    <p>Work out the portfolio return w · r. Type your answer in % (one decimal place is enough).</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Question <strong id="dd-round">1</strong> / 6</span><span>Score: <strong id="dd-score">0</strong></span></div>
+      <div class="big-q" id="dd-q" style="margin-top:10px"></div>
+      <label>Your answer (%) <input type="number" id="dd-in" step="0.1" style="width:110px"></label>
+      <div class="btn-row"><button class="primary" id="dd-check">Check</button></div>
+      <div class="result" id="dd-msg"></div>
+    </div>
+    <p class="takeaway">Negative weights mean short positions. A short position in an asset that falls adds to your return.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. Matrix multiplication, cell by cell</h2>
+    <p>A is 2 × 3 and B is 3 × 2, so A × B is 2 × 2. Click each cell of the answer to see which row and column made it.</p>
+    <div class="card widget">
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-family:var(--mono)" id="mm-grid"></div>
+      <div class="btn-row"><button class="ghost" id="mm-new">New numbers</button></div>
+      <div class="result" id="mm-msg"></div>
+    </div>
+    <p class="takeaway">Row i of A, column j of B → cell (i, j). That's all matrix multiplication is.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. Transpose and symmetry</h2>
+    <p>Edit the 3 × 3 matrix. Its transpose is shown next to it. When are they the same?</p>
+    <div class="card widget">
+      <div class="two-col" style="margin-top:0">
+        <div><h4>A</h4><div id="tr-a"></div></div>
+        <div><h4>Aᵀ</h4><div id="tr-t"></div></div>
+      </div>
+      <div class="btn-row"><button class="ghost" id="tr-sym">Make it symmetric</button><button class="ghost" id="tr-rand">Random</button></div>
+      <div class="result" id="tr-msg"></div>
+    </div>
+    <p class="takeaway">A matrix equal to its own transpose is symmetric. Every covariance and correlation matrix is, because cov(A, B) = cov(B, A).</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. A matrix bends space</h2>
+    <p>Multiplying every point by a 2 × 2 matrix moves it. Watch what happens to the unit square (gold) and to a vector (blue).</p>
+    <div class="card widget">
+      <div class="two-col" style="margin-top:0">
+        <div>
+          <div style="font-size:14px">a (top left): <strong id="bs-a-v"></strong></div><input type="range" id="bs-a" min="-2" max="2" step="0.25" value="1.5">
+          <div style="font-size:14px">c (bottom left): <strong id="bs-c-v"></strong></div><input type="range" id="bs-c" min="-2" max="2" step="0.25" value="0">
+        </div>
+        <div>
+          <div style="font-size:14px">b (top right): <strong id="bs-b-v"></strong></div><input type="range" id="bs-b" min="-2" max="2" step="0.25" value="0.5">
+          <div style="font-size:14px">d (bottom right): <strong id="bs-d-v"></strong></div><input type="range" id="bs-d" min="-2" max="2" step="0.25" value="1">
+        </div>
+      </div>
+      <div class="btn-row" id="bs-presets">
+        <button class="ghost" data-v="1,0,0,1">Identity</button><button class="ghost" data-v="2,0,0,2">Scale ×2</button><button class="ghost" data-v="1,1,0,1">Shear</button><button class="ghost" data-v="0,-1,1,0">Rotate 90°</button><button class="ghost" data-v="1,2,0.5,1">Squash flat</button>
+      </div>
+      <div id="bs-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Determinant ad − bc</div><div class="v" id="bs-det"></div></div>
+        <div class="stat"><div class="k">Area of the new shape</div><div class="v" id="bs-area"></div></div>
+      </div>
+      <div class="result" id="bs-msg"></div>
+    </div>
+    <p class="takeaway">The determinant is how much the matrix scales areas. A negative determinant flips the shape over. A zero determinant squashes everything onto a line, and you can't undo that: no inverse.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. The 2 × 2 inverse machine</h2>
+    <p>Type a matrix. The page finds its inverse with the formula and checks that A × A⁻¹ = I.</p>
+    <div class="card widget">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label>a <input type="number" id="iv-a" value="4" step="1" style="width:70px"></label>
+        <label>b <input type="number" id="iv-b" value="7" step="1" style="width:70px"></label>
+        <label>c <input type="number" id="iv-c" value="2" step="1" style="width:70px"></label>
+        <label>d <input type="number" id="iv-d" value="6" step="1" style="width:70px"></label>
+      </div>
+      <div class="two-col">
+        <div><h4>A⁻¹ = 1 ÷ (ad − bc) × [d −b; −c a]</h4><div id="iv-inv"></div></div>
+        <div><h4>Check: A × A⁻¹</h4><div id="iv-chk"></div></div>
+      </div>
+      <div class="result" id="iv-msg"></div>
+    </div>
+    <p class="takeaway">Try a = 2, b = 4, c = 1, d = 2. The second row is half the first, the determinant is 0, and the inverse doesn't exist.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. Valid correlation matrix?</h2>
+    <p>A correlation matrix needs 1s on the diagonal, symmetry, every entry between −1 and 1, and its correlations must fit together. Judge each one.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Valid or broken?</span><strong id="vc-score">0 / 0</strong></div>
+      <div id="vc"></div>
+      <div class="btn-row"><button class="ghost" id="vc-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">The sneaky one is the last rule. If A and B move together closely, and B and C do too, A and C can't move strongly in opposite directions.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. wᵀΣw, term by term</h2>
+    <p>For two assets, wᵀΣw has three parts: asset 1's own risk, asset 2's own risk, and the cross term from their covariance (which appears twice, once above and once below the diagonal).</p>
+    <div class="card widget">
+      <div style="font-size:15px">Weight in stocks (rest in bonds): <strong id="wt-w-v"></strong></div>
+      <input type="range" id="wt-w" min="0" max="100" step="5" value="60">
+      <div style="margin-top:10px;font-size:15px">Correlation: <strong id="wt-r-v"></strong></div>
+      <input type="range" id="wt-r" min="-100" max="100" step="5" value="20">
+      <p style="font-size:14px;color:var(--muted)">Stocks: σ = 20%. Bonds: σ = 6%.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Term</th><th>Formula</th><th class="num">Value (%²)</th></tr></thead>
+        <tbody id="wt-body"></tbody>
+      </table></div>
+      <div class="out">
+        <div class="stat"><div class="k">Variance (sum)</div><div class="v" id="wt-var"></div></div>
+        <div class="stat"><div class="k">Volatility √</div><div class="v" id="wt-vol"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Make the correlation negative and the cross term turns negative, pulling the total risk down. That's diversification in one line of algebra.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. How far can diversification go?</h2>
+    <p>Hold N stocks in equal weights. Each has 30% volatility, and every pair has the same correlation ρ. Using wᵀΣw, the portfolio's volatility works out to σ × √(1/N + (1 − 1/N) × ρ).</p>
+    <div class="card widget">
+      <div style="font-size:15px">Correlation between any two stocks: <strong id="nd-r-v"></strong></div>
+      <input type="range" id="nd-r" min="0" max="100" step="5" value="30">
+      <div style="margin-top:10px;font-size:15px">Number of stocks N: <strong id="nd-n-v"></strong></div>
+      <input type="range" id="nd-n" min="1" max="100" step="1" value="10">
+      <div id="nd-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Portfolio volatility</div><div class="v" id="nd-vol"></div></div>
+        <div class="stat"><div class="k">Floor with infinitely many stocks</div><div class="v" id="nd-floor"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Diversification removes the risk unique to each stock, but not the risk they share. With ρ = 0.3 you can never go below 30% × √0.3 ≈ 16.4%. That shared market risk is what CAPM (Topic 19) is all about.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. How big is the covariance matrix?</h2>
+    <p>Every pair of assets needs its own covariance. How many numbers do you have to estimate?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Number of assets: <strong id="sz-n-v"></strong></div>
+      <input type="range" id="sz-n" min="2" max="3000" step="1" value="50">
+      <div class="out">
+        <div class="stat"><div class="k">Cells in Σ (N²)</div><div class="v" id="sz-cells"></div></div>
+        <div class="stat"><div class="k">Different numbers to estimate</div><div class="v" id="sz-uniq"></div></div>
+        <div class="stat"><div class="k">Of which correlations</div><div class="v" id="sz-cor"></div></div>
+      </div>
+      <div class="result" id="sz-msg"></div>
+    </div>
+    <p class="takeaway">Because Σ is symmetric, only N(N + 1) ÷ 2 numbers are different. For the 500 stocks in a big index that's 125,250 numbers, often from just a few years of data. Quants use factor models (Topic 19) to cut this down.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Find the state prices</h2>
+    <p>Two states of the world next year: up and down. A <strong>state price</strong> is what ₹1 paid in just one state costs today. If you know two assets' payoffs and prices, you can solve for both state prices, then price anything else.</p>
+    <div class="card widget">
+      <p style="margin-top:0;font-size:15px">Bond: pays ₹105 in both states, costs ₹100. Stock: pays ₹120 (up) or ₹80 (down).</p>
+      <div style="font-size:15px">Stock price today: <strong id="sp-s-v"></strong></div>
+      <input type="range" id="sp-s" min="70" max="125" step="1" value="100">
+      <div class="formula" id="sp-eq" style="margin:12px 0"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Price of ₹1 if up</div><div class="v" id="sp-u"></div></div>
+        <div class="stat"><div class="k">Price of ₹1 if down</div><div class="v" id="sp-d"></div></div>
+        <div class="stat"><div class="k">Call (strike ₹100) is worth</div><div class="v" id="sp-c"></div></div>
+      </div>
+      <div class="result" id="sp-msg"></div>
+    </div>
+    <p class="takeaway">A negative state price means there's an arbitrage: a free lunch. Prices in a working market must keep every state price positive. That's the no-arbitrage principle behind Topics 11–17.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. From a returns table to Σ</h2>
+    <p>Five days of returns (%) for two stocks. Subtract each column's mean to get the matrix X. Then Σ = XᵀX ÷ (n − 1).</p>
+    <div class="card widget">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Day</th><th class="num">Stock A</th><th class="num">Stock B</th><th class="num">A − mean</th><th class="num">B − mean</th></tr></thead>
+        <tbody id="rt-body"></tbody>
+      </table></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Σ = XᵀX ÷ 4</th><th class="num">A</th><th class="num">B</th></tr></thead>
+        <tbody id="rt-sig"></tbody>
+      </table></div>
+      <div class="result" id="rt-msg"></div>
+    </div>
+    <p class="takeaway">XᵀX takes the dot product of every column of X with every other column. That's exactly the sum of products in the covariance formula, for all pairs at once. In NumPy: <code>np.cov(returns, rowvar=False)</code>.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. Order matters: AB vs BA</h2>
+    <p>With ordinary numbers, 3 × 5 = 5 × 3. With matrices, usually not. Compare A × B with B × A.</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="ab-new">🎲 New matrices</button><button class="ghost" id="ab-commute">Show a pair that does commute</button></div>
+      <div class="two-col">
+        <div><h4>A</h4><div id="ab-a"></div></div>
+        <div><h4>B</h4><div id="ab-b"></div></div>
+        <div><h4>A × B</h4><div id="ab-ab"></div></div>
+        <div><h4>B × A</h4><div id="ab-ba"></div></div>
+      </div>
+      <div class="result" id="ab-msg"></div>
+    </div>
+    <p class="takeaway">In code, <code>A @ B</code> and <code>B @ A</code> are different calculations. Mixing them up won't always raise an error when the shapes are square, so this bug can hide.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Hedge two risks at once</h2>
+    <p>Your portfolio is exposed to two risks: the stock market and the US dollar. You can trade two hedges. Each hedge has its own exposure to both risks. How much of each do you need to bring both exposures to zero?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Portfolio's market exposure (₹ lakh per 1% move): <strong id="hd-m-v"></strong></div>
+      <input type="range" id="hd-m" min="-10" max="10" step="0.5" value="5">
+      <div style="margin-top:10px;font-size:15px">Portfolio's dollar exposure (₹ lakh per 1% move): <strong id="hd-u-v"></strong></div>
+      <input type="range" id="hd-u" min="-10" max="10" step="0.5" value="2">
+      <table>
+        <tr><th>Per 1 contract</th><th class="num">Market exposure</th><th class="num">Dollar exposure</th></tr>
+        <tr><td>Nifty future</td><td class="num">1.0</td><td class="num">0.2</td></tr>
+        <tr><td>Dollar future</td><td class="num">0.1</td><td class="num">1.0</td></tr>
+      </table>
+      <div class="formula" id="hd-eq" style="margin:12px 0"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Nifty futures</div><div class="v" id="hd-x1"></div></div>
+        <div class="stat"><div class="k">Dollar futures</div><div class="v" id="hd-x2"></div></div>
+      </div>
+      <div class="result" id="hd-msg"></div>
+    </div>
+    <p class="takeaway">Each hedge affects both risks, so you can't solve them one at a time. Hedging the market with the Nifty future alone would leave some dollar risk behind. A linear system solves both together.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="07-linear-algebra-essentials.html"><div class="k">← Back to lesson</div><div class="t">Linear Algebra Essentials</div></a>
+    <a class="nav-card next" href="07-linear-algebra-essentials.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 7 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const sgn = (x, d = 1) => (x < -1e-9 ? "−" : "") + Math.abs(x).toFixed(d);
+  const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const mul = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  // Render a matrix as a small table
+  const mat = (M, d = 0, hl = null) => `<table style="width:auto;margin:4px 0"><tbody>${M.map((row, i) => `<tr>${row.map((v, j) => `<td class="num" style="padding:4px 10px${hl && hl(i, j) ? ";background:var(--accent-soft);color:var(--strong)" : ""}">${sgn(v, d)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  /* ---------- 1. Shapes ---------- */
+  $("sc-reset").onclick = classifier("sc", "sc-score", [
+    ["(2 × 3) × (3 × 4)", "y", "Inner 3s match. The answer is 2 × 4."],
+    ["(3 × 2) × (3 × 2)", "n", "Inner numbers are 2 and 3. Not allowed."],
+    ["(5 × 5) × (5 × 1)", "y", "A 5 × 5 matrix times a 5-entry column vector gives a 5 × 1 vector."],
+    ["(1 × 4) × (4 × 1)", "y", "A row times a column: the answer is 1 × 1, a single number. That's the dot product!"],
+    ["(4 × 1) × (1 × 4)", "y", "A column times a row gives a 4 × 4 matrix. This is called the outer product."],
+    ["(252 × 10) returns table × (10 × 1) weights", "y", "Inner 10s match: you get 252 × 1, the portfolio's return on each day."],
+    ["(10 × 1) weights × (252 × 10) returns table", "n", "Inner numbers are 1 and 252. Wrong order."],
+    ["(3 × 3) × (2 × 3)", "n", "Inner numbers are 3 and 2. Not allowed."]
+  ], [["y", "✅ Allowed"], ["n", "⛔ Not allowed"]]);
+
+  /* ---------- 2. Dot product drill ---------- */
+  let dd = { round: 0, score: 0, ans: 0, done: false };
+  function ddNext() {
+    if (dd.round >= 6) { $("dd-q").innerHTML = `🏁 Finished: <strong>${dd.score} / 6</strong>. <button class="primary" id="dd-again" style="margin-left:8px">Play again</button>`; $("dd-again").onclick = () => { dd = { round: 0, score: 0 }; $("dd-score").textContent = 0; ddNext(); }; $("dd-msg").innerHTML = ""; return; }
+    const n = rint(2, 4), w = Array.from({ length: n }, () => rint(-2, 8) / 10), r = Array.from({ length: n }, () => rint(-10, 20));
+    dd.ans = w.reduce((s, x, i) => s + x * r[i], 0); dd.w = w; dd.r = r; dd.done = false;
+    dd.round++; $("dd-round").textContent = dd.round; $("dd-in").value = ""; $("dd-msg").innerHTML = "";
+    $("dd-q").innerHTML = `w = ${"[" + w.map(x => sgn(x, 1)).join(", ") + "]"}<br>r = ${"[" + r.map(x => sgn(x, 0) + "%").join(", ") + "]"}`;
+  }
+  $("dd-check").onclick = () => {
+    if (dd.round > 6 || dd.done || $("dd-in").value === "") return;
+    const ok = Math.abs(+$("dd-in").value - dd.ans) < 0.051;
+    dd.done = true; if (ok) dd.score++;
+    $("dd-score").textContent = dd.score;
+    $("dd-msg").innerHTML = (ok ? "✅ " : "❌ ") + dd.w.map((x, i) => `${sgn(x, 1)} × ${sgn(dd.r[i], 0)}%`).join(" + ") + ` = <strong>${sgn(dd.ans, 1)}%</strong>. <button class="primary" id="dd-next" style="margin-left:8px">Next →</button>`;
+    $("dd-next").onclick = ddNext;
+  };
+  ddNext();
+
+  /* ---------- 3. Matrix multiplication cell by cell ---------- */
+  let MA, MB;
+  function mmNew() { MA = Array.from({ length: 2 }, () => Array.from({ length: 3 }, () => rint(-3, 5))); MB = Array.from({ length: 3 }, () => Array.from({ length: 2 }, () => rint(-3, 5))); mmPaint(-1, -1); }
+  function mmPaint(i, j) {
+    const C = mul(MA, MB);
+    $("mm-grid").innerHTML = `<div><div style="font-size:12px;color:var(--faint)">A (2 × 3)</div>${mat(MA, 0, (r) => r === i)}</div><div>×</div><div><div style="font-size:12px;color:var(--faint)">B (3 × 2)</div>${mat(MB, 0, (r, c) => c === j)}</div><div>=</div>
+      <div><div style="font-size:12px;color:var(--faint)">A × B (2 × 2): click a cell</div><table style="width:auto;margin:4px 0"><tbody>${C.map((row, r) => `<tr>${row.map((v, c) => `<td style="padding:2px"><button class="ghost" data-i="${r}" data-j="${c}" style="padding:4px 12px;font-family:var(--mono)${r === i && c === j ? ";border-color:var(--accent)" : ""}">${r === i && c === j || mmShown.has(r + "," + c) ? sgn(v, 0) : "?"}</button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    $("mm-grid").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => { const r = +b.dataset.i, c = +b.dataset.j; mmShown.add(r + "," + c); mmPaint(r, c); });
+    $("mm-msg").innerHTML = i < 0 ? "Click a ? cell." : `Cell (${i + 1}, ${j + 1}) = row ${i + 1} of A · column ${j + 1} of B = ${MA[i].map((v, k) => `${sgn(v, 0)} × ${sgn(MB[k][j], 0)}`).join(" + ")} = <strong>${sgn(C[i][j], 0)}</strong>`;
+  }
+  let mmShown = new Set();
+  $("mm-new").onclick = () => { mmShown = new Set(); mmNew(); };
+  mmNew();
+
+  /* ---------- 4. Transpose ---------- */
+  let TA = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+  function trPaint() {
+    $("tr-a").innerHTML = `<table style="width:auto"><tbody>${TA.map((row, i) => `<tr>${row.map((v, j) => `<td style="padding:2px"><input type="number" data-i="${i}" data-j="${j}" value="${v}" style="width:56px"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    trShow();
+  }
+  function trShow() {
+    const T = TA[0].map((_, j) => TA.map(row => row[j])), sym = TA.every((row, i) => row.every((v, j) => v === TA[j][i]));
+    $("tr-t").innerHTML = mat(T, 0, (i, j) => i === j);
+    $("tr-msg").innerHTML = sym ? "✅ <strong>Symmetric:</strong> A = Aᵀ. The entries mirror each other across the diagonal (highlighted)." : "Row i of A became column i of Aᵀ. The diagonal (highlighted) never moves. A ≠ Aᵀ, so this matrix isn't symmetric.";
+  }
+  $("tr-a").addEventListener("input", e => { const t = e.target; if (t.dataset.i) { TA[+t.dataset.i][+t.dataset.j] = +t.value || 0; trShow(); } });
+  $("tr-sym").onclick = () => { TA = TA.map((row, i) => row.map((v, j) => j < i ? TA[j][i] : v)); trPaint(); };
+  $("tr-rand").onclick = () => { TA = TA.map(row => row.map(() => rint(-5, 9))); trPaint(); };
+  trPaint();
+
+  /* ---------- 5. Matrix bends space ---------- */
+  function bsUpdate() {
+    const g = id => +$(id).value, a = g("bs-a"), b = g("bs-b"), c = g("bs-c"), d = g("bs-d");
+    ["bs-a", "bs-b", "bs-c", "bs-d"].forEach(id => $(id + "-v").textContent = sgn(g(id), 2));
+    const T = ([x, y]) => [a * x + b * y, c * x + d * y], det = a * d - b * c;
+    const sq = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+    const grid = [];
+    for (let k = -2; k <= 2; k++) { grid.push({ pts: [T([k, -2]), T([k, 2])], color: "var(--border-strong)" }); grid.push({ pts: [T([-2, k]), T([2, k])], color: "var(--border-strong)" }); }
+    const v = T([1, 0.5]);
+    $("bs-chart").innerHTML = xyChart({
+      curves: [...grid, { pts: sq, color: "var(--faint)", dash: true }, { pts: sq.map(T), color: "var(--accent)" }, { pts: [[0, 0], [1, 0.5]], color: "var(--faint)", dash: true }, { pts: [[0, 0], v], color: "var(--accent-2)" }],
+      points: [{ x: v[0], y: v[1], color: "var(--accent-2)", label: `A × [1, 0.5] = [${sgn(v[0], 2)}, ${sgn(v[1], 2)}]` }],
+      xr: [-4, 4], yr: [-4, 4], ticks: 4, xfmt: x => x.toFixed(0), yfmt: y => y.toFixed(0), h: 340
+    }).replace(/<svg /, '<svg style="overflow:hidden" ');
+    $("bs-det").textContent = sgn(det, 2); $("bs-det").className = det === 0 ? "v neg" : "v";
+    $("bs-area").textContent = sgn(Math.abs(det), 2);
+    $("bs-msg").innerHTML = Math.abs(det) < 1e-9 ? "⛔ <strong>Determinant 0.</strong> The square is squashed onto a line. Many points land in the same place, so there's no way to undo this: no inverse."
+      : det < 0 ? `The shape was flipped over (negative determinant), and its area is now ${sgn(-det, 2)}× the original.`
+      : `The square's area was multiplied by ${sgn(det, 2)}. The dashed outlines show where things started.`;
+  }
+  ["bs-a", "bs-b", "bs-c", "bs-d"].forEach(id => $(id).addEventListener("input", bsUpdate));
+  $("bs-presets").querySelectorAll("button").forEach(btn => btn.onclick = () => { const v = btn.dataset.v.split(","); ["bs-a", "bs-b", "bs-c", "bs-d"].forEach((id, i) => $(id).value = v[i]); bsUpdate(); });
+  bsUpdate();
+
+  /* ---------- 6. Inverse machine ---------- */
+  function ivUpdate() {
+    const g = id => +$(id).value || 0, a = g("iv-a"), b = g("iv-b"), c = g("iv-c"), d = g("iv-d"), det = a * d - b * c;
+    if (Math.abs(det) < 1e-12) {
+      $("iv-inv").innerHTML = "<p class='neg'>No inverse</p>"; $("iv-chk").innerHTML = "–";
+      $("iv-msg").innerHTML = `⛔ ad − bc = ${sgn(a * d, 2)} − ${sgn(b * c, 2)} = 0. The rows are multiples of each other, so the matrix squashes space flat and can't be undone.`;
+      return;
+    }
+    const inv = [[d / det, -b / det], [-c / det, a / det]];
+    $("iv-inv").innerHTML = mat(inv, 3);
+    $("iv-chk").innerHTML = mat(mul([[a, b], [c, d]], inv), 3, (i, j) => i === j);
+    $("iv-msg").innerHTML = `Determinant = ${sgn(a, 0)} × ${sgn(d, 0)} − ${sgn(b, 0)} × ${sgn(c, 0)} = <strong>${sgn(det, 2)}</strong>. A × A⁻¹ gives the identity: 1s on the diagonal, 0s elsewhere ✓.`;
+  }
+  ["iv-a", "iv-b", "iv-c", "iv-d"].forEach(id => $(id).addEventListener("input", ivUpdate));
+  ivUpdate();
+
+  /* ---------- 7. Valid correlation matrix ---------- */
+  $("vc-reset").onclick = classifier("vc", "vc-score", [
+    ["[1 0.5; 0.5 1]", "ok", "1s on the diagonal, symmetric, and 0.5 is between −1 and 1. Valid."],
+    ["[1 0.5; 0.3 1]", "bad", "Not symmetric: corr(A, B) must equal corr(B, A)."],
+    ["[1 1.2; 1.2 1]", "bad", "Correlations can't be bigger than 1."],
+    ["[0.9 0.4; 0.4 0.9]", "bad", "Every asset has correlation exactly 1 with itself, so the diagonal must be 1s."],
+    ["[1 −0.7; −0.7 1]", "ok", "Negative correlations are fine. Valid."],
+    ["[1 0.9 −0.9; 0.9 1 0.9; −0.9 0.9 1]", "bad", "Each entry looks fine, but A≈B and B≈C means A and C can't be strongly opposite. The determinant is negative, so it's not positive semi-definite."],
+    ["[1 0.2 0.3; 0.2 1 0.4; 0.3 0.4 1]", "ok", "Symmetric, 1s on the diagonal, and these moderate correlations fit together. Valid."]
+  ], [["ok", "✅ Valid"], ["bad", "⛔ Broken"]]);
+
+  /* ---------- 8. wᵀΣw term by term ---------- */
+  function wtUpdate() {
+    const w1 = +$("wt-w").value / 100, w2 = 1 - w1, r = +$("wt-r").value / 100, s1 = 0.2, s2 = 0.06;
+    $("wt-w-v").textContent = vpct(w1, 0); $("wt-r-v").textContent = sgn(r, 2);
+    const t1 = w1 * w1 * s1 * s1, t2 = w2 * w2 * s2 * s2, t3 = 2 * w1 * w2 * r * s1 * s2, v = t1 + t2 + t3;
+    $("wt-body").innerHTML = [["Stocks' own risk", "w₁² σ₁²", t1], ["Bonds' own risk", "w₂² σ₂²", t2], ["Cross term (×2)", "2 w₁ w₂ ρ σ₁ σ₂", t3]].map(([n, f, x]) => `<tr><td>${n}</td><td><code>${f}</code></td><td class="num ${x < 0 ? "neg" : ""}">${sgn(x * 1e4, 2)}</td></tr>`).join("");
+    $("wt-var").textContent = sgn(v * 1e4, 2) + " %²";
+    $("wt-vol").textContent = vpct(Math.sqrt(v));
+  }
+  ["wt-w", "wt-r"].forEach(id => $(id).addEventListener("input", wtUpdate));
+  wtUpdate();
+
+  /* ---------- 9. N-asset diversification ---------- */
+  function ndUpdate() {
+    const r = +$("nd-r").value / 100, n = +$("nd-n").value, s = 0.3, vol = N => s * Math.sqrt(1 / N + (1 - 1 / N) * r);
+    $("nd-r-v").textContent = sgn(r, 2); $("nd-n-v").textContent = n;
+    $("nd-chart").innerHTML = xyChart({ curves: [{ pts: [[1, s * Math.sqrt(r)], [100, s * Math.sqrt(r)]], color: "var(--warn)", dash: true }, { pts: Array.from({ length: 100 }, (_, i) => [i + 1, vol(i + 1)]), color: "var(--accent)" }], points: [{ x: n, y: vol(n), color: "var(--accent)", label: `${n} stocks: ${vpct(vol(n))}` }], xr: [0, 100], yr: [0, 0.32], ticks: 4, xfmt: v => v.toFixed(0), yfmt: v => vpct(v, 0), xlabel: "Number of stocks (dashed: the floor)", ylabel: "Portfolio volatility", h: 260 });
+    $("nd-vol").textContent = vpct(vol(n));
+    $("nd-floor").textContent = vpct(s * Math.sqrt(r));
+  }
+  ["nd-r", "nd-n"].forEach(id => $(id).addEventListener("input", ndUpdate));
+  ndUpdate();
+
+  /* ---------- 10. Size of Σ ---------- */
+  function szUpdate() {
+    const n = +$("sz-n").value, f = x => x.toLocaleString("en-IN");
+    $("sz-n-v").textContent = f(n);
+    $("sz-cells").textContent = f(n * n);
+    $("sz-uniq").textContent = f(n * (n + 1) / 2);
+    $("sz-cor").textContent = f(n * (n - 1) / 2);
+    $("sz-msg").innerHTML = `${f(n)} variances on the diagonal, plus ${f(n * (n - 1) / 2)} covariances above it (the ones below are copies). With 5 years of daily data you have about ${f(1260 * n)} return observations to estimate ${f(n * (n + 1) / 2)} numbers` + (n * (n + 1) / 2 > 1260 * n / 10 ? ": not much data per number, so expect noisy estimates." : ".");
+  }
+  $("sz-n").addEventListener("input", szUpdate);
+  szUpdate();
+
+  /* ---------- 11. State prices ---------- */
+  function spUpdate() {
+    const S = +$("sp-s").value;
+    $("sp-s-v").textContent = inr(S);
+    // [105 105; 120 80] [qu; qd] = [100; S]
+    const det = 105 * 80 - 105 * 120, qu = (80 * 100 - 105 * S) / det, qd = (-120 * 100 + 105 * S) / det;
+    $("sp-eq").innerHTML = `[ 105 105 ] [ q<sub>up</sub> ]   [ 100 ]<br>[ 120  80 ] [ q<sub>down</sub> ] = [ ${S} ]`;
+    $("sp-u").textContent = "₹" + sgn(qu, 4); $("sp-u").className = cls(qu);
+    $("sp-d").textContent = "₹" + sgn(qd, 4); $("sp-d").className = cls(qd);
+    $("sp-c").textContent = inr(20 * qu, 2);
+    $("sp-msg").innerHTML = qu > 0 && qd > 0
+      ? `Both state prices are positive, so there's no free lunch. They add up to ₹${sgn(qu + qd, 4)}, which is 1 ÷ 1.05: the price of ₹1 for sure. The call pays ₹20 only in the up state, so it's worth 20 × ${sgn(qu, 4)} = ${inr(20 * qu, 2)}.`
+      : `⚠️ <strong>Arbitrage!</strong> A state price is ${qu <= 0 ? "zero or negative in the up state" : "zero or negative in the down state"}. ${S >= 1200 / 10.5 ? "The stock costs so much that even its best payoff barely beats the bond: sell the stock and buy bonds for a risk-free profit." : "The stock is so cheap that even its worst payoff beats the bond: borrow, buy the stock, and profit for sure."}`;
+  }
+  $("sp-s").addEventListener("input", spUpdate);
+  spUpdate();
+
+  /* ---------- 12. Returns table to Σ ---------- */
+  const RT = [[1.2, 0.8], [-0.5, -0.2], [2.0, 1.1], [-1.5, -0.4], [0.3, 0.2]];
+  $("rt-body").innerHTML = RT.map((r, i) => `<tr><td>Day ${i + 1}</td>${r.map((v, j) => `<td class="num"><input type="number" id="rt-${i}-${j}" value="${v}" step="0.1" style="width:70px"></td>`).join("")}<td class="num" id="rt-d${i}0"></td><td class="num" id="rt-d${i}1"></td></tr>`).join("");
+  function rtUpdate() {
+    const R = RT.map((_, i) => [0, 1].map(j => +$(`rt-${i}-${j}`).value || 0)), m = [0, 1].map(j => avg(R.map(r => r[j])));
+    const X = R.map(r => r.map((v, j) => v - m[j]));
+    X.forEach((r, i) => r.forEach((v, j) => $(`rt-d${i}${j}`).textContent = sgn(v, 2)));
+    const S = [0, 1].map(a => [0, 1].map(b => X.reduce((s, r) => s + r[a] * r[b], 0) / 4));
+    $("rt-sig").innerHTML = S.map((row, i) => `<tr><td><strong>${"AB"[i]}</strong></td>${row.map((v, j) => `<td class="num"${i === j ? ' style="background:var(--accent-soft)"' : ""}>${sgn(v, 3)}</td>`).join("")}</tr>`).join("");
+    const rho = S[0][1] / Math.sqrt(S[0][0] * S[1][1]);
+    $("rt-msg").innerHTML = `Means: A ${sgn(m[0], 2)}%, B ${sgn(m[1], 2)}%. Volatilities: √${sgn(S[0][0], 3)} = ${sgn(Math.sqrt(S[0][0]), 2)}% and √${sgn(S[1][1], 3)} = ${sgn(Math.sqrt(S[1][1]), 2)}%. Correlation = ${sgn(S[0][1], 3)} ÷ (${sgn(Math.sqrt(S[0][0]), 2)} × ${sgn(Math.sqrt(S[1][1]), 2)}) = <strong>${isFinite(rho) ? sgn(rho, 2) : "–"}</strong>.`;
+  }
+  $("rt-body").addEventListener("input", rtUpdate);
+  rtUpdate();
+
+  /* ---------- 13. AB vs BA ---------- */
+  function abShow(A, B, note) {
+    const AB = mul(A, B), BA = mul(B, A), same = AB.every((row, i) => row.every((v, j) => v === BA[i][j]));
+    $("ab-a").innerHTML = mat(A); $("ab-b").innerHTML = mat(B);
+    $("ab-ab").innerHTML = mat(AB, 0, (i, j) => AB[i][j] !== BA[i][j]); $("ab-ba").innerHTML = mat(BA, 0, (i, j) => AB[i][j] !== BA[i][j]);
+    $("ab-msg").innerHTML = note || (same ? "These happen to commute: AB = BA. That's rare." : "AB ≠ BA. Highlighted cells differ.");
+  }
+  const rm = () => Array.from({ length: 2 }, () => Array.from({ length: 2 }, () => rint(-3, 4)));
+  $("ab-new").onclick = () => abShow(rm(), rm());
+  $("ab-commute").onclick = () => abShow([[2, 0], [0, 2]], rm(), "A here is 2 × the identity matrix. Scaling commutes with everything, so AB = BA. Most pairs don't.");
+  abShow([[1, 2], [0, 1]], [[1, 0], [3, 1]]);
+
+  /* ---------- 14. Two-risk hedge ---------- */
+  function hdUpdate() {
+    const m = +$("hd-m").value, u = +$("hd-u").value;
+    $("hd-m-v").textContent = sgn(m, 1); $("hd-u-v").textContent = sgn(u, 1);
+    // Solve [1 0.1; 0.2 1] x = [−m; −u]
+    const det = 1 * 1 - 0.1 * 0.2, x1 = (-m * 1 - 0.1 * -u) / det, x2 = (1 * -u - 0.2 * -m) / det;
+    $("hd-eq").innerHTML = `[ 1.0 0.1 ] [ x<sub>Nifty</sub> ]   [ ${sgn(-m, 1)} ]<br>[ 0.2 1.0 ] [ x<sub>Dollar</sub> ] = [ ${sgn(-u, 1)} ]`;
+    $("hd-x1").textContent = sgn(x1, 2); $("hd-x1").className = cls(x1);
+    $("hd-x2").textContent = sgn(x2, 2); $("hd-x2").className = cls(x2);
+    const naiveLeft = u + 0.2 * -m;
+    $("hd-msg").innerHTML = `Negative means sell contracts. Check market: ${sgn(m, 1)} + 1.0 × ${sgn(x1, 2)} + 0.1 × ${sgn(x2, 2)} = 0 ✓. Dollar: ${sgn(u, 1)} + 0.2 × ${sgn(x1, 2)} + 1.0 × ${sgn(x2, 2)} = 0 ✓.`
+      + (Math.abs(m) > 0 ? ` If you'd only sold ${sgn(m, 1)} Nifty futures, you'd be left with a dollar exposure of ${sgn(naiveLeft, 2)}.` : "");
+  }
+  ["hd-m", "hd-u"].forEach(id => $(id).addEventListener("input", hdUpdate));
+  hdUpdate();
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["A vector is an ordered list of numbers.", true, "Position matters: entry 1 always refers to the same thing."],
+    ["The dot product of two vectors is a vector.", false, "It's a single number."],
+    ["A portfolio's return is the dot product of its weights and returns.", true, "w · r = Σ wᵢ rᵢ."],
+    ["A 3 × 2 matrix has 3 columns.", false, "Rows first: 3 rows and 2 columns."],
+    ["(2 × 5) × (5 × 3) gives a 2 × 3 matrix.", true, "Inner 5s match. Outer numbers give the shape."],
+    ["For matrices, A × B always equals B × A.", false, "Order usually matters."],
+    ["The transpose of a 4 × 2 matrix is 2 × 4.", true, "Rows and columns swap."],
+    ["Multiplying by the identity matrix changes nothing.", true, "I × A = A."],
+    ["A covariance matrix is symmetric.", true, "cov(A, B) = cov(B, A)."],
+    ["The diagonal of a covariance matrix holds correlations.", false, "It holds variances."],
+    ["Portfolio variance is wᵀΣw.", true, "Σ times w, then dotted with w."],
+    ["A matrix with determinant 0 has an inverse.", false, "Zero determinant means no inverse."],
+    ["np.linalg.solve(A, b) finds x such that A x = b.", true, "And it's better than inverting A yourself."],
+    ["A 100-asset covariance matrix has 5,050 different numbers.", true, "100 × 101 ÷ 2 = 5,050."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

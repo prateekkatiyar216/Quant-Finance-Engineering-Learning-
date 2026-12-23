@@ -32,7 +32,11 @@ Sign in with Google from the settings menu (⚙️) to see the same scores and l
 |   |                         | 3. Returns & Risk | ✅ Done |
 |   |                         | 4. Python for Finance | ✅ Done |
 |   |                         | 🎓 Module 1 Assessment (50 questions) | ✅ Done |
-| 2 | **The Math Toolkit** | 5. Probability Basics · 6. Statistics & Distributions · 7. Linear Algebra · 8. Calculus | ⏳ Coming soon |
+| 2 | **The Math Toolkit** | 5. Probability Basics | ✅ Done |
+|   |                      | 6. Statistics & Distributions | ✅ Done |
+|   |                      | 7. Linear Algebra Essentials | ✅ Done |
+|   |                      | 8. Calculus Essentials | ✅ Done |
+|   |                      | 🎓 Module 2 Assessment (50 questions) | ✅ Done |
 | 3 | **Financial Instruments** | 9. Bonds & Yields · 10. Stocks & Valuation · 11. Forwards & Futures · 12. Options Basics | ⏳ |
 | 4 | **Pricing Derivatives** | 13. Random Walks & Brownian Motion · 14. Binomial Pricing · 15. Black–Scholes · 16. The Greeks & Hedging · 17. Monte Carlo Simulation | ⏳ |
 | 5 | **Portfolios & Risk** | 18. Portfolio Theory · 19. CAPM & Factor Models · 20. Risk Measures (VaR, ES) | ⏳ |
@@ -92,6 +96,63 @@ Sign in with Google from the settings menu (⚙️) to see the same scores and l
 
 50 new questions: markets and assets (12), time value of money (12), returns and risk (12), Python (10) and combined problems (4). Unfinished answers are saved in the browser. After you submit, you get a score for each part, links to the lessons to revise, and an explanation for every question. 80% completes the module.
 
+## 🎮 What's inside Topic 5
+
+- **Lesson:** what probability is, the law of large numbers, the NOT / AND / OR rules, conditional probability, Bayes' rule, random variables, expected value and variance
+- **Interactive activities:**
+  - 🎲 Law of large numbers simulator
+  - 🧮 Two stocks, four outcomes (probability rules)
+  - 📊 "Does the news matter?" conditional probability table
+  - 🔎 Crash-signal Bayes calculator with 1,000 months shown as dots
+  - 💰 "Is this trade worth taking?" expected value simulator
+  - ⚖️ Same expected value, different variance
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): independent or not, two-dice histogram, probability calculation game, take the bet or pass, roulette house edge, streaks in random data, the gambler's fallacy, updating twice with Bayes, at-least-one default, pricing insurance, the lottery ticket, bet sizing (Kelly), a first option payoff, building a distribution, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎮 What's inside Topic 6
+
+- **Lesson:** mean, median and outliers, variance and percentiles, skewness and fat tails, the normal distribution and z-scores, the lognormal distribution, the central limit theorem and standard error, covariance and correlation
+- **Interactive activities:**
+  - ☕ "A billionaire walks into a café" mean vs median
+  - 🔔 Bell curve explorer with shaded probabilities
+  - 🚨 "How unusual was that day?" z-score calculator
+  - 🎰 Central limit theorem simulator
+  - 🔗 Correlation scatter plot
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): pick the statistic, guess the correlation, spot the distribution's shape, the fat-finger typo, checking the 68–95–99.7 rule, z-score drill, a simple Value at Risk, lognormal prices, how long it takes to prove skill, estimating mean vs volatility, correlation or causation, correlation and diversification, why n − 1, always plot your data, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎮 What's inside Topic 7
+
+- **Lesson:** vectors, the dot product as a portfolio's return, matrix × vector stress tests, matrix multiplication, transpose and identity, the covariance matrix and wᵀΣw, solving linear systems, inverses and replicating a payoff
+- **Interactive activities:**
+  - ➕ Vector playground
+  - 🧺 Portfolio return as a dot product
+  - 🧮 Scenario stress test (matrix × holdings)
+  - 🔲 Covariance matrix builder with portfolio volatility
+  - 🧩 Copy any payoff with a stock and a bond
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): matrix shape checker, dot product drill, multiplication cell by cell, transpose and symmetry, a matrix bending space, the 2 × 2 inverse machine, valid correlation matrices, wᵀΣw term by term, the limits of diversification, the size of a covariance matrix, state prices and arbitrage, from a returns table to Σ, AB vs BA, hedging two risks at once, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎮 What's inside Topic 8
+
+- **Lesson:** slope and the derivative, derivative rules (including eˣ, ln x, product and chain rules), derivatives as sensitivities (delta, duration), the second derivative and convexity, optimisation, partial derivatives and the Greeks, integrals as area
+- **Interactive activities:**
+  - 📈 From secant to tangent
+  - 🧭 A function and its slope, side by side
+  - 🏦 Bond price change with duration and convexity
+  - ⛰️ Finding the lowest-risk two-asset mix
+  - 📐 Area under the bell curve with rectangles
+  - 🃏 Glossary flashcards
+- **Practice Lab** (15 more activities): checking derivatives, reading slopes from charts, choosing h for numerical derivatives, continuous growth, why log returns ≈ simple returns, the profit-maximising price, gradient descent, convex or concave, the product rule for a US stock in rupees, Taylor series for eˣ, naming the Greeks, rectangle methods, the PV of a continuous cash stream, bond sensitivity by maturity, and a 60-second speed round
+- **Quiz:** 12 questions with an explanation for every answer
+
+## 🎓 Module 2 Assessment
+
+50 new questions: probability (12), statistics and distributions (12), linear algebra (12), calculus (10) and combined problems (4), with the same per-part scores, revision links and explanations as Module 1. 80% completes the module.
+
 ## 📁 Project structure
 
 ```
@@ -114,7 +175,12 @@ Sign in with Google from the settings menu (⚙️) to see the same scores and l
     ├── 03-returns-and-risk-lab.html
     ├── 04-python-for-finance.html
     ├── 04-python-for-finance-lab.html
-    └── module-1-assessment.html
+    ├── module-1-assessment.html
+    ├── 05-probability-basics.html (+ -lab)
+    ├── 06-statistics-and-distributions.html (+ -lab)
+    ├── 07-linear-algebra-essentials.html (+ -lab)
+    ├── 08-calculus-essentials.html (+ -lab)
+    └── module-2-assessment.html
 ```
 
 ## ➕ Adding a new topic

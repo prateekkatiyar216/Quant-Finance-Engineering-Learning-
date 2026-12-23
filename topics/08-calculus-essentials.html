@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 8: Calculus Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 2 · Topic 8</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · The Math Toolkit · Topic 8</span>
+  <h1>Calculus Essentials</h1>
+  <p class="lead">"If interest rates rise by 0.1%, how much does my bond lose?" "If the stock moves ₹1, how much does my option move?" These are questions about <em>rates of change</em>, and calculus is the maths of rates of change. You don't need to become a calculus expert to be a quant, but you do need these core ideas.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">Slope: the rate of change</a></li>
+      <li><a href="#s2">The derivative</a></li>
+      <li><a href="#s3">Rules for finding derivatives</a></li>
+      <li><a href="#s4">Derivatives as sensitivities</a></li>
+      <li><a href="#s5">The second derivative: curvature</a></li>
+      <li><a href="#s6">Finding the best: optimisation</a></li>
+      <li><a href="#s7">Partial derivatives</a></li>
+      <li><a href="#s8">Integrals: adding up tiny pieces</a></li>
+      <li><a href="#s9">Where quants use this</a></li>
+      <li><a href="#s10">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. Slope: the rate of change</h2>
+  <p>For a straight line, the <strong>slope</strong> tells you how much the output changes for each unit of input. If a share costs ₹50 and you buy x shares, the cost is 50x. The slope is 50: one more share costs ₹50 more.</p>
+  <div class="formula">slope = change in output ÷ change in input = Δy ÷ Δx<small>Δ (delta) means "change in". From x = 2 to x = 5, cost goes from 100 to 250: slope = 150 ÷ 3 = 50</small></div>
+  <p>Most things in finance aren't straight lines. A bond's price curves as yields change. An option's value curves as the stock moves. For a curve, the slope is different at every point, so we need a way to measure the slope <em>at a single point</em>.</p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. The derivative</h2>
+  <p>Here's the trick. Pick two points on the curve, close together, and draw a straight line through them (a <strong>secant</strong>). Its slope is easy to calculate. Now slide the second point closer and closer to the first. The secant's slope settles towards one number: the slope of the curve <em>at that point</em>. The line it becomes is the <strong>tangent</strong>.</p>
+  <div class="formula">f′(x) = lim<sub>h→0</sub> [f(x + h) − f(x)] ÷ h<small>"lim h→0" means: the value this approaches as h gets closer and closer to zero.</small></div>
+  <p>That number is the <strong>derivative</strong>, written f′(x) ("f prime of x") or dy/dx. It's the <em>instantaneous</em> rate of change. Positive means the curve is going up at that point, negative means down, zero means it's momentarily flat.</p>
+
+  <h3 class="try-title">📈 Try it: from secant to tangent</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">The curve is f(x) = x². Pick a point, then shrink the gap h to the second point.</p>
+    <div style="font-size:15px">Point x: <strong id="sc-x-v"></strong></div>
+    <input type="range" id="sc-x" min="-2" max="2" step="0.1" value="1">
+    <div style="margin-top:10px;font-size:15px">Gap h: <strong id="sc-h-v"></strong></div>
+    <input type="range" id="sc-h" min="0" max="100" step="1" value="0">
+    <div id="sc-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>f(x) = x² <span class="sw" style="background:var(--warn)"></span>Secant through x and x + h <span class="sw" style="background:var(--accent-2)"></span>Tangent (dashed)</div>
+    <div class="out">
+      <div class="stat"><div class="k">Secant slope [f(x+h) − f(x)] ÷ h</div><div class="v" id="sc-sec"></div></div>
+      <div class="stat"><div class="k">True derivative 2x</div><div class="v" id="sc-der"></div></div>
+    </div>
+    <div class="result" id="sc-msg"></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="s3">3. Rules for finding derivatives</h2>
+  <p>You don't have to take limits every time. A handful of rules cover almost everything a quant needs:</p>
+  <table>
+    <tr><th>Function f(x)</th><th>Derivative f′(x)</th><th>Example</th></tr>
+    <tr><td>A constant c</td><td>0</td><td>A fixed fee doesn't change with x</td></tr>
+    <tr><td>x<sup>n</sup> (power rule)</td><td>n x<sup>n−1</sup></td><td>x³ → 3x²</td></tr>
+    <tr><td>c × f(x)</td><td>c × f′(x)</td><td>5x² → 10x</td></tr>
+    <tr><td>f(x) + g(x)</td><td>f′(x) + g′(x)</td><td>x² + 3x → 2x + 3</td></tr>
+    <tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td><td>Its own slope! That's what makes e special</td></tr>
+    <tr><td>e<sup>kx</sup></td><td>k e<sup>kx</sup></td><td>e<sup>0.05t</sup> → 0.05 e<sup>0.05t</sup></td></tr>
+    <tr><td>ln x</td><td>1 ÷ x</td><td>Slope of ln at x = 2 is 0.5</td></tr>
+  </table>
+  <p>Two more rules let you combine functions:</p>
+  <ul>
+    <li><strong>Product rule:</strong> (f × g)′ = f′g + fg′. Example: the rupee value of a US stock is price × exchange rate. Its sensitivity depends on both.</li>
+    <li><strong>Chain rule:</strong> for a function inside a function, f(g(x)), multiply the slopes: f′(g(x)) × g′(x). Example: e<sup>−rT</sup> has derivative −T e<sup>−rT</sup> with respect to r.</li>
+  </ul>
+  <div class="callout"><strong>Why e shows up everywhere</strong>With continuous compounding, ₹1 grows to V(t) = e<sup>rt</sup>. Its derivative is r × e<sup>rt</sup> = r × V(t). In words: <em>the money grows at a rate proportional to how much you have</em>. That's what compounding means, and e<sup>x</sup> is the function that does it exactly.</div>
+
+  <h3 class="try-title">🧭 Try it: a function and its slope</h3>
+  <div class="card widget">
+    <div class="btn-row" id="dx-fns" style="margin-top:0"></div>
+    <div style="margin-top:10px;font-size:15px">Point x: <strong id="dx-x-v"></strong></div>
+    <input type="range" id="dx-x" min="0" max="100" step="1" value="60">
+    <div class="two-col">
+      <div><h4>f(x) with its tangent</h4><div id="dx-f"></div></div>
+      <div><h4>f′(x): the slope at every point</h4><div id="dx-d"></div></div>
+    </div>
+    <div class="result" id="dx-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">The right chart is built point by point from the slopes on the left. Where f is rising, f′ is above zero. Where f is flat (a peak or a valley), f′ crosses zero.</p>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Derivatives as sensitivities</h2>
+  <p>In finance, a derivative usually answers: <em>"if this input moves a little, how much does the value move?"</em> Near any point, a curve looks almost like its tangent line, so:</p>
+  <div class="formula">Δ value ≈ f′(x) × Δx<small>An option with slope 0.6 to the stock price: the stock rises ₹2 → the option rises about ₹1.20</small></div>
+  <p>Two famous examples:</p>
+  <ul>
+    <li><strong>Delta</strong> (Topic 16): the derivative of an option's price with respect to the stock price.</li>
+    <li><strong>Duration</strong> (Topic 9): how sensitive a bond's price is to its yield. <em>Modified duration</em> = −(1 ÷ P) × dP/dy. A bond with duration 7 loses about 7% of its value if yields rise by 1 percentage point.</li>
+  </ul>
+  <p>(Careful: "derivative" also means a financial contract whose value depends on something else, like an option or a future. The two meanings are unrelated, though they meet constantly in quant finance.)</p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. The second derivative: curvature</h2>
+  <p>The derivative of the derivative, f″(x), tells you how the slope itself is changing:</p>
+  <ul>
+    <li>f″ &gt; 0: the slope is increasing. The curve bends upwards like a cup: <strong>convex</strong>.</li>
+    <li>f″ &lt; 0: the slope is decreasing. The curve bends downwards like a dome: <strong>concave</strong>.</li>
+  </ul>
+  <p>A tangent line ignores curvature, so for bigger moves it's not enough. Adding a second-derivative term gives a much better estimate. This is called a <strong>Taylor approximation</strong>:</p>
+  <div class="formula">Δ value ≈ f′(x) Δx + ½ f″(x) (Δx)²</div>
+  <p>For bonds, the second term is <strong>convexity</strong>. For options, f″ is called <strong>gamma</strong>. Both describe the same thing: a curved price that a straight-line estimate gets wrong.</p>
+
+  <h3 class="try-title">🏦 Try it: estimate a bond's price change</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">A 10-year bond paying a 7% coupon once a year, with a face value of ₹100.</p>
+    <div style="font-size:15px">Current yield: <strong id="bd-y-v"></strong></div>
+    <input type="range" id="bd-y" min="2" max="14" step="0.25" value="7">
+    <div style="margin-top:10px;font-size:15px">Yield change: <strong id="bd-d-v"></strong></div>
+    <input type="range" id="bd-d" min="-400" max="400" step="25" value="200">
+    <div id="bd-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>True price <span class="sw" style="background:var(--accent-2)"></span>Tangent line (duration only) <span class="sw" style="background:var(--warn)"></span>With convexity (dashed)</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Estimate of the new price</th><th class="num">Price</th><th class="num">Error</th></tr></thead>
+      <tbody id="bd-body"></tbody>
+    </table></div>
+    <div class="result" id="bd-msg"></div>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Finding the best: optimisation</h2>
+  <p>At the top of a hill or the bottom of a valley, the curve is momentarily flat, so the derivative is zero. That gives a recipe for finding the best value of anything:</p>
+  <ol>
+    <li>Write what you want to maximise or minimise as a function.</li>
+    <li>Take its derivative and set it equal to zero.</li>
+    <li>Solve. Use the second derivative to check: f″ &gt; 0 means a minimum, f″ &lt; 0 means a maximum.</li>
+  </ol>
+  <p>Classic example: what mix of two assets has the lowest possible risk? Write the variance as a function of the weight w in asset 1, set its derivative to zero, and solve:</p>
+  <div class="formula">w* = (σ<sub>2</sub>² − ρσ<sub>1</sub>σ<sub>2</sub>) ÷ (σ<sub>1</sub>² + σ<sub>2</sub>² − 2ρσ<sub>1</sub>σ<sub>2</sub>)<small>The minimum-variance weight. Portfolio optimisation (Topic 18) is this idea with many assets.</small></div>
+
+  <h3 class="try-title">⛰️ Try it: find the lowest-risk mix</h3>
+  <div class="card widget">
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <div style="font-size:14px">Asset 1 volatility: <strong id="op-s1-v"></strong></div><input type="range" id="op-s1" min="5" max="40" step="1" value="20">
+        <div style="font-size:14px">Asset 2 volatility: <strong id="op-s2-v"></strong></div><input type="range" id="op-s2" min="5" max="40" step="1" value="12">
+      </div>
+      <div>
+        <div style="font-size:14px">Correlation: <strong id="op-r-v"></strong></div><input type="range" id="op-r" min="-100" max="90" step="5" value="20">
+        <div style="font-size:14px">Your weight in asset 1: <strong id="op-w-v"></strong></div><input type="range" id="op-w" min="0" max="100" step="1" value="70">
+      </div>
+    </div>
+    <div id="op-chart"></div>
+    <div class="out">
+      <div class="stat"><div class="k">Your portfolio's volatility</div><div class="v" id="op-vol"></div></div>
+      <div class="stat"><div class="k">Slope of variance at your w</div><div class="v" id="op-slope"></div></div>
+      <div class="stat"><div class="k">Best weight w* (slope = 0)</div><div class="v" id="op-best"></div></div>
+    </div>
+    <div class="result" id="op-msg"></div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Partial derivatives</h2>
+  <p>Most values depend on several inputs at once. An option's price depends on the stock price S, volatility σ, time T and the interest rate r. A <strong>partial derivative</strong> measures the sensitivity to one input while holding all the others fixed. It's written with a curly ∂:</p>
+  <div class="formula">∂V/∂S = delta &nbsp;·&nbsp; ∂²V/∂S² = gamma &nbsp;·&nbsp; ∂V/∂σ = vega &nbsp;·&nbsp; ∂V/∂t = theta &nbsp;·&nbsp; ∂V/∂r = rho</div>
+  <p>These are the famous <strong>Greeks</strong> (Topic 16). Calculating a partial derivative is no harder than an ordinary one: you just treat the other inputs as constants. The list of all partial derivatives of a function is called its <strong>gradient</strong>. Machine learning models are trained by repeatedly stepping against the gradient to reduce their error (you'll try this in the Practice Lab).</p>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Integrals: adding up tiny pieces</h2>
+  <p>The <strong>integral</strong> is the opposite of the derivative. The derivative breaks a quantity into its rate of change. The integral adds a rate of change back up into a total. Geometrically, it's the <strong>area under a curve</strong>.</p>
+  <div class="formula">∫<sub>a</sub><sup>b</sup> f(x) dx = area under f between x = a and x = b<small>The ∫ is a stretched S, for "sum". dx is a tiny width.</small></div>
+  <p>To estimate it, chop the area into thin rectangles and add up their areas. The thinner the rectangles, the closer you get. This is how computers calculate most integrals.</p>
+  <p>You've already met one integral without knowing it: for a continuous distribution, <strong>probability is the area under the density curve</strong> (Topic 6). The normal CDF is just the integral of the bell curve. Integrals also give the present value of a continuous stream of cash flows, and the expected payoff of an option.</p>
+  <p>The <strong>fundamental theorem of calculus</strong> links the two ideas: if F′ = f, then the area under f from a to b is F(b) − F(a). Integrating undoes differentiating.</p>
+
+  <h3 class="try-title">📐 Try it: area under the bell curve with rectangles</h3>
+  <div class="card widget">
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <div style="font-size:14px">From z = <strong id="ig-a-v"></strong></div><input type="range" id="ig-a" min="-3" max="3" step="0.1" value="-1">
+        <div style="font-size:14px">To z = <strong id="ig-b-v"></strong></div><input type="range" id="ig-b" min="-3" max="3" step="0.1" value="1">
+      </div>
+      <div>
+        <div style="font-size:14px">Number of rectangles: <strong id="ig-n-v"></strong></div><input type="range" id="ig-n" min="1" max="60" step="1" value="4">
+      </div>
+    </div>
+    <div id="ig-chart"></div>
+    <div class="out">
+      <div class="stat"><div class="k">Sum of rectangle areas</div><div class="v" id="ig-sum"></div></div>
+      <div class="stat"><div class="k">Exact area (normal CDF)</div><div class="v" id="ig-ex"></div></div>
+      <div class="stat"><div class="k">Error</div><div class="v" id="ig-err"></div></div>
+    </div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">From −1 to +1 the exact area is 68.3%: the first number in the 68–95–99.7 rule. Each rectangle is as tall as the curve at its midpoint.</p>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Where quants use this</h2>
+  <table>
+    <tr><th>Where</th><th>How calculus shows up</th></tr>
+    <tr><td><strong>Bonds</strong> (Topic 9)</td><td>Duration and convexity are the first and second derivatives of price with respect to yield.</td></tr>
+    <tr><td><strong>Brownian motion</strong> (Topic 13)</td><td>Prices are modelled with tiny random steps; "stochastic calculus" extends these ideas to randomness.</td></tr>
+    <tr><td><strong>Black–Scholes</strong> (Topic 15)</td><td>The famous formula comes from a differential equation, and uses the integral of the bell curve.</td></tr>
+    <tr><td><strong>The Greeks</strong> (Topic 16)</td><td>Delta, gamma, vega, theta and rho are partial derivatives.</td></tr>
+    <tr><td><strong>Portfolios and ML</strong> (Topics 18, 25)</td><td>Optimisation: set the derivative to zero, or step along the gradient.</td></tr>
+  </table>
+  <p>In practice, quants often calculate derivatives <strong>numerically</strong>: nudge the input a little, re-price, and divide:</p>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> bond_price(y, coupon=<span class="n">7</span>, years=<span class="n">10</span>, face=<span class="n">100</span>):
+    t = np.arange(<span class="n">1</span>, years + <span class="n">1</span>)
+    return (coupon / (<span class="n">1</span> + y) ** t).sum() + face / (<span class="n">1</span> + y) ** years
+
+y, h = <span class="n">0.07</span>, <span class="n">1e-4</span>
+p  = bond_price(y)                                          <span class="c"># 100.0</span>
+d1 = (bond_price(y + h) - bond_price(y - h)) / (<span class="n">2</span> * h)          <span class="c"># first derivative ≈ −702</span>
+d2 = (bond_price(y + h) - <span class="n">2</span> * p + bond_price(y - h)) / h ** <span class="n">2</span>   <span class="c"># second derivative</span>
+print(-d1 / p)                                              <span class="c"># modified duration ≈ 7.02</span>
+
+<span class="c"># Area under the bell curve from -1 to 1 with 1,000 midpoint rectangles</span>
+x = np.linspace(-<span class="n">1</span>, <span class="n">1</span>, <span class="n">1001</span>); mid = (x[:-<span class="n">1</span>] + x[<span class="n">1</span>:]) / <span class="n">2</span>
+print((np.exp(-mid ** <span class="n">2</span> / <span class="n">2</span>) / np.sqrt(<span class="n">2</span> * np.pi) * np.diff(x)).sum())  <span class="c"># 0.6827</span></pre>
+  <p style="font-size:15px;color:var(--muted)">Nudging both ways, (f(x + h) − f(x − h)) ÷ 2h, is called a <em>central difference</em>. It's much more accurate than nudging only one way.</p>
+
+  <!-- 10 -->
+  <h2 id="s10">10. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>The <strong>derivative</strong> is the slope of a curve at a point: the instantaneous rate of change.</li>
+      <li>Rules: power rule n x<sup>n−1</sup>, e<sup>x</sup> → e<sup>x</sup>, ln x → 1/x, plus the product and chain rules.</li>
+      <li>In finance a derivative is a <strong>sensitivity</strong>: Δ value ≈ f′ × Δx. Delta and duration are examples.</li>
+      <li>The <strong>second derivative</strong> measures curvature: convexity for bonds, gamma for options.</li>
+      <li>At a maximum or minimum the derivative is <strong>zero</strong>. That's how optimisation works.</li>
+      <li><strong>Partial derivatives</strong> change one input at a time. The Greeks are partial derivatives.</li>
+      <li>The <strong>integral</strong> is the area under a curve, which adds tiny pieces into a total. Probability is an integral.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Match functions to their slopes, roll a ball down a hill with gradient descent, see why log returns ≈ simple returns, find the profit-maximising price and more.</div>
+    </div>
+    <a class="btn" href="08-calculus-essentials-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="07-linear-algebra-essentials.html"><div class="k">← Previous</div><div class="t">Linear Algebra Essentials</div></a>
+    <a class="nav-card next" href="module-2-assessment.html"><div class="k">Next</div><div class="t">Module 2 Assessment →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t08";
+  window.QUIZ = [
+    { q: "What does the derivative f′(x) measure?",
+      options: ["The area under f", "The average value of f", "The slope of f at the point x", "The highest value of f"],
+      answer: 2, explain: "The derivative is the instantaneous rate of change: the slope of the tangent line at x." },
+    { q: "What is the derivative of f(x) = 4x³?",
+      options: ["12x²", "4x²", "12x³", "x⁴"],
+      answer: 0, explain: "Power rule: 3 × 4x² = 12x²." },
+    { q: "What is the derivative of f(x) = x² + 5x + 7?",
+      options: ["2x + 12", "2x + 5", "x + 5", "2x + 5 + 7"],
+      answer: 1, explain: "Differentiate term by term: 2x + 5 + 0. The constant 7 has slope zero." },
+    { q: "₹1 grows continuously as V(t) = e^{0.08t}. What is its rate of growth dV/dt?",
+      options: ["e^{0.08t}", "0.08t", "8", "0.08 × e^{0.08t}"],
+      answer: 3, explain: "d/dt e^{kt} = k e^{kt}. The growth rate is 8% of the current value." },
+    { q: "What is the derivative of ln(x) at x = 4?",
+      options: ["0.25", "4", "ln 4", "1"],
+      answer: 0, explain: "d/dx ln x = 1/x, so at x = 4 it's 0.25." },
+    { q: "An option's delta (its derivative with respect to the stock price) is 0.5. The stock rises ₹4. Roughly how much does the option rise?",
+      options: ["₹0.50", "₹2", "₹4", "₹8"],
+      answer: 1, explain: "Δ value ≈ f′ × Δx = 0.5 × ₹4 = ₹2." },
+    { q: "A bond has a modified duration of 6. Yields rise by 0.5 percentage points. Roughly what happens to its price?",
+      options: ["It rises about 3%", "It falls about 6%", "It falls about 3%", "It falls about 0.5%"],
+      answer: 2, explain: "%ΔP ≈ −duration × Δy = −6 × 0.5% = −3%." },
+    { q: "A curve has f″(x) > 0 everywhere. What does it look like?",
+      options: ["A straight line", "Bending upwards like a cup (convex)", "Bending downwards like a dome", "Flat"],
+      answer: 1, explain: "A positive second derivative means the slope keeps increasing: the curve is convex." },
+    { q: "Why does adding a convexity term improve a bond price estimate for large yield changes?",
+      options: ["Because the price-yield curve is curved, and the tangent line ignores that", "Because convexity removes interest-rate risk", "Because bonds have no duration", "It only helps for small changes"],
+      answer: 0, explain: "The tangent (duration) is a straight line. The ½ f″ (Δy)² term accounts for the curve bending away from it." },
+    { q: "f(x) = x² − 6x + 10. At what x is f smallest?",
+      options: ["x = 0", "x = 6", "x = −3", "x = 3"],
+      answer: 3, explain: "f′(x) = 2x − 6 = 0 gives x = 3. f″ = 2 > 0, so it's a minimum." },
+    { q: "Vega is ∂V/∂σ. What does it measure?",
+      options: ["How the option's value changes with time, holding other inputs fixed", "How the option's value changes with volatility, holding other inputs fixed", "The option's total value", "How volatility changes over time"],
+      answer: 1, explain: "A partial derivative changes one input (here σ) while holding the others constant." },
+    { q: "For a continuous distribution, how do you get P(a < X < b)?",
+      options: ["The height of the density at b", "The derivative of the density", "The area under the density curve between a and b", "b − a"],
+      answer: 2, explain: "Probability is the integral of the density: the area under the curve." }
+  ];
+
+  const sgn = (x, d = 2) => (x < -1e-12 ? "−" : "") + Math.abs(x).toFixed(d);
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+
+  /* ---------- 1. Secant to tangent ---------- */
+  function scUpdate() {
+    const x = +$("sc-x").value, t = +$("sc-h").value, h = 1.5 * (1 - t / 100) ** 2 + 0.001, f = v => v * v;
+    $("sc-x-v").textContent = sgn(x, 1); $("sc-h-v").textContent = h.toFixed(3);
+    const sec = (f(x + h) - f(x)) / h, der = 2 * x;
+    const line = (m, x0, y0) => [[-3, y0 + m * (-3 - x0)], [3, y0 + m * (3 - x0)]];
+    $("sc-chart").innerHTML = xyChart({
+      curves: [{ pts: range(-3, 3, 60).map(v => [v, f(v)]), color: "var(--accent)" }, { pts: line(der, x, f(x)), color: "var(--accent-2)", dash: true }, { pts: line(sec, x, f(x)), color: "var(--warn)" }],
+      points: [{ x, y: f(x), color: "var(--accent)", label: "x" }, { x: Math.min(3, x + h), y: f(Math.min(3, x + h)), color: "var(--warn)", label: "x + h", below: true }],
+      xr: [-3, 3], yr: [-2, 9], ticks: 6, xfmt: v => sgn(v, 0), yfmt: v => sgn(v, 0), h: 300
+    }).replace(/<svg /, '<svg style="overflow:hidden" ');
+    $("sc-sec").textContent = sgn(sec, 4); $("sc-der").textContent = sgn(der, 4);
+    $("sc-msg").innerHTML = h > 0.1 ? `The secant slope is ${sgn(sec, 3)}, off by exactly h = ${h.toFixed(3)} from the true slope. Drag the gap slider to shrink h.`
+      : `✅ With h = ${h.toFixed(3)}, the secant is almost the tangent: slope ${sgn(sec, 4)} vs the true ${sgn(der, 4)}. That limit is the derivative.`;
+  }
+  ["sc-x", "sc-h"].forEach(id => $(id).addEventListener("input", scUpdate));
+  scUpdate();
+
+  /* ---------- 2. Function and its slope ---------- */
+  const DX = [
+    { n: "x²", f: x => x * x, d: x => 2 * x, r: [-3, 3], dn: "2x" },
+    { n: "x³ − 3x", f: x => x ** 3 - 3 * x, d: x => 3 * x * x - 3, r: [-2.5, 2.5], dn: "3x² − 3" },
+    { n: "eˣ", f: Math.exp, d: Math.exp, r: [-2, 2.5], dn: "eˣ" },
+    { n: "ln x", f: Math.log, d: x => 1 / x, r: [0.15, 5], dn: "1 ÷ x" },
+    { n: "√x", f: Math.sqrt, d: x => 0.5 / Math.sqrt(x), r: [0.05, 5], dn: "1 ÷ (2√x)" }
+  ];
+  let dxK = 1;
+  $("dx-fns").innerHTML = DX.map((d, i) => `<button class="ghost" data-k="${i}">f(x) = ${d.n}</button>`).join("");
+  function dxUpdate() {
+    const F = DX[dxK], [a, b] = F.r, x = a + (b - a) * +$("dx-x").value / 100, xs = range(a, b, 80);
+    $("dx-fns").querySelectorAll("button").forEach(btn => btn.classList.toggle("right", +btn.dataset.k === dxK));
+    $("dx-x-v").textContent = sgn(x, 2);
+    const fy = xs.map(F.f), dy = xs.map(F.d);
+    const fr = [Math.min(...fy), Math.max(...fy)], dr = [Math.min(0, ...dy), Math.max(0.5, ...dy)];
+    const m = F.d(x), y0 = F.f(x), pad = (fr[1] - fr[0]) * 0.1;
+    $("dx-f").innerHTML = xyChart({ curves: [{ pts: xs.map((v, i) => [v, fy[i]]), color: "var(--accent)" }, { pts: [[a, y0 + m * (a - x)], [b, y0 + m * (b - x)]], color: "var(--warn)", dash: true }], points: [{ x, y: y0, color: "var(--warn)", label: `slope ${sgn(m, 2)}` }], xr: [a, b], yr: [fr[0] - pad, fr[1] + pad], ticks: 4, xfmt: v => sgn(v, 1), yfmt: v => sgn(v, 1), h: 260 }).replace(/<svg /, '<svg style="overflow:hidden" ');
+    $("dx-d").innerHTML = xyChart({ curves: [{ pts: [[a, 0], [b, 0]], color: "var(--faint)", dash: true }, { pts: xs.map((v, i) => [v, dy[i]]), color: "var(--accent-2)" }], points: [{ x, y: m, color: "var(--warn)", label: sgn(m, 2) }], xr: [a, b], yr: [dr[0] - 0.1 * (dr[1] - dr[0]), dr[1] * 1.1], ticks: 4, xfmt: v => sgn(v, 1), yfmt: v => sgn(v, 1), h: 260 });
+    $("dx-msg").innerHTML = `f(x) = ${F.n}, so f′(x) = <strong>${F.dn}</strong>. At x = ${sgn(x, 2)}, the slope is ${sgn(m, 3)}: ` + (Math.abs(m) < 0.05 ? "almost flat. This is a peak or a valley." : m > 0 ? "the curve is rising here." : "the curve is falling here.");
+  }
+  $("dx-fns").querySelectorAll("button").forEach(b => b.onclick = () => { dxK = +b.dataset.k; dxUpdate(); });
+  $("dx-x").addEventListener("input", dxUpdate);
+  dxUpdate();
+
+  /* ---------- 3. Bond: duration and convexity ---------- */
+  const bondP = y => { let p = 0; for (let t = 1; t <= 10; t++) p += 7 / (1 + y) ** t; return p + 100 / (1 + y) ** 10; };
+  function bdUpdate() {
+    const y = +$("bd-y").value / 100, dy = +$("bd-d").value / 10000, h = 1e-4;
+    $("bd-y-v").textContent = vpct(y, 2); $("bd-d-v").textContent = (dy >= 0 ? "+" : "−") + Math.abs(dy * 10000).toFixed(0) + " basis points (" + (dy >= 0 ? "+" : "−") + Math.abs(dy * 100).toFixed(2) + "%)";
+    const P = bondP(y), d1 = (bondP(y + h) - bondP(y - h)) / (2 * h), d2 = (bondP(y + h) - 2 * P + bondP(y - h)) / (h * h);
+    const real = bondP(y + dy), lin = P + d1 * dy, quad = lin + 0.5 * d2 * dy * dy;
+    const ys = range(0.01, 0.17, 64);
+    $("bd-chart").innerHTML = xyChart({
+      curves: [{ pts: ys.map(v => [v, bondP(v)]), color: "var(--accent)" }, { pts: ys.map(v => [v, P + d1 * (v - y)]), color: "var(--accent-2)" }, { pts: ys.map(v => [v, P + d1 * (v - y) + 0.5 * d2 * (v - y) ** 2]), color: "var(--warn)", dash: true }],
+      points: [{ x: y, y: P, color: "var(--muted)", label: "today" }, { x: y + dy, y: real, color: "var(--accent)", label: "true new price", below: true }],
+      xr: [0.01, 0.17], yr: [40, 180], ticks: 4, xfmt: v => vpct(v, 0), yfmt: v => "₹" + v.toFixed(0), xlabel: "Yield", ylabel: "Bond price", h: 300
+    }).replace(/<svg /, '<svg style="overflow:hidden" ');
+    const row = (n, v) => `<tr><td>${n}</td><td class="num">${inr(v, 2)}</td><td class="num">${n.startsWith("True") ? "–" : signed(v - real, 2)}</td></tr>`;
+    $("bd-body").innerHTML = row("True price (re-priced)", real) + row("Duration only: P + P′Δy", lin) + row("Duration + convexity: + ½P″Δy²", quad);
+    $("bd-msg").innerHTML = `Today's price is ${inr(P, 2)}, and the slope P′ = ${sgn(d1, 1)}, so the modified duration is −P′ ÷ P = <strong>${(-d1 / P).toFixed(2)}</strong>. The tangent line always sits below the curve (the bond is convex), so the duration-only estimate is always too pessimistic. Adding convexity fixes most of the gap.`;
+  }
+  ["bd-y", "bd-d"].forEach(id => $(id).addEventListener("input", bdUpdate));
+  bdUpdate();
+
+  /* ---------- 4. Minimum variance ---------- */
+  function opUpdate() {
+    const s1 = +$("op-s1").value / 100, s2 = +$("op-s2").value / 100, r = +$("op-r").value / 100, w = +$("op-w").value / 100;
+    $("op-s1-v").textContent = vpct(s1, 0); $("op-s2-v").textContent = vpct(s2, 0); $("op-r-v").textContent = sgn(r, 2); $("op-w-v").textContent = vpct(w, 0);
+    const V = x => x * x * s1 * s1 + (1 - x) ** 2 * s2 * s2 + 2 * x * (1 - x) * r * s1 * s2;
+    const dV = x => 2 * x * s1 * s1 - 2 * (1 - x) * s2 * s2 + 2 * (1 - 2 * x) * r * s1 * s2;
+    const wStar = (s2 * s2 - r * s1 * s2) / (s1 * s1 + s2 * s2 - 2 * r * s1 * s2), wb = Math.max(0, Math.min(1, wStar));
+    const vol = x => Math.sqrt(V(x)), ws = range(0, 1, 50), ymax = Math.max(s1, s2) * 1.1;
+    const m = dV(w) / (2 * vol(w));   // slope of volatility, for drawing the tangent on the volatility curve
+    $("op-chart").innerHTML = xyChart({
+      curves: [{ pts: ws.map(x => [x, vol(x)]), color: "var(--accent)" }, { pts: [[w - 0.2, vol(w) - 0.2 * m], [w + 0.2, vol(w) + 0.2 * m]], color: "var(--warn)" }],
+      points: [{ x: wb, y: vol(wb), color: "var(--accent-2)", label: "lowest risk", below: true }, { x: w, y: vol(w), color: "var(--warn)", label: "you" }],
+      xr: [0, 1], yr: [0, ymax], ticks: 4, xfmt: v => vpct(v, 0), yfmt: v => vpct(v, 0), xlabel: "Weight in asset 1", ylabel: "Portfolio volatility (orange: tangent at your weight)", h: 280
+    });
+    $("op-vol").textContent = vpct(vol(w));
+    $("op-slope").textContent = sgn(dV(w), 4); $("op-slope").className = Math.abs(dV(w)) < 0.001 ? "v pos" : "v";
+    $("op-best").textContent = vpct(wb, 1);
+    $("op-msg").innerHTML = Math.abs(w - wb) < 0.015 ? `🎯 <strong>You found it.</strong> The slope is (almost) zero, so you're at the bottom of the valley: ${vpct(vol(wb))} volatility.`
+      : `The slope at your weight is ${dV(w) > 0 ? "positive: risk rises if you add more asset 1, so move left" : "negative: risk falls if you add more asset 1, so move right"}. The bottom is at w* = ${vpct(wb, 1)}` + (wStar < 0 || wStar > 1 ? " (the formula wants a weight outside 0–100%, which would mean short-selling, so the best allowed weight is at the edge)." : ".");
+  }
+  ["op-s1", "op-s2", "op-r", "op-w"].forEach(id => $(id).addEventListener("input", opUpdate));
+  opUpdate();
+
+  /* ---------- 5. Integral with rectangles ---------- */
+  const pdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  function igUpdate() {
+    let a = +$("ig-a").value, b = +$("ig-b").value; const n = +$("ig-n").value;
+    $("ig-a-v").textContent = sgn(a, 1); $("ig-b-v").textContent = sgn(b, 1); $("ig-n-v").textContent = n;
+    if (a > b) [a, b] = [b, a];
+    const w = 640, h = 240, L = 20, R = 20, T = 12, B = 30, X = z => L + (z + 3.5) / 7 * (w - L - R), Y = y => h - B - y / 0.42 * (h - T - B);
+    const dx = (b - a) / n; let sum = 0, rects = "";
+    for (let i = 0; i < n; i++) { const x0 = a + i * dx, hgt = pdf(x0 + dx / 2); sum += hgt * dx; rects += `<rect x="${X(x0)}" y="${Y(hgt)}" width="${Math.max(0, X(x0 + dx) - X(x0))}" height="${Y(0) - Y(hgt)}" style="fill:color-mix(in srgb, var(--accent) 35%, transparent);stroke:var(--accent);stroke-width:1"/>`; }
+    const curve = range(-3.5, 3.5, 140).map(z => X(z).toFixed(1) + "," + Y(pdf(z)).toFixed(1)).join(" ");
+    const ticks = [-3, -2, -1, 0, 1, 2, 3].map(z => `<text x="${X(z)}" y="${h - B + 18}" text-anchor="middle" style="fill:var(--faint);font-size:12px;font-family:var(--font)">${sgn(z, 0)}</text>`).join("");
+    $("ig-chart").innerHTML = `<svg class="chart" viewBox="0 0 ${w} ${h}">${rects}<line x1="${L}" x2="${w - R}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--border)"/><polyline fill="none" style="stroke:var(--accent-2);stroke-width:2.4" points="${curve}"/>${ticks}</svg>`;
+    const ex = normCdf(b) - normCdf(a);
+    $("ig-sum").textContent = vpct(sum, 3); $("ig-ex").textContent = vpct(ex, 3);
+    $("ig-err").textContent = sgn((sum - ex) * 100, 3) + " pts";
+  }
+  ["ig-a", "ig-b", "ig-n"].forEach(id => $(id).addEventListener("input", igUpdate));
+  igUpdate();
+
+  /* ---------- 6. Flashcards ---------- */
+  let CARDS = [
+    ["Slope", "Change in output ÷ change in input"],
+    ["Derivative", "The slope of a curve at a single point"],
+    ["Tangent line", "The straight line touching a curve with the same slope there"],
+    ["Power rule", "d/dx xⁿ = n xⁿ⁻¹"],
+    ["Derivative of eˣ", "eˣ: its own slope"],
+    ["Derivative of ln x", "1 ÷ x"],
+    ["Chain rule", "For f(g(x)), multiply the slopes: f′(g(x)) × g′(x)"],
+    ["Sensitivity", "Δ value ≈ derivative × Δ input"],
+    ["Duration", "A bond's price sensitivity to its yield"],
+    ["Second derivative", "How fast the slope is changing: curvature"],
+    ["Convex", "Bends upwards like a cup: f″ > 0"],
+    ["Taylor approximation", "Δf ≈ f′Δx + ½ f″ (Δx)²"],
+    ["Optimum", "Where the derivative is zero: a peak or a valley"],
+    ["Partial derivative", "Sensitivity to one input, holding the others fixed"],
+    ["Integral", "The area under a curve: adding up tiny pieces"],
+    ["Central difference", "[f(x + h) − f(x − h)] ÷ 2h: a numerical derivative"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 2 Assessment: The Math Toolkit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body data-time="⏱ About 60 minutes">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 2 · Assessment</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · The Math Toolkit</span>
+  <h1>Module 2 Assessment</h1>
+  <p class="lead">50 questions covering everything in Module 2. They're new questions, and many ask you to use an idea rather than just remember it. Score 80% (40 out of 50) to complete the module.</p>
+
+  <div class="card">
+    <strong>Before you start</strong>
+    <ul style="margin:10px 0 0">
+      <li>There's <strong>no time limit</strong>. Your answers are saved in this browser, so you can stop and come back later.</li>
+      <li>Keep <strong>pen, paper and a calculator</strong> handy, or use the Python scratchpad below.</li>
+      <li>You'll see the explanations and your <strong>score for each topic</strong> only after you submit all your answers.</li>
+      <li>You can retake it as often as you like. Your best score is kept.</li>
+    </ul>
+  </div>
+
+  <div class="card toc">
+    <strong>The five parts</strong>
+    <ol>
+      <li><a href="#part-1">Probability (12)</a></li>
+      <li><a href="#part-2">Statistics &amp; distributions (12)</a></li>
+      <li><a href="#part-3">Linear algebra (12)</a></li>
+      <li><a href="#part-4">Calculus (10)</a></li>
+      <li><a href="#part-5">Putting it together (4)</a></li>
+    </ol>
+  </div>
+
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">🐍 Open the Python scratchpad (optional)</summary>
+    <p style="font-size:15px;color:var(--muted)">Use it as a calculator. NumPy is available. The first run needs an internet connection.</p>
+    <div id="pad"></div>
+  </details>
+
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="08-calculus-essentials.html"><div class="k">← Previous</div><div class="t">Calculus Essentials</div></a>
+    <a class="nav-card next" href="../index.html"><div class="k">Back to</div><div class="t">Learning path →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script src="../assets/pyrun.js"></script>
+<script>
+  window.TOPIC_ID = "m2";
+  window.QUIZ_OPTS = {
+    passTitle: "🎓 Module 2 complete!",
+    passMsg: "Excellent work. You now have the maths quants use every day, and you're ready for Module 3: Financial Instruments.",
+    draftKey: "qf-draft-m2",
+    parts: [
+      { name: "Part 1: Probability", short: "Probability", href: "05-probability-basics.html" },
+      { name: "Part 2: Statistics & distributions", short: "Statistics & distributions", href: "06-statistics-and-distributions.html" },
+      { name: "Part 3: Linear algebra", short: "Linear algebra", href: "07-linear-algebra-essentials.html" },
+      { name: "Part 4: Calculus", short: "Calculus", href: "08-calculus-essentials.html" },
+      { name: "Part 5: Putting it together", short: "Putting it together", href: "" }
+    ]
+  };
+  window.QUIZ = [
+    /* ===== Part 1: Probability ===== */
+    { part: 0, q: "Two fair dice are rolled. What is the probability that the total is 7?",
+      options: ["1/12", "1/6", "7/36", "1/11"],
+      answer: 1, explain: "Six of the 36 equally likely combinations add to 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). 6 ÷ 36 = 1/6." },
+    { part: 0, q: "A stock rises on any day with probability 0.6, independently. What is the probability it rises on both of the next two days?",
+      options: ["1.2", "0.6", "0.36", "0.16"],
+      answer: 2, explain: "Independent AND: multiply. 0.6 × 0.6 = 0.36." },
+    { part: 0, q: "P(A) = 0.5, P(B) = 0.4 and P(A and B) = 0.2. What is P(A or B)?",
+      options: ["0.7", "0.9", "0.2", "0.5"],
+      answer: 0, explain: "P(A or B) = 0.5 + 0.4 − 0.2 = 0.7." },
+    { part: 0, q: "Using the same numbers (P(A) = 0.5, P(B) = 0.4, P(A and B) = 0.2), are A and B independent?",
+      options: ["No, because P(A and B) is not zero", "No, because P(A) ≠ P(B)", "It's impossible to tell", "Yes, because P(A) × P(B) = 0.2 = P(A and B)"],
+      answer: 3, explain: "Independence means P(A and B) = P(A) × P(B). Here 0.5 × 0.4 = 0.2, so they are." },
+    { part: 0, q: "Each of 4 independent projects fails with probability 0.2. What is the probability that at least one fails?",
+      options: ["0.8", "About 0.59", "About 0.41", "0.2"],
+      answer: 1, explain: "1 − P(none fail) = 1 − 0.8⁴ = 1 − 0.41 ≈ 0.59. (0.41 is the chance that none fail.)" },
+    { part: 0, q: "Of 400 trading days, 100 were 'high volatility'. The market fell on 70 of those 100 days and on 130 of the other 300. What is P(fall | high volatility)?",
+      options: ["17.5%", "50%", "35%", "70%"],
+      answer: 3, explain: "Look only at the 100 high-volatility days: 70 ÷ 100 = 70%." },
+    { part: 0, q: "Using the same 400 days, what is P(high volatility | fall)?",
+      options: ["70%", "35%", "25%", "50%"],
+      answer: 1, explain: "The market fell on 70 + 130 = 200 days. 70 of those were high-volatility days: 70 ÷ 200 = 35%. Not the same as P(fall | high volatility)!" },
+    { part: 0, q: "1% of companies will default next year. A credit model flags 95% of future defaulters, and also wrongly flags 5% of healthy companies. A company is flagged. Roughly how likely is it to default?",
+      options: ["About 16%", "95%", "About 50%", "5%"],
+      answer: 0, explain: "Per 10,000 companies: 100 defaulters, 95 flagged. 9,900 healthy, 495 flagged. 95 ÷ (95 + 495) ≈ 16%. The low base rate dominates." },
+    { part: 0, q: "A return is +20% with probability 0.3, +5% with probability 0.5 and −20% with probability 0.2. What is the expected return?",
+      options: ["+5%", "+4.5%", "+1.7%", "+8.5%"],
+      answer: 1, explain: "0.3 × 20 + 0.5 × 5 + 0.2 × (−20) = 6 + 2.5 − 4 = 4.5%." },
+    { part: 0, q: "X is 0 or 10 with equal probability. What is its standard deviation?",
+      options: ["10", "25", "5", "0"],
+      answer: 2, explain: "E[X] = 5. Both outcomes are 5 away from the mean, so Var = 25 and SD = 5." },
+    { part: 0, q: "A trade wins ₹1,000 with probability 0.25. What must the loss be (with probability 0.75) for the expected value to be zero?",
+      options: ["₹1,000", "₹750", "₹250", "About ₹333"],
+      answer: 3, explain: "0.25 × 1,000 = 0.75 × L, so L = 250 ÷ 0.75 ≈ ₹333." },
+    { part: 0, q: "Which statement about a positive-expected-value bet is true?",
+      options: ["Betting your whole bankroll each time maximises long-run growth", "You will make money on every bet", "Betting too large a fraction can still lead to ruin", "Its win rate must be above 50%"],
+      answer: 2, explain: "Positive EV doesn't protect you from a losing streak. Over-betting can wipe you out, which is why bet sizing (like the Kelly fraction) matters." },
+
+    /* ===== Part 2: Statistics & distributions ===== */
+    { part: 1, q: "Data: 3, 5, 5, 7, 40. Which is true?",
+      options: ["Mean 12, median 5", "Mean 5, median 12", "Mean 12, median 7", "Mean and median are both 12"],
+      answer: 0, explain: "Sum = 60, so the mean is 12. Sorted, the middle value is 5. The 40 is an outlier that pulls only the mean." },
+    { part: 1, q: "Sample: 2, 4, 6. What is the sample variance (dividing by n − 1)?",
+      options: ["2.67", "4", "8", "2"],
+      answer: 1, explain: "Mean 4. Squared deviations: 4, 0, 4, sum 8. Divide by n − 1 = 2: variance 4." },
+    { part: 1, q: "A strategy has strongly positive skew. What do its returns look like?",
+      options: ["Mostly small gains, occasional big losses", "Perfectly symmetric", "All returns exactly equal", "Mostly small losses, occasional big gains"],
+      answer: 3, explain: "Positive skew means a long right tail: rare large wins, like a lottery or buying out-of-the-money options." },
+    { part: 1, q: "Daily returns are normal with mean 0% and σ = 1.5%. Roughly what share of days fall between −3% and +3%?",
+      options: ["68%", "95%", "99.7%", "50%"],
+      answer: 1, explain: "±3% is ±2σ, so about 95%." },
+    { part: 1, q: "Yearly returns are normal with mean 8% and σ = 16%. Roughly what's the chance of a year worse than −8%?",
+      options: ["About 2.5%", "About 32%", "About 5%", "About 16%"],
+      answer: 3, explain: "z = (−8 − 8) ÷ 16 = −1. About 32% lies outside ±1σ, half of it in each tail: 16%." },
+    { part: 1, q: "A day's move has a z-score of −6 under a normal model. What's the most sensible conclusion?",
+      options: ["The data must be wrong", "The normal model probably understates how often big moves happen", "This will never happen again", "Volatility is zero"],
+      answer: 1, explain: "Under a bell curve a 6σ day is absurdly rare, yet real markets produce such days. That's evidence of fat tails." },
+    { part: 1, q: "If a stock's yearly log return is normally distributed, its price in a year is…",
+      options: ["Lognormal: always positive and skewed to the right", "Normal: it can go negative", "Uniform", "Exactly the same as today"],
+      answer: 0, explain: "The price is P₀ × eʳ. e to a normal power is lognormal." },
+    { part: 1, q: "Monthly returns have σ = 4%. With 64 months of data, what's the standard error of the average monthly return?",
+      options: ["4%", "0.0625%", "0.5%", "1%"],
+      answer: 2, explain: "σ ÷ √n = 4% ÷ 8 = 0.5%." },
+    { part: 1, q: "You want to halve the standard error of an estimated average. How much more data do you need?",
+      options: ["Twice as much", "Four times as much", "Half as much", "√2 times as much"],
+      answer: 1, explain: "Standard error is σ ÷ √n. To halve it, √n must double, so n must quadruple." },
+    { part: 1, q: "Two assets have covariance 0.006 and volatilities 20% and 15%. What is their correlation?",
+      options: ["0.2", "0.006", "0.5", "0.03"],
+      answer: 0, explain: "ρ = 0.006 ÷ (0.20 × 0.15) = 0.006 ÷ 0.03 = 0.2." },
+    { part: 1, q: "Stocks of companies with big marketing budgets have higher returns. What's the best conclusion?",
+      options: ["Raising marketing spend will raise any company's returns", "The two are correlated, but something else (like company size or success) might drive both", "Marketing causes stock returns", "The correlation must be a calculation error"],
+      answer: 1, explain: "Correlation isn't causation. Successful companies may both spend more on marketing and have strong returns." },
+    { part: 1, q: "The 1st percentile of a portfolio's daily P&L is −₹50 lakh. What does that mean?",
+      options: ["The worst day ever was −₹50 lakh", "The average loss is ₹50 lakh", "On about 1% of days, the loss was worse than ₹50 lakh", "The portfolio loses ₹50 lakh on 99% of days"],
+      answer: 2, explain: "1% of days fall below the 1st percentile. This is the 99% one-day VaR from the data." },
+
+    /* ===== Part 3: Linear algebra ===== */
+    { part: 2, q: "What is 2 × [3, −1] − [1, 4]?",
+      options: ["[5, −6]", "[7, 2]", "[5, 2]", "[6, −2]"],
+      answer: 0, explain: "2 × [3, −1] = [6, −2]. Subtract [1, 4]: [5, −6]." },
+    { part: 2, q: "Weights [0.5, 0.25, 0.25] and returns [8%, −4%, 12%]. What is the portfolio return?",
+      options: ["16%", "5%", "6%", "4%"],
+      answer: 2, explain: "0.5 × 8 + 0.25 × (−4) + 0.25 × 12 = 4 − 1 + 3 = 6%." },
+    { part: 2, q: "[1, 2] · [2, −1] = 0. What does that tell you about the two vectors?",
+      options: ["They are the same", "They are orthogonal (at right angles)", "One is zero", "They have the same length"],
+      answer: 1, explain: "A zero dot product means the vectors are at right angles." },
+    { part: 2, q: "A daily returns table has 500 rows (days) and 20 columns (stocks). R is this matrix and w holds 20 weights. What is R × w?",
+      options: ["A 20 × 20 matrix", "One number", "20 numbers: each stock's average", "500 numbers: the portfolio's return on each day"],
+      answer: 3, explain: "(500 × 20) × (20 × 1) = 500 × 1. Each row (day) dotted with the weights gives that day's portfolio return." },
+    { part: 2, q: "What is the shape of (4 × 3) × (3 × 3) × (3 × 1)?",
+      options: ["4 × 1", "3 × 3", "4 × 3", "1 × 4"],
+      answer: 0, explain: "(4 × 3)(3 × 3) = 4 × 3, then (4 × 3)(3 × 1) = 4 × 1." },
+    { part: 2, q: "What is [1 2; 3 4] × [0 1; 1 0]?",
+      options: ["[3 4; 1 2]", "[2 1; 4 3]", "[0 2; 3 0]", "[1 2; 3 4]"],
+      answer: 1, explain: "Row 1: [1·0 + 2·1, 1·1 + 2·0] = [2, 1]. Row 2: [3·0 + 4·1, 3·1 + 4·0] = [4, 3]. Multiplying on the right by this matrix swaps the columns." },
+    { part: 2, q: "What is the transpose of [1 2 3; 4 5 6]?",
+      options: ["[6 5 4; 3 2 1]", "[1 2 3; 4 5 6]", "[1 4; 2 5; 3 6]", "[3 2 1; 6 5 4]"],
+      answer: 2, explain: "Rows become columns: the 2 × 3 matrix becomes 3 × 2." },
+    { part: 2, q: "Two assets: σ₁ = 30%, σ₂ = 10%, ρ = −0.5. Which is the covariance matrix?",
+      options: ["[0.09 −0.015; −0.015 0.01]", "[0.3 −0.5; −0.5 0.1]", "[0.09 0.015; −0.015 0.01]", "[1 −0.5; −0.5 1]"],
+      answer: 0, explain: "Diagonal: variances 0.09 and 0.01. Off-diagonal: ρσ₁σ₂ = −0.5 × 0.3 × 0.1 = −0.015, the same on both sides (symmetric). The last option is the correlation matrix." },
+    { part: 2, q: "Using that covariance matrix with weights [0.5, 0.5], what is the portfolio's volatility?",
+      options: ["20%", "About 13.2%", "About 17.5%", "10%"],
+      answer: 1, explain: "wᵀΣw = 0.25 × 0.09 + 0.25 × 0.01 + 2 × 0.25 × (−0.015) = 0.0225 + 0.0025 − 0.0075 = 0.0175. √0.0175 ≈ 13.2%." },
+    { part: 2, q: "Why is a covariance matrix always symmetric?",
+      options: ["Because all its entries are positive", "Because variances are on the diagonal", "Because it's always the identity matrix", "Because cov(A, B) = cov(B, A)"],
+      answer: 3, explain: "The entry in row i, column j equals the one in row j, column i." },
+    { part: 2, q: "What is the inverse of [2 0; 0 4]?",
+      options: ["[0.5 0; 0 0.25]", "[−2 0; 0 −4]", "[4 0; 0 2]", "It has no inverse"],
+      answer: 0, explain: "Determinant = 8. Using 1 ÷ det × [d −b; −c a] = (1/8) × [4 0; 0 2] = [0.5 0; 0 0.25]. For a diagonal matrix, just invert each diagonal entry." },
+    { part: 2, q: "A stock (₹100 today) pays ₹130 or ₹70 next year. A bond (₹100 today) pays ₹110 in both states. Which holdings copy a payoff of ₹60 (up) and ₹0 (down)?",
+      options: ["1 share and no bonds", "0.5 shares and 0.5 bonds", "1 share and −0.636 bonds", "2 shares and 1 bond"],
+      answer: 2, explain: "Solve 130x₁ + 110x₂ = 60 and 70x₁ + 110x₂ = 0. Subtracting: 60x₁ = 60, so x₁ = 1. Then x₂ = −70 ÷ 110 ≈ −0.636 (borrowing)." },
+
+    /* ===== Part 4: Calculus ===== */
+    { part: 3, q: "What is the derivative of f(x) = 2x⁴ − 3x + 5?",
+      options: ["8x³ − 3 + 5", "8x³ − 3", "2x³ − 3", "8x⁴ − 3"],
+      answer: 1, explain: "Power rule on each term: 8x³ − 3. The constant disappears." },
+    { part: 3, q: "What is the derivative of V(r) = 100 e^{−2r} with respect to r?",
+      options: ["−200 e^{−2r}", "100 e^{−2r}", "−2 e^{−2r}", "200 e^{−2r}"],
+      answer: 0, explain: "Chain rule: 100 × (−2) × e^{−2r}. The negative sign says value falls as the rate rises." },
+    { part: 3, q: "What is the slope of f(x) = ln x at x = 0.5?",
+      options: ["0.5", "ln 0.5", "−2", "2"],
+      answer: 3, explain: "f′(x) = 1/x = 1 ÷ 0.5 = 2." },
+    { part: 3, q: "An option's value V depends on the stock price S. ∂V/∂S = 0.4 and the stock rises ₹5. Roughly how much does the option gain?",
+      options: ["₹0.40", "₹5.40", "₹2", "₹12.50"],
+      answer: 2, explain: "ΔV ≈ 0.4 × ₹5 = ₹2." },
+    { part: 3, q: "A bond worth ₹1,000 has modified duration 5 and positive convexity. Yields rise by 2 percentage points. Roughly what is the new price?",
+      options: ["Slightly above ₹900, because convexity reduces the loss", "Exactly ₹900", "Slightly below ₹900", "About ₹1,100"],
+      answer: 0, explain: "Duration alone predicts −5 × 2% = −10%, giving ₹900. Positive convexity means the true price is a bit higher than the tangent-line estimate." },
+    { part: 3, q: "f(x) = −x² + 8x. Where is its maximum?",
+      options: ["x = 8", "x = 0", "x = −4", "x = 4"],
+      answer: 3, explain: "f′(x) = −2x + 8 = 0 gives x = 4. f″ = −2 < 0 confirms a maximum." },
+    { part: 3, q: "What does a negative second derivative tell you about a curve?",
+      options: ["It's decreasing", "It's concave: bending downwards", "It's convex: bending upwards", "It's a straight line"],
+      answer: 1, explain: "f″ < 0 means the slope is decreasing, so the curve bends downwards. (The curve itself might still be rising.)" },
+    { part: 3, q: "Which Greek is a second derivative?",
+      options: ["Vega", "Delta", "Gamma", "Theta"],
+      answer: 2, explain: "Gamma = ∂²V/∂S², how fast delta changes as the stock moves." },
+    { part: 3, q: "What does ∫₋₁¹ φ(z) dz equal, where φ is the standard normal density?",
+      options: ["About 68%", "About 95%", "1", "0"],
+      answer: 0, explain: "The area under the bell curve within ±1σ is about 68.3%." },
+    { part: 3, q: "To estimate f′(x) numerically, which is usually most accurate?",
+      options: ["[f(x + 1) − f(x)] ÷ 1", "[f(x + h) − f(x − h)] ÷ 2h with h around 10⁻⁵", "[f(x + h) − f(x)] ÷ h with h = 10⁻¹⁵", "f(x) ÷ x"],
+      answer: 1, explain: "Central differences are more accurate than one-sided ones, and an extremely small h causes rounding errors." },
+
+    /* ===== Part 5: Putting it together ===== */
+    { part: 4, q: "A stock goes to ₹130 or ₹80 with equal probability. A call option with strike ₹100 pays max(S − 100, 0). What is its expected payoff, and what is the standard deviation of that payoff?",
+      options: ["₹15 and ₹15", "₹30 and ₹0", "₹15 and ₹30", "₹5 and ₹25"],
+      answer: 0, explain: "Payoffs: ₹30 or ₹0, each with probability 0.5. E = ₹15. Both outcomes are ₹15 from the mean, so SD = ₹15." },
+    { part: 4, q: "Two stocks each have 25% volatility. As their correlation falls from +1 to 0, what happens to the volatility of a 50/50 portfolio?",
+      options: ["It stays at 25%", "It falls from 25% to about 17.7%", "It rises to 50%", "It falls to 0%"],
+      answer: 1, explain: "wᵀΣw with ρ = 0: 0.25 × 0.0625 × 2 = 0.03125, √ ≈ 17.7%. With ρ = 1 it's 25%. Lower correlation, lower risk." },
+    { part: 4, q: "What does this print?<pre class=\"code\">import numpy as np\nw = np.array([0.5, 0.5])\nS = np.array([[0.04, 0.0], [0.0, 0.04]])\nprint(round(float(np.sqrt(w @ S @ w)), 4))</pre>",
+      options: ["0.2", "0.04", "0.02", "0.1414"],
+      answer: 3, explain: "Two uncorrelated assets with 20% volatility. wᵀΣw = 0.25 × 0.04 + 0.25 × 0.04 = 0.02, and √0.02 ≈ 0.1414." },
+    { part: 4, q: "A fund's yearly excess return has a mean of 3% and a standard deviation of 12%. Roughly how many years of data are needed for the average to be 2 standard errors above zero?",
+      options: ["4 years", "8 years", "64 years", "16 years"],
+      answer: 2, explain: "We need 3% ≥ 2 × 12% ÷ √n, so √n ≥ 8 and n ≥ 64. Telling skill from luck takes a very long time." }
+  ];
+
+  pyBox("pad", { code: String.raw`
+import numpy as np
+# Change these lines to work out whatever you need
+w = np.array([0.5, 0.5])
+print(w @ np.array([0.08, 0.12]))
+` });
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

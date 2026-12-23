@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 6 Practice Lab: Statistics &amp; Distributions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body class="lab" data-lab="t06">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 6 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · Topic 6 · Practice Lab</span>
+  <h1>Practice Lab: Statistics &amp; Distributions</h1>
+  <p class="lead">15 extra hands-on activities for Topic 6. Read correlations and shapes by eye, find a simple Value at Risk, catch a fat-finger typo, and discover why proving a fund manager's skill takes decades. All data here is simulated.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Which statistic answers it?</a></li>
+      <li><a href="#a2">Guess the correlation</a></li>
+      <li><a href="#a3">Spot the shape</a></li>
+      <li><a href="#a4">The fat-finger typo</a></li>
+      <li><a href="#a5">Check the 68–95–99.7 rule</a></li>
+      <li><a href="#a6">z-score drill</a></li>
+      <li><a href="#a7">Find a simple Value at Risk</a></li>
+      <li><a href="#a8">Why prices are lognormal</a></li>
+      <li><a href="#a9">How long to prove skill?</a></li>
+      <li><a href="#a10">Mean vs volatility: which is easier to estimate?</a></li>
+      <li><a href="#a11">Correlation or causation?</a></li>
+      <li><a href="#a12">Correlation and diversification</a></li>
+      <li><a href="#a13">Why n − 1?</a></li>
+      <li><a href="#a14">Always plot your data</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Which statistic answers it?</h2>
+    <p>Each question about data has a statistic that answers it best.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Pick the statistic</span><strong id="ws-score">0 / 0</strong></div>
+      <div id="ws"></div>
+      <div class="btn-row"><button class="ghost" id="ws-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Typical value → median (if there are outliers) or mean. Spread → standard deviation. "How bad on a bad day" → a low percentile. "Do they move together" → correlation.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Guess the correlation</h2>
+    <p>Each dot is one day's returns for two stocks. Estimate the correlation from the shape of the cloud.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Round <strong id="gc-round">1</strong> / 8</span><span>Score: <strong id="gc-score">0</strong></span></div>
+      <div id="gc-chart"></div>
+      <div class="btn-row" id="gc-btns"></div>
+      <div class="result" id="gc-msg"></div>
+    </div>
+    <p class="takeaway">Below about ±0.3, a correlation is very hard to see by eye. Yet a correlation of 0.3 still matters a lot for a portfolio's risk.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. Spot the shape</h2>
+    <p>Here's a histogram of 5,000 simulated returns. What kind of distribution is it?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Round <strong id="sh-round">1</strong> / 6</span><span>Score: <strong id="sh-score">0</strong></span></div>
+      <div class="bars" id="sh-bars"></div>
+      <div class="axis-labels"><span>Losses</span><span>0</span><span>Gains</span></div>
+      <div class="btn-row" id="sh-btns"></div>
+      <div class="result" id="sh-msg"></div>
+    </div>
+    <p class="takeaway">Fat tails are the hardest to spot: the middle looks like a bell, but taller and narrower, and a few bars appear far out at the edges.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. The fat-finger typo</h2>
+    <p>20 daily returns. One day, someone typed the return with a misplaced decimal point. Make the typo bigger and see which statistics break.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Day 7 was really +1.2%, but it was typed as: <strong id="ff-v"></strong></div>
+      <input type="range" id="ff" min="0" max="3" step="1" value="0">
+      <div class="cells" id="ff-cells"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Statistic</th><th class="num">Correct data</th><th class="num">With the typo</th></tr></thead>
+        <tbody id="ff-body"></tbody>
+      </table></div>
+      <div class="result" id="ff-msg"></div>
+    </div>
+    <p class="takeaway">One bad value can wreck the mean and standard deviation, while the median and IQR barely notice. Cleaning data is a big part of a quant's job.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. Check the 68–95–99.7 rule</h2>
+    <p>Simulate 10,000 days from a bell curve and from a fat-tailed market with the same volatility. Count how many land within 1, 2, 3 and 4 standard deviations.</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="r6-go">🎲 Simulate 10,000 days of each</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Within…</th><th class="num">Rule</th><th class="num">Bell-curve market</th><th class="num">Fat-tailed market</th></tr></thead>
+        <tbody id="r6-body"></tbody>
+      </table></div>
+      <div class="result" id="r6-msg"></div>
+    </div>
+    <p class="takeaway">The rule is only as good as the bell-curve assumption. In a fat-tailed market, "4σ" days that should happen once every 60 years can happen every few months.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. z-score drill</h2>
+    <p>Work out the z-score, then use the 68–95–99.7 rule to pick the probability.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Question <strong id="zd-round">1</strong> / 8</span><span>Score: <strong id="zd-score">0</strong></span></div>
+      <div class="big-q" id="zd-q" style="margin-top:10px"></div>
+      <div class="btn-row" id="zd-btns"></div>
+      <div class="result" id="zd-msg"></div>
+    </div>
+    <p class="takeaway">Useful facts: P(Z &lt; −1) ≈ 16%, P(Z &lt; −2) ≈ 2.5%, P(Z &lt; −3) ≈ 0.15%. They come from splitting the 32%, 5% and 0.3% outside the range equally between the two tails.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. Find a simple Value at Risk</h2>
+    <p>Here are 1,000 simulated days of profit and loss for a ₹1 crore portfolio. Move the slider to choose a percentile. The bars to its left turn red.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Percentile: <strong id="vr-p-v"></strong></div>
+      <input type="range" id="vr-p" min="1" max="50" step="1" value="5">
+      <div class="bars" id="vr-bars"></div>
+      <div class="axis-labels"><span id="vr-lo"></span><span>₹0</span><span id="vr-hi"></span></div>
+      <div class="btn-row"><button class="ghost" id="vr-new">New 1,000 days</button></div>
+      <div class="out">
+        <div class="stat"><div class="k">Percentile value (from the data)</div><div class="v" id="vr-hist"></div></div>
+        <div class="stat"><div class="k">Same percentile if we assume a bell curve</div><div class="v" id="vr-norm"></div></div>
+        <div class="stat"><div class="k">Worst day</div><div class="v neg" id="vr-worst"></div></div>
+      </div>
+      <div class="result" id="vr-msg"></div>
+    </div>
+    <p class="takeaway">These days are fat-tailed. At the 5th percentile, the two methods roughly agree. Push to the 1st percentile and the bell curve underestimates the loss. That's why risk managers distrust normal-based VaR far out in the tail.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Why prices are lognormal</h2>
+    <p>A ₹100 stock with normally distributed log returns and 8% expected return per year. Simulate 5,000 possible prices after a number of years.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Volatility: <strong id="ln-s-v"></strong> a year</div>
+      <input type="range" id="ln-s" min="5" max="80" step="5" value="30">
+      <div style="margin-top:10px;font-size:15px">Years: <strong id="ln-t-v"></strong></div>
+      <input type="range" id="ln-t" min="1" max="20" step="1" value="5">
+      <div class="bars" id="ln-bars"></div>
+      <div class="axis-labels"><span>₹0</span><span id="ln-mid"></span><span id="ln-hi"></span></div>
+      <div class="out">
+        <div class="stat"><div class="k">Lowest price</div><div class="v" id="ln-min"></div></div>
+        <div class="stat"><div class="k">Median price</div><div class="v" id="ln-med"></div></div>
+        <div class="stat"><div class="k">Mean price</div><div class="v" id="ln-mean"></div></div>
+      </div>
+      <div class="result" id="ln-msg"></div>
+    </div>
+    <p class="takeaway">Prices bunch up near zero but have a long right tail, and none go negative. The mean is pulled above the median by the few huge winners, just like the café billionaire.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. How long to prove skill?</h2>
+    <p>A fund manager really does beat the market, by a fixed amount each year on average. But their yearly results are noisy. How many years of data do you need before the skill clearly shows?</p>
+    <div class="card widget">
+      <div style="font-size:15px">True extra return (skill): <strong id="sk-a-v"></strong> a year</div>
+      <input type="range" id="sk-a" min="0.5" max="10" step="0.5" value="2">
+      <div style="margin-top:10px;font-size:15px">Year-to-year noise in their extra return (SD): <strong id="sk-s-v"></strong></div>
+      <input type="range" id="sk-s" min="2" max="20" step="1" value="8">
+      <div id="sk-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Measured average so far (one simulated career) <span class="sw" style="background:var(--accent-2)"></span>±2 standard errors <span class="sw" style="background:var(--warn)"></span>True skill</div>
+      <div class="btn-row"><button class="primary" id="sk-new">🎲 Another career</button></div>
+      <div class="out">
+        <div class="stat"><div class="k">Years needed (2 standard errors)</div><div class="v" id="sk-n"></div></div>
+      </div>
+      <div class="result" id="sk-msg"></div>
+    </div>
+    <p class="takeaway">For skill to be 2 standard errors above zero, you need n ≥ (2σ ÷ skill)² years. With 2% skill and 8% noise, that's 64 years: longer than most careers. Most track records simply can't tell skill from luck.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Mean vs volatility: which is easier to estimate?</h2>
+    <p>A stock's true daily returns have a mean of 0.04% (about 10% a year) and a volatility of 1.25% (about 20% a year). Estimate both from more and more days of data.</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="mv-new">🎲 Simulate 10 years of days</button></div>
+      <div class="two-col">
+        <div><h4>Estimated yearly mean</h4><div id="mv-m"></div></div>
+        <div><h4>Estimated yearly volatility</h4><div id="mv-s"></div></div>
+      </div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Estimate using the first N days <span class="sw" style="background:var(--warn)"></span>True value · from 20 days to 2,520 days</div>
+      <div class="result" id="mv-msg"></div>
+    </div>
+    <p class="takeaway">Volatility settles quickly. The mean barely settles even after 10 years. This is why quants trust risk estimates far more than return forecasts.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Correlation or causation?</h2>
+    <p>Each headline reports a real-looking correlation. Is the claimed cause believable, or is something else going on?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Judge each claim</span><strong id="cc-score">0 / 0</strong></div>
+      <div id="cc"></div>
+      <div class="btn-row"><button class="ghost" id="cc-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Always ask: could a third factor drive both? Could the cause run the other way? Did someone search through thousands of variables until one correlated by chance?</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. Correlation and diversification</h2>
+    <p>Two stocks, each with 20% volatility, held 50/50. How risky is the mix? It depends entirely on their correlation.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Correlation: <strong id="dv-r-v"></strong></div>
+      <input type="range" id="dv-r" min="-100" max="100" step="5" value="30">
+      <div id="dv-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Each stock's volatility</div><div class="v">20.0%</div></div>
+        <div class="stat"><div class="k">50/50 portfolio volatility</div><div class="v" id="dv-vol"></div></div>
+        <div class="stat"><div class="k">Risk removed by mixing</div><div class="v pos" id="dv-cut"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">The formula is σ<sub>p</sub> = √(w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂). With ρ = 1 there's no benefit at all. With ρ = −1 the risk can vanish completely. You'll write this with matrices in Topic 7.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. Why n − 1?</h2>
+    <p>The true variance is 1. Take thousands of small samples, estimate the variance of each by dividing by n and by n − 1, and average the estimates.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Sample size n: <strong id="bc-n-v"></strong></div>
+      <input type="range" id="bc-n" min="2" max="30" step="1" value="3">
+      <div class="btn-row"><button class="primary" id="bc-go">Take 20,000 samples</button></div>
+      <div class="out">
+        <div class="stat"><div class="k">True variance</div><div class="v">1.000</div></div>
+        <div class="stat"><div class="k">Average estimate ÷ n</div><div class="v" id="bc-n1"></div></div>
+        <div class="stat"><div class="k">Average estimate ÷ (n − 1)</div><div class="v" id="bc-n2"></div></div>
+      </div>
+      <div class="result" id="bc-msg"></div>
+    </div>
+    <p class="takeaway">Dividing by n is biased low by exactly (n − 1) ÷ n. With n = 2 it's off by half; with n = 250 it hardly matters. That's why NumPy's default (<code>ddof=0</code>) is fine for big data but wrong for small samples.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Always plot your data</h2>
+    <p>These four datasets have almost the same correlation. Flip through them.</p>
+    <div class="card widget">
+      <div class="btn-row" id="an-btns" style="margin-top:0">
+        <button class="ghost" data-k="0">Dataset 1</button><button class="ghost" data-k="1">Dataset 2</button><button class="ghost" data-k="2">Dataset 3</button><button class="ghost" data-k="3">Dataset 4</button>
+      </div>
+      <div id="an-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Correlation</div><div class="v" id="an-r"></div></div>
+        <div class="stat"><div class="k">Mean of y</div><div class="v" id="an-m"></div></div>
+      </div>
+      <div class="result" id="an-msg"></div>
+    </div>
+    <p class="takeaway">A statistician named Francis Anscombe made this point in 1973 with four datasets like these. Summary statistics can hide curves, outliers and clusters. Look at the picture first.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="06-statistics-and-distributions.html"><div class="k">← Back to lesson</div><div class="t">Statistics &amp; Distributions</div></a>
+    <a class="nav-card next" href="06-statistics-and-distributions.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 6 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const sgn = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const quantile = (a, q) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+  const corr = (xs, ys) => { const mx = avg(xs), my = avg(ys); let c = 0, a = 0, b = 0; xs.forEach((x, i) => { c += (x - mx) * (ys[i] - my); a += (x - mx) ** 2; b += (ys[i] - my) ** 2; }); return c / Math.sqrt(a * b); };
+  // Student-t draw with 3 degrees of freedom, scaled to unit variance: a simple fat-tailed shock
+  const tdraw = () => { const z = gauss(); let c = 0; for (let i = 0; i < 3; i++) c += gauss() ** 2; return z / Math.sqrt(c / 3) / Math.sqrt(3); };
+  function hist(vals, lo, hi, bins, colorFn) {
+    const cnt = Array(bins).fill(0);
+    vals.forEach(v => { const i = Math.floor((v - lo) / (hi - lo) * bins); if (i >= 0 && i < bins) cnt[i]++; else cnt[i < 0 ? 0 : bins - 1]++; });
+    const mx = Math.max(...cnt, 1);
+    return cnt.map((c, i) => `<div class="bar" style="height:${c / mx * 100}%;background:${colorFn ? colorFn(i, lo + (i + 0.5) * (hi - lo) / bins) : "var(--accent)"}" title="${c}"></div>`).join("");
+  }
+  const scatter = (pts, xr, yr, opts = {}) => xyChart({ points: pts.map(([x, y]) => ({ x, y, color: "color-mix(in srgb, var(--accent) 70%, transparent)", label: "" })), xr, yr, ticks: 4, xfmt: opts.xfmt || (v => sgn(v, 0)), yfmt: opts.yfmt || (v => sgn(v, 0)), xlabel: opts.xlabel || "", ylabel: opts.ylabel || "", h: 300 }).replace(/r="6"/g, 'r="3.5"').replace(/r="14"/g, 'r="0"');
+
+  /* ---------- 1. Which statistic ---------- */
+  $("ws-reset").onclick = classifier("ws", "ws-score", [
+    ["What does a typical employee at a company earn, when the CEO earns 500× more?", "med", "The CEO is an outlier that would drag the mean. The median gives a typical salary."],
+    ["How bumpy has this fund's monthly return been?", "sd", "Spread around the average is measured by the standard deviation."],
+    ["How much might we lose on a bad day, one that comes about once a month?", "pc", "About 1 in 20 trading days: the 5th percentile of daily profit and loss."],
+    ["Does gold tend to rise when the Nifty falls?", "co", "How two series move together is measured by correlation."],
+    ["What's the average daily trading volume, to estimate yearly commissions?", "mean", "For totals you need the mean: total = mean × number of days. The median would get the total wrong."],
+    ["What's the typical price of a house in a city with a few mega-mansions?", "med", "A handful of extreme prices would distort the mean."],
+    ["Would adding this stock to my portfolio reduce risk?", "co", "Low or negative correlation with what you already hold is what reduces risk."],
+    ["How much do this strategy's results vary from year to year?", "sd", "That's the spread of yearly results: their standard deviation."]
+  ], [["mean", "Mean"], ["med", "Median"], ["sd", "Std dev"], ["pc", "Percentile"], ["co", "Correlation"]]);
+
+  /* ---------- 2. Guess the correlation ---------- */
+  const GC_OPTS = [-0.9, -0.5, 0, 0.3, 0.6, 0.9];
+  let gc = { round: 0, score: 0 };
+  function gcNext() {
+    if (gc.round >= 8) { $("gc-chart").innerHTML = ""; $("gc-msg").innerHTML = `🏁 Finished: <strong>${gc.score} / 8</strong>.`; $("gc-btns").innerHTML = `<button class="primary" id="gc-again">Play again</button>`; $("gc-again").onclick = () => { gc = { round: 0, score: 0 }; $("gc-score").textContent = 0; gcNext(); }; return; }
+    const r = GC_OPTS[Math.floor(Math.random() * GC_OPTS.length)];
+    gc.round++; $("gc-round").textContent = gc.round; $("gc-msg").innerHTML = "";
+    const pts = Array.from({ length: 150 }, () => { const a = gauss(), b = gauss(); return [a, r * a + Math.sqrt(1 - r * r) * b]; });
+    const clip = v => Math.max(-3.5, Math.min(3.5, v));
+    $("gc-chart").innerHTML = scatter(pts.map(([x, y]) => [clip(x), clip(y)]), [-3.5, 3.5], [-3.5, 3.5], { xlabel: "Stock A", ylabel: "Stock B" });
+    const est = corr(pts.map(p => p[0]), pts.map(p => p[1]));
+    $("gc-btns").innerHTML = GC_OPTS.map(o => `<button class="ghost" data-o="${o}">${sgn(o, 1)}</button>`).join("");
+    $("gc-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const ok = +b.dataset.o === r;
+      $("gc-btns").querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.o === r) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong"); else gc.score++;
+      $("gc-score").textContent = gc.score;
+      $("gc-msg").innerHTML = (ok ? "✅ Correct. " : "❌ ") + `The true correlation was ${sgn(r, 1)} (this sample measured ${sgn(est, 2)}). <button class="primary" id="gc-next" style="margin-left:8px">Next →</button>`;
+      $("gc-next").onclick = gcNext;
+    });
+  }
+  gcNext();
+
+  /* ---------- 3. Spot the shape ---------- */
+  const SHAPES = {
+    norm: { name: "Bell curve", gen: gauss, why: "Symmetric, with thin tails that fade quickly." },
+    rskew: { name: "Skewed right", gen: () => Math.exp(0.6 * gauss()) - 1.2, why: "Most values bunch on the left, with a long tail of big gains on the right (like a lottery or a lognormal price)." },
+    lskew: { name: "Skewed left", gen: () => 1.2 - Math.exp(0.6 * gauss()), why: "Mostly small gains, with a long tail of big losses on the left (like selling insurance)." },
+    fat: { name: "Fat tails", gen: () => tdraw() * 1.2, why: "A tall, narrow middle with a few extreme values far out on both sides." },
+    unif: { name: "Flat (uniform)", gen: () => Math.random() * 4 - 2, why: "Every value in the range is equally likely, with no peak at all." }
+  };
+  let sh = { round: 0, score: 0 };
+  function shNext() {
+    if (sh.round >= 6) { $("sh-bars").innerHTML = ""; $("sh-msg").innerHTML = `🏁 Finished: <strong>${sh.score} / 6</strong>.`; $("sh-btns").innerHTML = `<button class="primary" id="sh-again">Play again</button>`; $("sh-again").onclick = () => { sh = { round: 0, score: 0 }; $("sh-score").textContent = 0; shNext(); }; return; }
+    const keys = Object.keys(SHAPES), key = keys[Math.floor(Math.random() * keys.length)];
+    sh.round++; $("sh-round").textContent = sh.round; $("sh-msg").innerHTML = "";
+    $("sh-bars").innerHTML = hist(Array.from({ length: 5000 }, SHAPES[key].gen), -4, 4, 50);
+    $("sh-btns").innerHTML = keys.map(k => `<button class="ghost" data-k="${k}">${SHAPES[k].name}</button>`).join("");
+    $("sh-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const ok = b.dataset.k === key;
+      $("sh-btns").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.k === key) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong"); else sh.score++;
+      $("sh-score").textContent = sh.score;
+      $("sh-msg").innerHTML = (ok ? "✅ " : "❌ ") + `<strong>${SHAPES[key].name}.</strong> ${SHAPES[key].why} <button class="primary" id="sh-next" style="margin-left:8px">Next →</button>`;
+      $("sh-next").onclick = shNext;
+    });
+  }
+  shNext();
+
+  /* ---------- 4. Fat-finger typo ---------- */
+  const FF = [0.8, -0.5, 1.1, 0.3, -1.4, 0.6, 1.2, -0.2, 0.9, -0.7, 0.4, -1.1, 0.2, 1.5, -0.3, 0.7, -0.9, 0.1, 1.0, -0.6];
+  const FF_TYPO = [1.2, 12, 120, 1200];
+  function ffUpdate() {
+    const t = FF_TYPO[+$("ff").value], bad = FF.map((x, i) => i === 6 ? t : x);
+    $("ff-v").textContent = "+" + t + "%";
+    $("ff-cells").innerHTML = bad.map((x, i) => `<div class="cell${i === 6 && t !== 1.2 ? " on" : ""}"><small>Day ${i + 1}</small>${sgn(x, 1)}</div>`).join("");
+    const rows = [["Mean", avg], ["Median", median], ["Standard deviation", stdev], ["IQR (75th − 25th percentile)", a => quantile(a, 0.75) - quantile(a, 0.25)]];
+    $("ff-body").innerHTML = rows.map(([n, f]) => { const a = f(FF), b = f(bad), off = Math.abs(b - a) > 0.05; return `<tr${off ? ' class="hl"' : ""}><td>${n}</td><td class="num">${sgn(a, 2)}%</td><td class="num">${sgn(b, 2)}%${off ? " ⚠️" : ""}</td></tr>`; }).join("");
+    $("ff-msg").innerHTML = t === 1.2 ? "No typo yet. Drag the slider." : `With +${t}% instead of +1.2%, the mean jumps from ${sgn(avg(FF), 2)}% to ${sgn(avg(bad), 2)}% and the standard deviation from ${sgn(stdev(FF), 2)}% to ${sgn(stdev(bad), 2)}%. The median and IQR barely move.`;
+  }
+  $("ff").addEventListener("input", ffUpdate);
+  ffUpdate();
+
+  /* ---------- 5. 68–95–99.7 ---------- */
+  function r6Run() {
+    const n = Array.from({ length: 10000 }, gauss), f = Array.from({ length: 10000 }, tdraw);
+    const sn = stdev(n), sf = stdev(f), mn = avg(n), mf = avg(f);
+    const share = (a, m, s, k) => a.filter(x => Math.abs(x - m) <= k * s).length / a.length;
+    const rule = ["68.3%", "95.4%", "99.73%", "99.994%"];
+    $("r6-body").innerHTML = [1, 2, 3, 4].map(k => `<tr><td>±${k}σ</td><td class="num">${rule[k - 1]}</td><td class="num">${vpct(share(n, mn, sn, k), 2)}</td><td class="num">${vpct(share(f, mf, sf, k), 2)}</td></tr>`).join("")
+      + `<tr class="hl"><td><strong>Days beyond 4σ</strong></td><td class="num">~0.6</td><td class="num">${n.filter(x => Math.abs(x - mn) > 4 * sn).length}</td><td class="num">${f.filter(x => Math.abs(x - mf) > 4 * sf).length}</td></tr>`;
+    $("r6-msg").innerHTML = `The bell-curve market follows the rule closely. The fat-tailed market has <em>more</em> days near the middle (inside 1σ) and many more beyond 3σ and 4σ.`;
+  }
+  $("r6-go").onclick = r6Run;
+  r6Run();
+
+  /* ---------- 6. z-score drill ---------- */
+  const ZD_P = { "-3": "0.15%", "-2": "2.5%", "-1": "16%", "0": "50%", "1": "84%", "2": "97.5%", "3": "99.85%" };
+  let zd = { round: 0, score: 0 };
+  function zdNext() {
+    if (zd.round >= 8) { $("zd-q").innerHTML = `🏁 Finished: <strong>${zd.score} / 8</strong>.`; $("zd-btns").innerHTML = `<button class="primary" id="zd-again">Play again</button>`; $("zd-again").onclick = () => { zd = { round: 0, score: 0 }; $("zd-score").textContent = 0; zdNext(); }; $("zd-msg").innerHTML = ""; return; }
+    const z = [-3, -2, -1, 1, 2][Math.floor(Math.random() * 5)], mu = [0, 5, 8, 10, 12][Math.floor(Math.random() * 5)], s = [5, 10, 15, 20][Math.floor(Math.random() * 4)], x = mu + z * s;
+    const below = Math.random() < 0.5;
+    const ans = below ? ZD_P[z] : ZD_P[-z];
+    zd.round++; $("zd-round").textContent = zd.round; $("zd-msg").innerHTML = "";
+    $("zd-q").innerHTML = `Yearly returns are normal with mean ${mu}% and σ = ${s}%. What's the chance of a return ${below ? "below" : "above"} ${sgn(x, 0)}%?`;
+    const opts = shuffle(["0.15%", "2.5%", "16%", "50%", "84%", "97.5%"].filter(o => o !== ans).slice(0, 3).concat(ans));
+    $("zd-btns").innerHTML = opts.map(o => `<button class="ghost" data-o="${o}">${o}</button>`).join("");
+    $("zd-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === ans;
+      $("zd-btns").querySelectorAll("button").forEach(xb => { xb.disabled = true; if (xb.dataset.o === ans) xb.classList.add("right"); });
+      if (!ok) b.classList.add("wrong"); else zd.score++;
+      $("zd-score").textContent = zd.score;
+      $("zd-msg").innerHTML = (ok ? "✅ " : "❌ ") + `z = (${sgn(x, 0)} − ${mu}) ÷ ${s} = ${sgn(z, 0)}. P(Z ${below ? "<" : ">"} ${sgn(z, 0)}) ≈ <strong>${ans}</strong>. <button class="primary" id="zd-next" style="margin-left:8px">Next →</button>`;
+      $("zd-next").onclick = zdNext;
+    });
+  }
+  zdNext();
+
+  /* ---------- 7. Simple VaR ---------- */
+  let vrPL;
+  const L = n => (n < 0 ? "−" : "") + "₹" + (Math.abs(n) / 1e5).toFixed(1) + "L";
+  function vrDraw() { vrPL = Array.from({ length: 1000 }, () => 1e7 * (0.0004 + 0.012 * tdraw())); vrUpdate(); }
+  function vrUpdate() {
+    const p = +$("vr-p").value / 100, lo = -6e5, hi = 6e5, cut = quantile(vrPL, p);
+    // inverse normal CDF by bisection, for the bell-curve comparison
+    let a = -6, b = 6; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (normCdf(m) < p) a = m; else b = m; }
+    const normCut = avg(vrPL) + a * stdev(vrPL);
+    $("vr-p-v").textContent = (p * 100).toFixed(0) + "th";
+    $("vr-bars").innerHTML = hist(vrPL, lo, hi, 48, (i, mid) => mid < cut ? "var(--bad)" : "var(--accent)");
+    $("vr-lo").textContent = L(lo); $("vr-hi").textContent = L(hi);
+    $("vr-hist").textContent = L(cut); $("vr-hist").className = cls(cut);
+    $("vr-norm").textContent = L(normCut); $("vr-norm").className = cls(normCut);
+    $("vr-worst").textContent = L(Math.min(...vrPL));
+    $("vr-msg").innerHTML = cut < 0 ? `On ${(p * 100).toFixed(0)}% of days, the portfolio lost more than <strong>${L(-cut).replace("−", "")}</strong>. So the ${100 - Math.round(p * 100)}% one-day VaR from this data is about ${L(-cut)}. The bell-curve estimate is ${L(-normCut)}.` : "At this percentile the value isn't even a loss. Lower the percentile to look at bad days.";
+  }
+  $("vr-p").addEventListener("input", vrUpdate);
+  $("vr-new").onclick = vrDraw;
+  vrDraw();
+
+  /* ---------- 8. Lognormal prices ---------- */
+  let lnZ = Array.from({ length: 5000 }, gauss);
+  function lnUpdate() {
+    const s = +$("ln-s").value / 100, T = +$("ln-t").value, mu = Math.log(1.08);
+    $("ln-s-v").textContent = vpct(s, 0); $("ln-t-v").textContent = T;
+    const P = lnZ.map(z => 100 * Math.exp((mu - s * s / 2) * T + s * Math.sqrt(T) * z));
+    const hi = Math.max(200, quantile(P, 0.98));
+    $("ln-bars").innerHTML = hist(P.filter(p => p <= hi), 0, hi, 50);
+    $("ln-mid").textContent = inr(hi / 2); $("ln-hi").textContent = inr(hi) + "+";
+    $("ln-min").textContent = inr(Math.min(...P), 2);
+    $("ln-med").textContent = inr(median(P));
+    $("ln-mean").textContent = inr(avg(P));
+    $("ln-msg").innerHTML = `Not one of the 5,000 prices is below zero (the lowest is ${inr(Math.min(...P), 2)}). The mean (${inr(avg(P))}) is above the median (${inr(median(P))}): more than half of the paths end below the average.`;
+  }
+  ["ln-s", "ln-t"].forEach(id => $(id).addEventListener("input", lnUpdate));
+  lnUpdate();
+
+  /* ---------- 9. Prove skill ---------- */
+  let skZ;
+  function skDraw() { skZ = Array.from({ length: 60 }, gauss); skUpdate(); }
+  function skUpdate() {
+    const a = +$("sk-a").value, s = +$("sk-s").value, need = Math.ceil((2 * s / a) ** 2);
+    $("sk-a-v").textContent = a + "%"; $("sk-s-v").textContent = s + "%";
+    let sum = 0; const m = [], up = [], dn = [];
+    skZ.forEach((z, i) => { sum += a + s * z; const n = i + 1, se = s / Math.sqrt(n); m.push(sum / n); up.push(sum / n + 2 * se); dn.push(sum / n - 2 * se); });
+    $("sk-chart").innerHTML = lineChart([m, up, dn, m.map(() => a)], { h: 220, colors: ["var(--accent)", "var(--accent-2)", "var(--accent-2)", "var(--warn)"], dashed: [0, 1, 1, 1], hlines: [{ y: 0, color: "var(--faint)" }], yfmt: v => sgn(v, 0) + "%" });
+    $("sk-n").textContent = need.toLocaleString("en-IN") + " years";
+    const proven = dn.findIndex((d, i) => dn.slice(i).every(x => x > 0));
+    $("sk-msg").innerHTML = `Over 60 simulated years. The lower blue line must stay above zero to "prove" skill. ` + (proven >= 0 ? `In this career it did so for good after year ${proven + 1}.` : `In this career it never did, even though the manager really is skilled.`);
+  }
+  ["sk-a", "sk-s"].forEach(id => $(id).addEventListener("input", skUpdate));
+  $("sk-new").onclick = skDraw;
+  skDraw();
+
+  /* ---------- 10. Mean vs volatility estimates ---------- */
+  function mvRun() {
+    const r = Array.from({ length: 2520 }, () => 0.0004 + 0.0125 * gauss());
+    const ns = Array.from({ length: 126 }, (_, i) => (i + 1) * 20), mEst = [], sEst = [];
+    let s1 = 0, s2 = 0, j = 0;
+    ns.forEach(n => { while (j < n) { s1 += r[j]; s2 += r[j] * r[j]; j++; } const m = s1 / n; mEst.push(m * 252); sEst.push(Math.sqrt((s2 - n * m * m) / (n - 1)) * Math.sqrt(252)); });
+    $("mv-m").innerHTML = lineChart([mEst, mEst.map(() => 0.1008)], { h: 170, colors: ["var(--accent)", "var(--warn)"], dashed: [0, 1], hlines: [{ y: 0, color: "var(--faint)" }], yfmt: v => sgn(v * 100, 0) + "%" });
+    $("mv-s").innerHTML = lineChart([sEst, sEst.map(() => 0.1984)], { h: 170, colors: ["var(--accent)", "var(--warn)"], dashed: [0, 1], hlines: [{ y: 0, color: "transparent" }], yfmt: v => sgn(v * 100, 0) + "%" });
+    $("mv-msg").innerHTML = `After 10 years: estimated mean ${sgn(mEst[125] * 100, 1)}% (true 10.1%), estimated volatility ${sgn(sEst[125] * 100, 1)}% (true 19.8%). The standard error of the yearly mean after 10 years is still about 20% ÷ √10 ≈ 6.3%.`;
+  }
+  $("mv-new").onclick = mvRun;
+  mvRun();
+
+  /* ---------- 11. Correlation or causation ---------- */
+  $("cc-reset").onclick = classifier("cc", "cc-score", [
+    ["Cities with more fire engines have more fire damage. So fire engines cause damage.", "no", "A third factor, city size, drives both."],
+    ["When the RBI raises interest rates, bank FD rates rise soon after.", "yes", "There's a clear mechanism: banks reprice deposits in response to the policy rate."],
+    ["A fund's returns are correlated with the number of films released by a famous actor.", "no", "Search through enough random series and something will correlate by pure chance. This is called data mining."],
+    ["Companies that pay dividends have lower volatility. So paying a dividend makes a stock calmer.", "no", "More likely, mature stable companies are the ones that choose to pay dividends. The cause may run the other way."],
+    ["Oil prices rise, and an airline's fuel costs rise.", "yes", "Jet fuel is made from oil. The mechanism is direct."],
+    ["Umbrella sales and taxi fares both rise on the same days. So umbrellas make taxis expensive.", "no", "Rain drives both."],
+    ["People who own luxury watches live longer. So watches improve health.", "no", "Wealth drives both watch ownership and access to good healthcare."]
+  ], [["yes", "Believable cause"], ["no", "Something else is going on"]]);
+
+  /* ---------- 12. Diversification ---------- */
+  function dvUpdate() {
+    const r = +$("dv-r").value / 100, vol = rr => Math.sqrt(0.25 * 0.04 + 0.25 * 0.04 + 2 * 0.25 * rr * 0.04);
+    $("dv-r-v").textContent = sgn(r, 2);
+    const curve = Array.from({ length: 41 }, (_, i) => { const rr = -1 + i / 20; return [rr, vol(rr)]; });
+    $("dv-chart").innerHTML = xyChart({ curves: [{ pts: [[-1, 0.2], [1, 0.2]], color: "var(--faint)", dash: true }, { pts: curve, color: "var(--accent)" }], points: [{ x: r, y: vol(r), color: "var(--warn)", label: `ρ = ${sgn(r, 2)}: ${vpct(vol(r))}`, below: r > 0.5 }], xr: [-1, 1], yr: [0, 0.22], ticks: 4, xfmt: v => sgn(v, 1), yfmt: v => vpct(v, 0), xlabel: "Correlation between the two stocks", ylabel: "Portfolio volatility (dashed: a single stock)", h: 260 });
+    $("dv-vol").textContent = vpct(vol(r));
+    $("dv-cut").textContent = vpct(1 - vol(r) / 0.2, 0);
+  }
+  $("dv-r").addEventListener("input", dvUpdate);
+  dvUpdate();
+
+  /* ---------- 13. n − 1 ---------- */
+  function bcRun() {
+    const n = +$("bc-n").value; let a = 0, b = 0;
+    for (let k = 0; k < 20000; k++) { const x = Array.from({ length: n }, gauss), m = avg(x), ss = x.reduce((s, v) => s + (v - m) ** 2, 0); a += ss / n; b += ss / (n - 1); }
+    $("bc-n1").textContent = (a / 20000).toFixed(3); $("bc-n1").className = "v neg";
+    $("bc-n2").textContent = (b / 20000).toFixed(3); $("bc-n2").className = "v pos";
+    $("bc-msg").innerHTML = `Dividing by n gives about ${(a / 20000).toFixed(3)}, close to the theory value (n − 1) ÷ n = ${((n - 1) / n).toFixed(3)}. Dividing by n − 1 gets the right answer on average.`;
+  }
+  $("bc-n").addEventListener("input", () => $("bc-n-v").textContent = $("bc-n").value);
+  $("bc-n-v").textContent = $("bc-n").value;
+  $("bc-go").onclick = bcRun;
+  bcRun();
+
+  /* ---------- 14. Anscombe-style datasets ---------- */
+  // Built to have correlation close to 0.82 and mean y close to 7.5, like Anscombe's quartet
+  const AN = [
+    { pts: [[10, 8.04], [8, 6.95], [13, 7.58], [9, 8.81], [11, 8.33], [14, 9.96], [6, 7.24], [4, 4.26], [12, 10.84], [7, 4.82], [5, 5.68]], why: "A noisy straight-line relationship. This is what the correlation number makes you picture." },
+    { pts: [[10, 9.14], [8, 8.14], [13, 8.74], [9, 8.77], [11, 9.26], [14, 8.10], [6, 6.13], [4, 3.10], [12, 9.13], [7, 7.26], [5, 4.74]], why: "A perfect curve. A straight line is the wrong model, yet the correlation looks just as good." },
+    { pts: [[10, 7.46], [8, 6.77], [13, 12.74], [9, 7.11], [11, 7.81], [14, 8.84], [6, 6.08], [4, 5.39], [12, 8.15], [7, 6.42], [5, 5.73]], why: "A tight line plus one outlier, which pulls the correlation down from almost 1." },
+    { pts: [[8, 6.58], [8, 5.76], [8, 7.71], [8, 8.84], [8, 8.47], [8, 7.04], [8, 5.25], [19, 12.50], [8, 5.56], [8, 7.91], [8, 6.89]], why: "No relationship at all, except one extreme point that single-handedly creates the whole correlation." }
+  ];
+  function anShow(k) {
+    const d = AN[k];
+    $("an-btns").querySelectorAll("button").forEach(x => x.classList.toggle("right", +x.dataset.k === k));
+    $("an-chart").innerHTML = xyChart({ points: d.pts.map(([x, y]) => ({ x, y, color: "var(--accent)", label: "" })), xr: [2, 20], yr: [2, 14], ticks: 6, xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), xlabel: "x", ylabel: "y", h: 280 });
+    $("an-r").textContent = corr(d.pts.map(p => p[0]), d.pts.map(p => p[1])).toFixed(2);
+    $("an-m").textContent = avg(d.pts.map(p => p[1])).toFixed(2);
+    $("an-msg").innerHTML = d.why;
+  }
+  $("an-btns").querySelectorAll("button").forEach(b => b.onclick = () => anShow(+b.dataset.k));
+  anShow(0);
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["The median is more affected by outliers than the mean.", false, "It's the other way round."],
+    ["The 50th percentile is the median.", true, "Half the data is below it."],
+    ["A bell curve has a skewness of 0.", true, "It's perfectly symmetric."],
+    ["Daily stock returns usually have lower kurtosis than a bell curve.", false, "They have higher kurtosis: fat tails."],
+    ["About 95% of a normal distribution lies within 2σ of the mean.", true, "More exactly, within 1.96σ."],
+    ["A z-score of −2 means the value is 2 standard deviations below the mean.", true, "z = (x − μ) ÷ σ."],
+    ["A lognormal variable can be negative.", false, "It's e to the power of a normal variable, so it's always positive."],
+    ["The standard error of a mean shrinks as the sample gets bigger.", true, "It's σ ÷ √n."],
+    ["Quadrupling the sample size halves the standard error.", true, "√4 = 2."],
+    ["A correlation of 0 means the two variables are unrelated in every way.", false, "Only that there's no straight-line relationship. Y = X² is an example."],
+    ["Correlation is always between −1 and +1.", true, "Dividing the covariance by both standard deviations guarantees this."],
+    ["Two assets with correlation +1 give no diversification benefit.", true, "They move in lockstep."],
+    ["The central limit theorem says all returns are normally distributed.", false, "It's about averages of many independent draws."],
+    ["Covariance is easy to compare across different pairs of assets.", false, "It depends on the units. Correlation is the comparable version."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

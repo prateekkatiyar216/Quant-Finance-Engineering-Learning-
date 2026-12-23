@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 5 Practice Lab: Probability Basics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body class="lab" data-lab="t05">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 5 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · Topic 5 · Practice Lab</span>
+  <h1>Practice Lab: Probability Basics</h1>
+  <p class="lead">15 extra hands-on activities for Topic 5. Roll dice by the thousand, spot the gambler's fallacy, price insurance, and find out why betting too much can ruin a winning strategy. Every number here comes from a simulation or a made-up example.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Independent or not?</a></li>
+      <li><a href="#a2">Roll two dice</a></li>
+      <li><a href="#a3">Guess the probability</a></li>
+      <li><a href="#a4">Take the bet or pass?</a></li>
+      <li><a href="#a5">The house always wins</a></li>
+      <li><a href="#a6">Streaks happen</a></li>
+      <li><a href="#a7">The gambler's fallacy</a></li>
+      <li><a href="#a8">Update twice with Bayes</a></li>
+      <li><a href="#a9">At least one default</a></li>
+      <li><a href="#a10">Price an insurance policy</a></li>
+      <li><a href="#a11">The lottery ticket</a></li>
+      <li><a href="#a12">How much should you bet?</a></li>
+      <li><a href="#a13">Your first option payoff</a></li>
+      <li><a href="#a14">Build a distribution</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Independent or not?</h2>
+    <p>Does knowing the first event change the chance of the second? If not, they're independent.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Classify each pair</span><strong id="ind-score">0 / 0</strong></div>
+      <div id="ind"></div>
+      <div class="btn-row"><button class="ghost" id="ind-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Markets are full of hidden dependence. Stocks in the same industry, or borrowers in the same city, tend to have good and bad times together. Treating them as independent makes a portfolio look safer than it is.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Roll two dice</h2>
+    <p>Add two dice. There are 36 equally likely combinations, but only one gives 2 (⚀⚀) while six give 7. Roll and see the shape appear.</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" data-r="1">Roll once</button><button class="primary" data-r="100">Roll 100</button><button class="primary" data-r="5000">Roll 5,000</button><button class="ghost" id="dc-reset">Reset</button></div>
+      <div class="bars" id="dc-bars"></div>
+      <div class="axis-labels"><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+      <div class="legend"><span class="sw" style="background:var(--good)"></span>Your rolls <span class="sw" style="background:var(--warn)"></span>Height expected from the 36 combinations</div>
+      <div class="result" id="dc-msg"></div>
+    </div>
+    <p class="takeaway">Adding random things together makes the middle values more likely than the extremes. Add many of them and you get a bell curve. That's the central limit theorem, coming in Topic 6.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. Guess the probability</h2>
+    <p>Work out each answer with the three rules. Pen and paper allowed!</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Question <strong id="gp-round">1</strong> / 8</span><span>Score: <strong id="gp-score">0</strong></span></div>
+      <div class="big-q" id="gp-q" style="margin-top:10px"></div>
+      <div class="btn-row" id="gp-btns"></div>
+      <div class="result" id="gp-msg"></div>
+    </div>
+    <p class="takeaway">AND shrinks probabilities (multiply). OR and "at least one" grow them. If your answer for "at least one" is smaller than the single probability, something's wrong.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. Take the bet or pass?</h2>
+    <p>Work out the expected value of each offer. Take it only if the EV is positive.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Decide each offer</span><strong id="tb-score">0 / 0</strong></div>
+      <div id="tb"></div>
+      <div class="btn-row"><button class="ghost" id="tb-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">In real life you'd also think about risk: a bet with a tiny positive EV that could bankrupt you is still a bad idea. Activity 12 shows why.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. The house always wins</h2>
+    <p>A roulette wheel has 18 red, 18 black and 1 green slot. Betting ₹100 on red wins ₹100 with probability 18/37 and loses ₹100 otherwise. That's an EV of −₹2.70 per spin. Ten players start with ₹5,000 each.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Spins per player: <strong id="hw-n-v"></strong></div>
+      <input type="range" id="hw-n" min="10" max="2000" step="10" value="500">
+      <div class="btn-row"><button class="primary" id="hw-go">🎡 Play</button></div>
+      <div id="hw-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Each player's money <span class="sw" style="background:var(--warn)"></span>Expected path</div>
+      <div class="out">
+        <div class="stat"><div class="k">Players ahead</div><div class="v" id="hw-ahead"></div></div>
+        <div class="stat"><div class="k">Average result</div><div class="v" id="hw-avg"></div></div>
+        <div class="stat"><div class="k">Casino's expected profit</div><div class="v" id="hw-casino"></div></div>
+      </div>
+      <div class="result" id="hw-msg"></div>
+    </div>
+    <p class="takeaway">Over a few spins, luck dominates and some players win. Over many spins, the small negative EV wins. A quant trading firm wants to be the casino: a small edge repeated thousands of times.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. Streaks happen</h2>
+    <p>A purely random stock goes up or down with a 50% chance each day. Over 250 trading days, what do you think its longest run of up days in a row will be?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Your guess: <strong id="st-g-v"></strong> up days in a row</div>
+      <input type="range" id="st-g" min="2" max="15" step="1" value="4">
+      <div class="btn-row"><button class="primary" id="st-go">Simulate a year</button><button class="ghost" id="st-many">Simulate 1,000 years</button></div>
+      <div id="st-days" style="display:flex;flex-wrap:wrap;gap:2px;margin-top:12px"></div>
+      <div class="bars" id="st-bars" hidden></div>
+      <div class="axis-labels" id="st-axis" hidden><span>3</span><span>6</span><span>9</span><span>12</span><span>15+</span></div>
+      <div class="result" id="st-msg"></div>
+    </div>
+    <p class="takeaway">Most people guess 3 or 4. In fact a run of 7 or 8 is typical. Random data is streakier than it feels, so a winning streak is weak evidence of skill.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. The gambler's fallacy</h2>
+    <p>True or false? Assume each coin flip or day is independent of the others.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">True or false?</span><strong id="gf-score">0 / 0</strong></div>
+      <div id="gf"></div>
+      <div class="btn-row"><button class="ghost" id="gf-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Coins and dice have no memory. Real markets can have some memory (Topic 21), but you have to prove it from data, not assume it because "it's due".</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Update twice with Bayes</h2>
+    <p>A company might be about to cut its dividend. You start with a prior. Each warning sign you see updates it. A warning sign shows up in 80% of companies about to cut, and in 20% of healthy ones.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Starting probability of a cut (prior): <strong id="b2-p-v"></strong></div>
+      <input type="range" id="b2-p" min="1" max="50" step="1" value="10">
+      <div class="btn-row"><button class="primary" id="b2-yes">🚩 See a warning sign</button><button class="primary" id="b2-no" style="background:var(--good)">✅ See a healthy sign</button><button class="ghost" id="b2-reset">Start over</button></div>
+      <div id="b2-chart"></div>
+      <div class="result" id="b2-msg"></div>
+    </div>
+    <p class="takeaway">Each posterior becomes the prior for the next piece of evidence. Several weak clues pointing the same way can add up to strong evidence, as long as they're independent of each other.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. At least one default</h2>
+    <p>You lend to many borrowers. Each has the same small chance of defaulting this year, independently. How likely is it that at least one defaults?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Chance each borrower defaults: <strong id="dl-p-v"></strong></div>
+      <input type="range" id="dl-p" min="0.5" max="10" step="0.5" value="2">
+      <div style="margin-top:10px;font-size:15px">Number of borrowers: <strong id="dl-n-v"></strong></div>
+      <input type="range" id="dl-n" min="1" max="200" step="1" value="20">
+      <div id="dl-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">P(no defaults)</div><div class="v" id="dl-none"></div></div>
+        <div class="stat"><div class="k">P(at least one)</div><div class="v" id="dl-one"></div></div>
+        <div class="stat"><div class="k">Expected number of defaults</div><div class="v" id="dl-exp"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Rare events become near-certain once you have enough chances. That's why big lenders don't ask "will anyone default?" but "how many, and how much will we lose?"</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Price an insurance policy</h2>
+    <p>You run an insurer selling 1,000 one-year bike-theft policies. Each bike has a chance of being stolen. A theft costs you ₹40,000.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Chance a bike is stolen: <strong id="in-p-v"></strong></div>
+      <input type="range" id="in-p" min="0.5" max="10" step="0.5" value="3">
+      <div style="margin-top:10px;font-size:15px">Premium you charge: <strong id="in-c-v"></strong></div>
+      <input type="range" id="in-c" min="200" max="4000" step="50" value="1500">
+      <div class="btn-row"><button class="primary" id="in-go">📅 Simulate 20 years</button></div>
+      <div class="bars" id="in-bars"></div>
+      <div class="legend"><span class="sw" style="background:var(--good)"></span>Profit year <span class="sw" style="background:var(--bad)"></span>Loss year · one bar per simulated year</div>
+      <div class="out">
+        <div class="stat"><div class="k">Fair premium (expected loss)</div><div class="v" id="in-fair"></div></div>
+        <div class="stat"><div class="k">Expected profit per year</div><div class="v" id="in-exp"></div></div>
+        <div class="stat"><div class="k">Loss years out of 20</div><div class="v" id="in-loss"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">The "fair" price is the expected loss. Insurers charge a bit more to cover costs and bad years. With many independent policies, the law of large numbers makes their results predictable.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. The lottery ticket</h2>
+    <p>A ticket costs ₹100. It wins ₹1 crore with probability 1 in 2,00,000, ₹1,000 with probability 1 in 200, and nothing otherwise. Buy one ticket a week for 20 years (1,040 tickets).</p>
+    <div class="card widget">
+      <div class="btn-row" style="margin-top:0"><button class="primary" id="lt-go">🎟️ Play 20 years</button><button class="ghost" id="lt-many">Run 1,000 people</button></div>
+      <div class="out">
+        <div class="stat"><div class="k">Expected value per ticket</div><div class="v" id="lt-ev"></div></div>
+        <div class="stat"><div class="k">You spent</div><div class="v">₹1,04,000</div></div>
+        <div class="stat"><div class="k">You won</div><div class="v" id="lt-won">–</div></div>
+      </div>
+      <div class="result" id="lt-msg"></div>
+    </div>
+    <p class="takeaway">The expected value is pulled up by a jackpot almost nobody wins. The typical (median) person does much worse than the average. When a distribution is lopsided, ask about the median as well as the mean.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. How much should you bet?</h2>
+    <p>You've found a real edge: a bet that wins 60% of the time and pays even money. The EV is positive. But what fraction of your money should you bet each time? 20 traders each start with ₹1,00,000 and make 200 bets.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Bet this share of your money each time: <strong id="kb-f-v"></strong></div>
+      <input type="range" id="kb-f" min="1" max="100" step="1" value="20">
+      <div class="btn-row"><button class="primary" id="kb-new">🎲 New luck</button></div>
+      <div id="kb-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Median trader ends with</div><div class="v" id="kb-med"></div></div>
+        <div class="stat"><div class="k">Traders who lost money</div><div class="v" id="kb-lost"></div></div>
+        <div class="stat"><div class="k">Traders nearly wiped out (&lt; ₹1,000)</div><div class="v" id="kb-ruin"></div></div>
+      </div>
+      <div class="result" id="kb-msg"></div>
+    </div>
+    <p class="takeaway">Positive EV isn't enough: bet too much and a losing streak destroys you. For this bet, the growth-maximising fraction (the <em>Kelly fraction</em>) is 2 × 0.6 − 1 = 20%. Many professionals bet only half of that.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. Your first option payoff</h2>
+    <p>A stock is at ₹100. Next month it will be either ₹120 or ₹80. A <strong>call option</strong> pays you (stock price − strike) if that's positive, and nothing otherwise. What's the expected payoff?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Chance the stock goes up: <strong id="op-p-v"></strong></div>
+      <input type="range" id="op-p" min="0" max="100" step="1" value="50">
+      <div style="margin-top:10px;font-size:15px">Strike price: <strong id="op-k-v"></strong></div>
+      <input type="range" id="op-k" min="70" max="130" step="1" value="100">
+      <div class="two-col">
+        <div><h4>📈 Stock goes to ₹120</h4><div id="op-up"></div></div>
+        <div><h4>📉 Stock goes to ₹80</h4><div id="op-dn"></div></div>
+      </div>
+      <div class="out">
+        <div class="stat"><div class="k">Expected stock price</div><div class="v" id="op-es"></div></div>
+        <div class="stat"><div class="k">Expected option payoff</div><div class="v" id="op-ev"></div></div>
+      </div>
+      <div class="result" id="op-msg"></div>
+    </div>
+    <p class="takeaway">An option's value comes from expected payoffs like this one. In Topic 14 you'll discover a surprise: the "right" probability to use isn't the real-world one.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Build a distribution</h2>
+    <p>Make your own model of next year's return. Set how likely each scenario feels. The probabilities are rescaled so they always add up to 100%.</p>
+    <div class="card widget">
+      <div id="bd-in"></div>
+      <div class="bars" id="bd-bars"></div>
+      <div class="axis-labels"><span>Crash −30%</span><span>Bad −10%</span><span>Flat +2%</span><span>Good +15%</span><span>Boom +40%</span></div>
+      <div class="out">
+        <div class="stat"><div class="k">Expected return</div><div class="v" id="bd-ev"></div></div>
+        <div class="stat"><div class="k">Standard deviation</div><div class="v" id="bd-sd"></div></div>
+        <div class="stat"><div class="k">P(losing money)</div><div class="v" id="bd-loss"></div></div>
+      </div>
+      <div class="result" id="bd-msg"></div>
+    </div>
+    <p class="takeaway">Two very different-looking distributions can have the same expected return. That's why quants always report spread as well as average.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="05-probability-basics.html"><div class="k">← Back to lesson</div><div class="t">Probability Basics</div></a>
+    <a class="nav-card next" href="05-probability-basics.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 5 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const TF2 = [["t", "True"], ["f", "False"]];
+
+  /* ---------- 1. Independent or not ---------- */
+  $("ind-reset").onclick = classifier("ind", "ind-score", [
+    ["A fair coin lands heads, then lands heads again on the next flip.", "i", "Coins have no memory. Each flip is 50/50 whatever happened before."],
+    ["HDFC Bank falls today, and ICICI Bank falls today.", "d", "Two big banks react to the same news about interest rates and the economy, so they tend to move together."],
+    ["It rains in Mumbai, and a die rolled in Delhi shows a 6.", "i", "There's no connection between the two."],
+    ["A homeowner in a city loses their job, and their neighbour misses a loan payment.", "d", "A local recession hits many people at once. This hidden link made the 2008 mortgage crisis much worse than models expected."],
+    ["You draw an ace from a deck, keep it, then draw another ace.", "d", "After taking one ace out, only 3 of 51 cards are aces, so the chance has changed."],
+    ["You draw an ace, put it back and shuffle, then draw an ace again.", "i", "Putting the card back restores the deck, so the second draw is 4 out of 52 again."],
+    ["The market is very volatile today, and very volatile tomorrow.", "d", "Volatility clusters: wild days tend to be followed by wild days."],
+    ["Two lottery tickets with different numbers both win the same draw.", "d", "Only one set of numbers can win, so if one ticket wins, the other almost certainly can't. That's strong dependence."]
+  ], [["i", "Independent"], ["d", "Dependent"]]);
+
+  /* ---------- 2. Two dice ---------- */
+  let dc = Array(11).fill(0);
+  const DC_TH = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+  function dcPaint() {
+    const n = dc.reduce((a, b) => a + b, 0), mx = Math.max(...dc.map(c => c / (n || 1)), 6 / 36);
+    $("dc-bars").innerHTML = dc.map((c, i) => `<div class="bar" style="height:${n ? c / n / mx * 100 : 0}%;position:relative;overflow:visible" title="Sum ${i + 2}: ${c} rolls"><div style="position:absolute;left:0;right:0;bottom:${DC_TH[i] / 36 / mx * 100}%;border-top:2px dashed var(--warn)"></div></div>`).join("");
+    const seven = n ? dc[5] / n : 0;
+    $("dc-msg").innerHTML = !n ? "Roll the dice to start." : `${n.toLocaleString("en-IN")} rolls. A 7 came up ${vpct(seven)} of the time (theory: 6 ÷ 36 = 16.7%). A 2 came up ${vpct(dc[0] / n)} (theory: 1 ÷ 36 = 2.8%).` + (n < 200 ? " Roll more to see the shape settle." : "");
+  }
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { for (let i = 0; i < +b.dataset.r; i++) dc[Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6)]++; dcPaint(); });
+  $("dc-reset").onclick = () => { dc = Array(11).fill(0); dcPaint(); };
+  dcPaint();
+
+  /* ---------- 3. Guess the probability ---------- */
+  const GP_GEN = [
+    () => { const p = [0.5, 0.55, 0.6][Math.floor(Math.random() * 3)], k = 2 + Math.floor(Math.random() * 3); return [`A stock rises on any day with probability ${p}, independently. What's the chance it rises ${k} days in a row?`, p ** k, `${p}<sup>${k}</sup> = ${(p ** k).toFixed(3)}. AND means multiply.`]; },
+    () => { const p = [0.02, 0.05, 0.1][Math.floor(Math.random() * 3)], n = [5, 10, 20][Math.floor(Math.random() * 3)]; return [`Each of ${n} independent bonds defaults with probability ${p}. What's the chance at least one defaults?`, 1 - (1 - p) ** n, `1 − ${1 - p}<sup>${n}</sup> = ${(1 - (1 - p) ** n).toFixed(3)}. Use the complement.`]; },
+    () => { const a = [0.3, 0.4, 0.6][Math.floor(Math.random() * 3)], b = [0.5, 0.2, 0.7][Math.floor(Math.random() * 3)]; return [`P(A) = ${a} and P(B) = ${b}, independent. What is P(A or B)?`, a + b - a * b, `${a} + ${b} − ${a} × ${b} = ${(a + b - a * b).toFixed(3)}.`]; },
+    () => { const p = [0.15, 0.35, 0.72][Math.floor(Math.random() * 3)]; return [`The chance of a rate hike is ${p}. What's the chance there's no hike?`, 1 - p, `1 − ${p} = ${(1 - p).toFixed(2)}.`]; },
+    () => { const g = [80, 100, 120][Math.floor(Math.random() * 3)], u = [40, 60, 72][Math.floor(Math.random() * 3)]; return [`Out of 250 days, ${g} had good news, and the market rose on ${u} of those. What is P(up | good news)?`, u / g, `${u} ÷ ${g} = ${(u / g).toFixed(3)}. Only count the good-news days.`]; },
+    () => { const p = [0.5, 0.6][Math.floor(Math.random() * 2)]; return [`Two independent stocks each fall with probability ${p}. What's the chance neither falls?`, (1 - p) ** 2, `(1 − ${p})² = ${((1 - p) ** 2).toFixed(3)}.`]; }
+  ];
+  let gp = { round: 0, score: 0, ans: 0 };
+  function gpNext() {
+    if (gp.round >= 8) { $("gp-q").innerHTML = `🏁 Finished: <strong>${gp.score} / 8</strong>.`; $("gp-btns").innerHTML = `<button class="primary" id="gp-again">Play again</button>`; $("gp-again").onclick = () => { gp = { round: 0, score: 0 }; $("gp-score").textContent = 0; gpNext(); }; $("gp-msg").innerHTML = ""; return; }
+    const [q, ans, why] = GP_GEN[Math.floor(Math.random() * GP_GEN.length)]();
+    const opts = new Set([ans.toFixed(3)]);
+    [0.5, 0.75, 1.3, 1.6, 0.35, 2].forEach(m => { const v = Math.min(0.999, ans * m); if (opts.size < 4 && Math.abs(v - ans) > 0.02) opts.add(v.toFixed(3)); });
+    gp.round++; $("gp-round").textContent = gp.round;
+    $("gp-q").innerHTML = q; $("gp-msg").innerHTML = "";
+    $("gp-btns").innerHTML = shuffle([...opts]).map(o => `<button class="ghost" data-o="${o}">${(+o).toFixed(3)}</button>`).join("");
+    $("gp-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === ans.toFixed(3);
+      $("gp-btns").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.o === ans.toFixed(3)) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong"); else gp.score++;
+      $("gp-score").textContent = gp.score;
+      $("gp-msg").innerHTML = (ok ? "✅ " : "❌ ") + why + ` <button class="primary" id="gp-next" style="margin-left:8px">Next →</button>`;
+      $("gp-next").onclick = gpNext;
+    });
+  }
+  gpNext();
+
+  /* ---------- 4. Take the bet ---------- */
+  $("tb-reset").onclick = classifier("tb", "tb-score", [
+    ["Pay ₹100 to roll a die. Win ₹500 if it shows a 6.", "p", "EV = 500 ÷ 6 − 100 = 83.33 − 100 = −₹16.67. Pass."],
+    ["Flip a coin: heads you win ₹150, tails you lose ₹100.", "t", "EV = 0.5 × 150 − 0.5 × 100 = +₹25. Take it."],
+    ["A trade wins ₹2,000 with probability 0.3 and loses ₹1,000 with probability 0.7.", "p", "EV = 600 − 700 = −₹100. Pass, even though the wins are big."],
+    ["A trade wins ₹500 with probability 0.8 and loses ₹1,500 with probability 0.2.", "t", "EV = 400 − 300 = +₹100. Take it."],
+    ["Pay ₹10 for a ticket that wins ₹1,000 with probability 1 in 200.", "p", "EV = 1,000 ÷ 200 − 10 = 5 − 10 = −₹5. Pass."],
+    ["A strategy wins 90% of the time, making ₹100, and loses ₹1,200 the other 10%.", "p", "EV = 90 − 120 = −₹30. A 90% win rate hides a losing strategy."],
+    ["Draw a card: win ₹40 for a heart, lose ₹10 otherwise.", "t", "EV = 0.25 × 40 − 0.75 × 10 = 10 − 7.5 = +₹2.50. Take it."],
+    ["Pay ₹50 to enter. Two coins are flipped: win ₹250 if both are heads.", "t", "P(both heads) = 0.25. EV = 0.25 × 250 − 50 = +₹12.50. Take it."]
+  ], [["t", "✅ Take it"], ["p", "🚫 Pass"]]);
+
+  /* ---------- 5. House edge ---------- */
+  function hwRun() {
+    const n = +$("hw-n").value, p = 18 / 37;
+    $("hw-n-v").textContent = n.toLocaleString("en-IN");
+    const paths = Array.from({ length: 10 }, () => { let m = 5000; const pts = [m]; for (let i = 0; i < n; i++) { if (m > 0) m += Math.random() < p ? 100 : -100; pts.push(m); } return pts; });
+    const ev = -100 / 37;
+    $("hw-chart").innerHTML = lineChart([...paths, Array.from({ length: n + 1 }, (_, i) => Math.max(0, 5000 + ev * i))], { h: 220, colors: [...Array(10).fill("color-mix(in srgb, var(--accent) 55%, transparent)"), "var(--warn)"], dashed: [...Array(10).fill(0), 1], hlines: [{ y: 5000, color: "var(--faint)" }], yfmt: v => inr(v) });
+    const ends = paths.map(pt => pt[n]), ahead = ends.filter(e => e > 5000).length, avgRes = avg(ends) - 5000;
+    $("hw-ahead").textContent = ahead + " / 10";
+    $("hw-avg").textContent = signed(avgRes); $("hw-avg").className = cls(avgRes);
+    $("hw-casino").textContent = signed(-ev * n * 10); $("hw-casino").className = "v pos";
+    $("hw-msg").innerHTML = n <= 50 ? `With only ${n} spins, luck dominates: ${ahead} of 10 players are ahead.` : n < 800 ? `${ahead} of 10 players are ahead. The losing edge is starting to show.` : `After ${n.toLocaleString("en-IN")} spins, ${ahead} of 10 are ahead. The −₹2.70 per spin adds up to about ${inr(-ev * n)} per player. Players who hit ₹0 are out of the game.`;
+  }
+  $("hw-n").addEventListener("input", () => $("hw-n-v").textContent = (+$("hw-n").value).toLocaleString("en-IN"));
+  $("hw-go").onclick = hwRun;
+  hwRun();
+
+  /* ---------- 6. Streaks ---------- */
+  const longest = days => { let best = 0, cur = 0; days.forEach(u => { cur = u ? cur + 1 : 0; best = Math.max(best, cur); }); return best; };
+  $("st-g").addEventListener("input", () => $("st-g-v").textContent = $("st-g").value);
+  $("st-g-v").textContent = $("st-g").value;
+  $("st-go").onclick = () => {
+    const days = Array.from({ length: 250 }, () => Math.random() < 0.5), L = longest(days), g = +$("st-g").value;
+    // highlight the longest run
+    let end = -1, cur = 0; days.forEach((u, i) => { cur = u ? cur + 1 : 0; if (cur === L && end < 0) end = i; });
+    $("st-days").innerHTML = days.map((u, i) => `<span style="width:10px;height:14px;border-radius:2px;background:${i > end - L && i <= end ? "var(--accent)" : u ? "color-mix(in srgb, var(--good) 45%, transparent)" : "color-mix(in srgb, var(--bad) 35%, transparent)"}" title="Day ${i + 1}: ${u ? "up" : "down"}"></span>`).join("");
+    $("st-bars").hidden = true; $("st-axis").hidden = true;
+    $("st-msg").innerHTML = `The longest run of up days this year was <strong>${L}</strong> (highlighted in gold). You guessed ${g}. ` + (g < L ? "Random data is streakier than people expect." : g === L ? "Spot on!" : "This year was a bit less streaky than you expected. Try the 1,000-year button.");
+  };
+  $("st-many").onclick = () => {
+    const counts = Array(14).fill(0); let total = 0;
+    for (let y = 0; y < 1000; y++) { const L = longest(Array.from({ length: 250 }, () => Math.random() < 0.5)); counts[Math.min(15, L) - 2]++; total += L; }
+    const mx = Math.max(...counts);
+    $("st-days").innerHTML = "";
+    $("st-bars").hidden = false; $("st-axis").hidden = false;
+    $("st-bars").innerHTML = counts.map((c, i) => `<div class="bar${i + 2 === +$("st-g").value ? " hl" : ""}" style="height:${c / mx * 100}%;background:var(--accent)" title="Longest run ${i + 2}${i === 13 ? "+" : ""}: ${c} years"></div>`).join("");
+    const atLeast = counts.slice(Math.max(0, +$("st-g").value - 2)).reduce((a, b) => a + b, 0);
+    $("st-msg").innerHTML = `Across 1,000 random years, the average longest run was <strong>${(total / 1000).toFixed(1)}</strong> days. A run of at least ${$("st-g").value} happened in ${vpct(atLeast / 1000, 0)} of years (your guess is outlined).`;
+  };
+
+  /* ---------- 7. Gambler's fallacy ---------- */
+  $("gf-reset").onclick = classifier("gf", "gf-score", [
+    ["A fair coin has landed heads 6 times in a row. The next flip is more likely to be tails.", "f", "Still 50/50. The coin doesn't know what happened before."],
+    ["In 1,000 flips of a fair coin, the share of heads will probably be closer to 50% than in 10 flips.", "t", "That's the law of large numbers."],
+    ["After 6 heads in a row, the total number of heads will probably end up ahead of tails after 1,000 flips.", "t", "The 6-head lead isn't erased. Future flips are 50/50, so on average the lead stays. It just becomes a smaller share of the total."],
+    ["A stock that has fallen 5 days in a row is 'due' for a rise.", "f", "Only if there's real evidence that prices bounce back. Being 'due' isn't a reason in itself."],
+    ["The sequence H H H H H is less likely than H T T H T for a fair coin.", "f", "Every specific sequence of 5 flips has the same probability: (1/2)⁵ = 1/32."],
+    ["A lottery number that hasn't come up for months is more likely to come up soon.", "f", "Each draw is independent. Past draws don't change the odds."],
+    ["Getting exactly 5 heads in 10 flips is the most likely single count, but it happens less than 25% of the time.", "t", "P(exactly 5) = 252 ÷ 1,024 ≈ 24.6%."]
+  ], TF2);
+
+  /* ---------- 8. Bayes twice ---------- */
+  let b2 = [];
+  function b2Paint() {
+    $("b2-p-v").textContent = $("b2-p").value + "%";
+    const pts = [+$("b2-p").value / 100, ...b2.map(x => x.post)];
+    $("b2-chart").innerHTML = lineChart([pts.length > 1 ? pts : [pts[0], pts[0]]], { h: 170, hlines: [{ y: 0, color: "transparent" }, { y: 1, color: "transparent" }, { y: 0.5, color: "var(--faint)" }], dots: pts.map((v, i) => ({ i: pts.length > 1 ? i : 0, v, color: i === 0 ? "var(--muted)" : b2[i - 1].warn ? "var(--bad)" : "var(--good)" })), yfmt: v => vpct(v, 0) });
+    const last = b2[b2.length - 1];
+    $("b2-msg").innerHTML = !last ? "Start with your prior, then click the buttons to add evidence. Each dot on the chart is your updated belief."
+      : `${last.warn ? "🚩 Warning sign" : "✅ Healthy sign"}: P = ${vpct(last.prior)} → <strong>${vpct(last.post)}</strong>. ` + (last.warn ? `(0.8 × ${vpct(last.prior)} ÷ [0.8 × ${vpct(last.prior)} + 0.2 × ${vpct(1 - last.prior)}])` : `(0.2 × ${vpct(last.prior)} ÷ [0.2 × ${vpct(last.prior)} + 0.8 × ${vpct(1 - last.prior)}])`);
+  }
+  const b2Add = warn => { const prior = b2.length ? b2[b2.length - 1].post : +$("b2-p").value / 100, a = warn ? 0.8 : 0.2, b = warn ? 0.2 : 0.8; b2.push({ warn, prior, post: a * prior / (a * prior + b * (1 - prior)) }); b2Paint(); };
+  $("b2-yes").onclick = () => b2Add(true); $("b2-no").onclick = () => b2Add(false);
+  $("b2-reset").onclick = () => { b2 = []; b2Paint(); };
+  $("b2-p").addEventListener("input", () => { b2 = []; b2Paint(); });
+  b2Paint();
+
+  /* ---------- 9. At least one default ---------- */
+  function dlUpdate() {
+    const p = +$("dl-p").value / 100, n = +$("dl-n").value;
+    $("dl-p-v").textContent = vpct(p); $("dl-n-v").textContent = n;
+    const curve = Array.from({ length: 200 }, (_, i) => [i + 1, 1 - (1 - p) ** (i + 1)]);
+    $("dl-chart").innerHTML = xyChart({ curves: [{ pts: curve, color: "var(--accent)" }], points: [{ x: n, y: 1 - (1 - p) ** n, color: "var(--warn)", label: `${n} borrowers: ${vpct(1 - (1 - p) ** n, 0)}`, below: true }], xr: [0, 200], yr: [0, 1], xfmt: v => v.toFixed(0), yfmt: v => vpct(v, 0), xlabel: "Number of borrowers", ylabel: "P(at least one default)", h: 260 });
+    $("dl-none").textContent = vpct((1 - p) ** n);
+    $("dl-one").textContent = vpct(1 - (1 - p) ** n);
+    $("dl-exp").textContent = (n * p).toFixed(1);
+  }
+  ["dl-p", "dl-n"].forEach(id => $(id).addEventListener("input", dlUpdate));
+  dlUpdate();
+
+  /* ---------- 10. Insurance ---------- */
+  function inUpdate(sim) {
+    const p = +$("in-p").value / 100, c = +$("in-c").value, fair = p * 40000;
+    $("in-p-v").textContent = vpct(p); $("in-c-v").textContent = inr(c);
+    $("in-fair").textContent = inr(fair);
+    const e = (c - fair) * 1000; $("in-exp").textContent = signed(e); $("in-exp").className = cls(e);
+    if (!sim) return;
+    const yrs = Array.from({ length: 20 }, () => { let t = 0; for (let i = 0; i < 1000; i++) if (Math.random() < p) t++; return c * 1000 - t * 40000; });
+    const mx = Math.max(...yrs.map(Math.abs), 1);
+    $("in-bars").innerHTML = yrs.map(y => `<div class="bar${y < 0 ? " neg-bar" : ""}" style="height:${Math.abs(y) / mx * 100}%" title="${signed(y)}"></div>`).join("");
+    $("in-loss").textContent = yrs.filter(y => y < 0).length;
+  }
+  ["in-p", "in-c"].forEach(id => $(id).addEventListener("input", () => inUpdate(true)));
+  $("in-go").onclick = () => inUpdate(true);
+  inUpdate(true);
+
+  /* ---------- 11. Lottery ---------- */
+  const ltEV = 1e7 / 200000 + 1000 / 200 - 100;
+  $("lt-ev").textContent = signed(ltEV, 2); $("lt-ev").className = "v neg";
+  const ltLife = () => { let w = 0; for (let i = 0; i < 1040; i++) { const u = Math.random(); if (u < 1 / 200000) w += 1e7; else if (u < 1 / 200000 + 1 / 200) w += 1000; } return w; };
+  $("lt-go").onclick = () => {
+    const w = ltLife(); $("lt-won").textContent = inr(w);
+    $("lt-msg").innerHTML = w >= 1e7 ? "🤯 You hit the jackpot! This happens to about 1 person in 190. Everyone else paid for it." : `You won ${inr(w)} back from ₹1,04,000, a loss of ${inr(104000 - w)}. On average a player loses ${inr(-ltEV * 1040)} over 20 years.`;
+  };
+  $("lt-many").onclick = () => {
+    const res = Array.from({ length: 1000 }, ltLife), jack = res.filter(w => w >= 1e7).length;
+    $("lt-won").textContent = "Median " + inr(median(res));
+    $("lt-msg").innerHTML = `Out of 1,000 people: <strong>${jack}</strong> won a jackpot. The average person got back ${inr(avg(res))}, but the median person got back only ${inr(median(res))}. The mean is dragged up by the rare jackpots.`;
+  };
+
+  /* ---------- 12. Bet sizing ---------- */
+  let kbU;
+  function kbDraw() { kbU = Array.from({ length: 20 }, () => Array.from({ length: 200 }, Math.random)); kbUpdate(); }
+  function kbUpdate() {
+    const f = +$("kb-f").value / 100;
+    $("kb-f-v").textContent = vpct(f, 0);
+    const paths = kbU.map(u => { let m = 100000; return [m, ...u.map(x => m = Math.max(0, m * (x < 0.6 ? 1 + f : 1 - f)))]; });
+    $("kb-chart").innerHTML = lineChart(paths.map(p => p.map(v => Math.log10(Math.max(v, 1)))), { h: 220, colors: ["color-mix(in srgb, var(--accent) 55%, transparent)"], hlines: [{ y: 5, color: "var(--faint)" }], yfmt: v => "₹" + (10 ** v >= 1e7 ? (10 ** v / 1e7).toFixed(1) + " Cr" : 10 ** v >= 1e5 ? (10 ** v / 1e5).toFixed(1) + " L" : Math.round(10 ** v).toLocaleString("en-IN")) });
+    const ends = paths.map(p => p[200]), med = median(ends);
+    $("kb-med").textContent = inr(med); $("kb-med").className = cls(med - 100000);
+    $("kb-lost").textContent = ends.filter(e => e < 100000).length + " / 20";
+    $("kb-ruin").textContent = ends.filter(e => e < 1000).length + " / 20";
+    $("kb-msg").innerHTML = f <= 0.05 ? "🐢 Very safe, but slow. You're barely using your edge."
+      : f <= 0.3 ? "👍 Close to the sweet spot. Most traders grow their money a lot. (The chart uses a log scale, so equal steps mean equal percentage changes.)"
+      : f <= 0.5 ? "⚠️ Too aggressive. The edge is the same, but losing streaks now cut deep. Growth is slower than at 20%, and much bumpier."
+      : "💥 <strong>Ruin.</strong> Even with a 60% win rate, betting this much means a few losses in a row wipe you out. Positive EV, terrible strategy.";
+  }
+  $("kb-f").addEventListener("input", kbUpdate);
+  $("kb-new").onclick = kbDraw;
+  kbDraw();
+
+  /* ---------- 13. Option payoff ---------- */
+  function opUpdate() {
+    const p = +$("op-p").value / 100, K = +$("op-k").value, up = Math.max(0, 120 - K), dn = Math.max(0, 80 - K);
+    $("op-p-v").textContent = vpct(p, 0); $("op-k-v").textContent = inr(K);
+    $("op-up").innerHTML = kv([["Probability", vpct(p, 0)], ["Payoff", `max(120 − ${K}, 0) = ${inr(up)}`]]);
+    $("op-dn").innerHTML = kv([["Probability", vpct(1 - p, 0)], ["Payoff", `max(80 − ${K}, 0) = ${inr(dn)}`]]);
+    $("op-es").textContent = inr(p * 120 + (1 - p) * 80, 2);
+    $("op-ev").textContent = inr(p * up + (1 - p) * dn, 2);
+    $("op-msg").innerHTML = `E[payoff] = ${vpct(p, 0)} × ${inr(up)} + ${vpct(1 - p, 0)} × ${inr(dn)} = <strong>${inr(p * up + (1 - p) * dn, 2)}</strong>. `
+      + (K >= 120 ? "With a strike this high, the option never pays." : K <= 80 ? "With a strike this low, the option always pays, just like owning the stock minus the strike." : "The option only pays in the up state, so its value depends heavily on the probability.");
+  }
+  ["op-p", "op-k"].forEach(id => $(id).addEventListener("input", opUpdate));
+  opUpdate();
+
+  /* ---------- 14. Build a distribution ---------- */
+  const BD_R = [-0.3, -0.1, 0.02, 0.15, 0.4], BD_N = ["Crash −30%", "Bad −10%", "Flat +2%", "Good +15%", "Boom +40%"];
+  $("bd-in").innerHTML = BD_N.map((n, i) => `<div style="font-size:14px;margin-top:${i ? 6 : 0}px">${n}: <strong id="bd-${i}-v"></strong></div><input type="range" id="bd-${i}" min="0" max="10" step="1" value="${[1, 2, 3, 3, 1][i]}">`).join("");
+  function bdUpdate() {
+    const w = BD_R.map((_, i) => +$("bd-" + i).value), s = w.reduce((a, b) => a + b, 0) || 1, p = w.map(x => x / s);
+    p.forEach((x, i) => $(`bd-${i}-v`).textContent = vpct(x, 0));
+    const ev = p.reduce((a, x, i) => a + x * BD_R[i], 0), sd = Math.sqrt(p.reduce((a, x, i) => a + x * (BD_R[i] - ev) ** 2, 0)), mx = Math.max(...p, 0.01);
+    $("bd-bars").innerHTML = p.map((x, i) => `<div class="bar${BD_R[i] < 0 ? " neg-bar" : ""}" style="height:${x / mx * 100}%" title="${BD_N[i]}: ${vpct(x, 0)}"></div>`).join("");
+    $("bd-ev").textContent = pct(ev); $("bd-ev").className = cls(ev);
+    $("bd-sd").textContent = vpct(sd);
+    $("bd-loss").textContent = vpct(p[0] + p[1], 0);
+    $("bd-msg").innerHTML = `E[R] = ${p.map((x, i) => `${x.toFixed(2)} × ${(BD_R[i] * 100).toFixed(0)}%`).join(" + ")} = <strong>${pct(ev)}</strong>. Try making Crash and Boom both likely: the expected return can stay similar while the standard deviation explodes.`;
+  }
+  $("bd-in").addEventListener("input", bdUpdate);
+  bdUpdate();
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["A probability can be bigger than 1.", false, "Probabilities are always between 0 and 1."],
+    ["P(not A) = 1 − P(A).", true, "That's the complement rule."],
+    ["For independent events, P(A and B) = P(A) + P(B).", false, "You multiply for AND. You add (minus the overlap) for OR."],
+    ["P(A | B) is always equal to P(B | A).", false, "Mixing these up is a classic mistake."],
+    ["If P(A | B) = P(A), then A and B are independent.", true, "Knowing B didn't change the chance of A."],
+    ["The expected value is always one of the possible outcomes.", false, "A die's expected value is 3.5, which you can never roll."],
+    ["A strategy with a 40% win rate can make money.", true, "If the wins are big enough compared to the losses."],
+    ["After 5 heads in a row, tails is more likely next.", false, "That's the gambler's fallacy. It's still 50/50."],
+    ["Rolling two dice, a total of 7 is the most likely.", true, "Six of the 36 combinations add to 7."],
+    ["The chance of at least one default among many loans is smaller than for one loan.", false, "It's bigger. More chances means more risk of at least one."],
+    ["Variance measures how spread out outcomes are around the expected value.", true, "It's the expected squared distance from the mean."],
+    ["Doubling every outcome doubles the expected value.", true, "E[2X] = 2 × E[X]."],
+    ["With a positive-EV bet, betting everything each time is the best strategy.", false, "One loss wipes you out. Bet sizing matters."],
+    ["When an event is rare, even an accurate test produces mostly false alarms.", true, "That's the base-rate effect from Bayes' rule."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

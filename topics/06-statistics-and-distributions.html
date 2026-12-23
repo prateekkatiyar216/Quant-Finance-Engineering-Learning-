@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 6: Statistics &amp; Distributions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 2 · Topic 6</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · The Math Toolkit · Topic 6</span>
+  <h1>Statistics &amp; Distributions</h1>
+  <p class="lead">Probability (Topic 5) starts from a model and predicts data. Statistics goes the other way: it starts from data and tries to learn the model. This lesson gives you the tools to summarise a pile of returns, meet the famous bell curve, and measure how two assets move together.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">The centre: mean, median, mode</a></li>
+      <li><a href="#s2">The spread: variance, standard deviation, percentiles</a></li>
+      <li><a href="#s3">The shape: histograms, skew and fat tails</a></li>
+      <li><a href="#s4">The normal distribution</a></li>
+      <li><a href="#s5">The lognormal distribution: modelling prices</a></li>
+      <li><a href="#s6">Samples and the central limit theorem</a></li>
+      <li><a href="#s7">Covariance and correlation</a></li>
+      <li><a href="#s8">Where quants use this</a></li>
+      <li><a href="#s9">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. The centre: mean, median, mode</h2>
+  <p>You have a list of numbers, say a fund's monthly returns. The first question is: what's a typical value? There are three common answers:</p>
+  <ul>
+    <li><strong>Mean</strong> (the average): add them up and divide by how many there are.</li>
+    <li><strong>Median</strong>: sort them and take the middle one. Half the values are below it and half above.</li>
+    <li><strong>Mode</strong>: the value that appears most often. Useful for categories, less so for returns.</li>
+  </ul>
+  <div class="formula">mean = (x<sub>1</sub> + x<sub>2</sub> + … + x<sub>n</sub>) ÷ n<small>Returns 2%, 3%, 1%, 4%, −20% → mean = −10 ÷ 5 = −2%, median = 2%</small></div>
+  <p>Notice how that one −20% month dragged the mean below zero, while the median didn't care. The median is <strong>robust</strong> to <strong>outliers</strong> (extreme values). The mean is not. Neither is "right". They answer different questions.</p>
+
+  <h3 class="try-title">☕ Try it: a billionaire walks into a café</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Nine people in a café, with their monthly incomes. Add people and watch the mean and median.</p>
+    <div class="cells" id="mm-cells"></div>
+    <div class="btn-row">
+      <button class="primary" id="mm-bill">🤑 A billionaire walks in</button>
+      <button class="ghost" id="mm-stud">🎒 A student walks in</button>
+      <button class="ghost" id="mm-reset">Reset</button>
+    </div>
+    <div class="out">
+      <div class="stat"><div class="k">People</div><div class="v" id="mm-n"></div></div>
+      <div class="stat"><div class="k">Mean income</div><div class="v" id="mm-mean"></div></div>
+      <div class="stat"><div class="k">Median income</div><div class="v" id="mm-med"></div></div>
+    </div>
+    <div class="result" id="mm-msg"></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="s2">2. The spread: variance, standard deviation, percentiles</h2>
+  <p>You already met these in Topic 3. The <strong>variance</strong> is the average squared distance from the mean, and the <strong>standard deviation</strong> (SD) is its square root:</p>
+  <div class="formula">s² = Σ (x − mean)² ÷ (n − 1) &nbsp;&nbsp;·&nbsp;&nbsp; s = √s²</div>
+  <p><strong>Why divide by n − 1?</strong> We measure the distances from the <em>sample's own</em> mean, which sits right in the middle of our data. That makes the distances a little smaller than they'd be from the true mean. Dividing by n − 1 instead of n corrects for this. It's called <strong>Bessel's correction</strong>, and it matters most for small samples.</p>
+  <h3>Percentiles</h3>
+  <p>The <strong>p-th percentile</strong> is the value with p% of the data below it. The median is the 50th percentile. The 25th and 75th percentiles are the <strong>quartiles</strong>, and the gap between them is the <strong>interquartile range</strong> (IQR), a spread measure that, like the median, ignores outliers.</p>
+  <div class="callout"><strong>A percentile you'll use a lot</strong>"On 5% of days, we lose more than ₹X" is the <strong>5th percentile</strong> of daily profit and loss. Risk managers call ₹X the 95% <strong>Value at Risk</strong>. You'll build it properly in Topic 20.</div>
+
+  <!-- 3 -->
+  <h2 id="s3">3. The shape: histograms, skew and fat tails</h2>
+  <p>A <strong>histogram</strong> sorts data into bins and draws a bar for how many values fall in each. It shows the whole <strong>distribution</strong> at a glance. Two numbers describe its shape:</p>
+  <ul>
+    <li><strong>Skewness</strong> measures lopsidedness. <em>Positive skew</em> has a long tail to the right: mostly small losses with an occasional huge win, like a lottery ticket. <em>Negative skew</em> has a long tail to the left: steady small gains with an occasional crash, like selling insurance. Stock market returns are usually slightly negatively skewed.</li>
+    <li><strong>Kurtosis</strong> measures how heavy the tails are. A bell curve has a kurtosis of 3. Daily stock returns often have 5 to 10 or more: these are the <strong>fat tails</strong> from Topic 3. People often quote <em>excess kurtosis</em>, which is kurtosis − 3, so a bell curve has 0.</li>
+  </ul>
+  <table>
+    <tr><th>Statistic</th><th>Measures</th><th>Bell curve value</th><th>Typical daily stock returns</th></tr>
+    <tr><td>Mean</td><td>Centre</td><td>any</td><td>slightly above 0</td></tr>
+    <tr><td>Standard deviation</td><td>Spread</td><td>any</td><td>~1–2%</td></tr>
+    <tr><td>Skewness</td><td>Lopsidedness</td><td>0</td><td>slightly negative</td></tr>
+    <tr><td>Kurtosis</td><td>Tail heaviness</td><td>3</td><td>5 to 10+</td></tr>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="s4">4. The normal distribution</h2>
+  <p>The <strong>normal distribution</strong>, or bell curve, is the most important distribution in statistics. It's described completely by two numbers: its mean μ (mu), which sets the centre, and its standard deviation σ (sigma), which sets the width. We write it N(μ, σ²).</p>
+  <p>For a continuous distribution, probability is the <strong>area under the curve</strong>. The whole area is 1. Three areas are worth memorising:</p>
+  <div class="formula">68% within 1σ &nbsp;·&nbsp; 95% within 2σ &nbsp;·&nbsp; 99.7% within 3σ<small>The "68–95–99.7 rule". (95% is really 1.96σ, but 2 is close enough for mental maths.)</small></div>
+
+  <h3 class="try-title">🔔 Try it: explore the bell curve</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">A model of a stock's yearly return. Choose the mean and volatility, then choose a range to find its probability.</p>
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <div style="font-size:14px">Mean μ: <strong id="nd-m-v"></strong></div><input type="range" id="nd-m" min="-10" max="25" step="1" value="10">
+        <div style="font-size:14px;margin-top:8px">Volatility σ: <strong id="nd-s-v"></strong></div><input type="range" id="nd-s" min="5" max="50" step="1" value="20">
+      </div>
+      <div>
+        <div style="font-size:14px">From: <strong id="nd-a-v"></strong></div><input type="range" id="nd-a" min="-100" max="100" step="1" value="-10">
+        <div style="font-size:14px;margin-top:8px">To: <strong id="nd-b-v"></strong></div><input type="range" id="nd-b" min="-100" max="100" step="1" value="30">
+      </div>
+    </div>
+    <div id="nd-chart"></div>
+    <div class="btn-row" id="nd-presets">
+      <button class="ghost" data-k="1">±1σ</button><button class="ghost" data-k="2">±2σ</button><button class="ghost" data-k="3">±3σ</button><button class="ghost" data-k="loss">Probability of a loss</button>
+    </div>
+    <div class="out">
+      <div class="stat"><div class="k">P(return in this range)</div><div class="v" id="nd-p"></div></div>
+      <div class="stat"><div class="k">"From" as a z-score</div><div class="v" id="nd-za"></div></div>
+      <div class="stat"><div class="k">"To" as a z-score</div><div class="v" id="nd-zb"></div></div>
+    </div>
+  </div>
+
+  <h3>z-scores: how many σ away?</h3>
+  <p>A <strong>z-score</strong> converts any value into "number of standard deviations from the mean":</p>
+  <div class="formula">z = (x − μ) ÷ σ<small>A stock with daily μ = 0% and σ = 1% falls 3% → z = −3</small></div>
+  <p>Once you have z, you can look up its probability on the <strong>standard normal</strong> curve, N(0, 1). In code, that's the normal <em>cumulative distribution function</em> (CDF), which gives P(Z ≤ z). For example, P(Z ≤ −2) ≈ 2.3%.</p>
+
+  <h3 class="try-title">🚨 Try it: how unusual was that day?</h3>
+  <div class="card widget">
+    <div style="font-size:15px">The market moved: <strong id="zs-x-v"></strong> today</div>
+    <input type="range" id="zs-x" min="-25" max="10" step="0.5" value="-4">
+    <div style="margin-top:10px;font-size:15px">Its normal daily volatility: <strong id="zs-s-v"></strong></div>
+    <input type="range" id="zs-s" min="0.5" max="3" step="0.1" value="1.1">
+    <div class="out">
+      <div class="stat"><div class="k">z-score</div><div class="v" id="zs-z"></div></div>
+      <div class="stat"><div class="k">Bell-curve chance of a move this bad or worse</div><div class="v" id="zs-p" style="font-size:1.05rem"></div></div>
+      <div class="stat"><div class="k">Expected about once every…</div><div class="v" id="zs-t" style="font-size:1.05rem"></div></div>
+    </div>
+    <div class="result" id="zs-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Try −22.6% with 1% volatility: that's the US crash of 19 October 1987. A bell curve says it should essentially never happen, in many lifetimes of the universe. It happened. <strong>Real markets have fat tails.</strong></p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. The lognormal distribution: modelling prices</h2>
+  <p>Can we say a stock's <em>price</em> in a year is normally distributed? Not really: a normal distribution allows negative values, but a share price can't go below zero.</p>
+  <p>The usual fix is to assume the <strong>log return</strong> is normal. Then the price is <code>P<sub>0</sub> × e<sup>r</sup></code>, which is always positive. A variable whose log is normal has a <strong>lognormal distribution</strong>. It's skewed to the right: the price can at most fall to zero (−100%), but it can rise by 200%, 500% or more.</p>
+  <div class="formula">r = ln(P<sub>T</sub>/P<sub>0</sub>) ~ Normal &nbsp;⇒&nbsp; P<sub>T</sub> = P<sub>0</sub> × e<sup>r</sup> ~ Lognormal</div>
+  <p>This is exactly the assumption of the Black–Scholes model (Topic 15). You'll see a simulated lognormal histogram in the Practice Lab.</p>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Samples and the central limit theorem</h2>
+  <p>We never see the "true" distribution of returns. We see a <strong>sample</strong>, such as the last 10 years, and use it to estimate the <strong>population</strong> values. A number calculated from a sample, like the sample mean, is called a <strong>statistic</strong>, and it's random too: a different 10 years would give a different answer.</p>
+  <p>Two big results tell us how sample means behave:</p>
+  <ul>
+    <li>The <strong>central limit theorem</strong> (CLT): the average of many independent random values is approximately normal, <em>whatever</em> the shape of the original distribution. That's why the bell curve turns up everywhere.</li>
+    <li>The <strong>standard error</strong>: the uncertainty of a sample mean shrinks with the square root of the sample size.</li>
+  </ul>
+  <div class="formula">standard error of the mean = σ ÷ √n<small>Yearly returns with σ = 20%, 25 years of data → 20% ÷ 5 = 4%</small></div>
+  <p>That last example is sobering. With 25 years of data, a fund's true average return could easily be 4% higher or lower than what you measured. Estimating average returns is <em>hard</em>. Estimating volatility is much easier.</p>
+
+  <h3 class="try-title">🎰 Try it: the central limit theorem</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Pick a very un-bell-shaped distribution. Then average <em>n</em> draws from it, 3,000 times, and look at the histogram of those averages.</p>
+    <div class="btn-row" id="cl-src" style="margin-top:0">
+      <button class="ghost" data-s="die">🎲 One die (flat)</button>
+      <button class="ghost" data-s="skew">📉 Skewed (rare big losses)</button>
+      <button class="ghost" data-s="coin">🪙 Coin (0 or 1)</button>
+    </div>
+    <div style="margin-top:10px;font-size:15px">Average of <strong id="cl-n-v"></strong> draws</div>
+    <input type="range" id="cl-n" min="1" max="50" step="1" value="1">
+    <div class="bars" id="cl-bars"></div>
+    <div class="axis-labels"><span id="cl-lo"></span><span>Value of the average</span><span id="cl-hi"></span></div>
+    <div class="out">
+      <div class="stat"><div class="k">SD of a single draw</div><div class="v" id="cl-s1"></div></div>
+      <div class="stat"><div class="k">SD of the averages</div><div class="v" id="cl-sn"></div></div>
+      <div class="stat"><div class="k">σ ÷ √n predicts</div><div class="v" id="cl-pred"></div></div>
+    </div>
+    <div class="result" id="cl-msg"></div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Covariance and correlation</h2>
+  <p>So far we've described one variable at a time. But a portfolio has many assets, and what matters is how they move <em>together</em>.</p>
+  <p>The <strong>covariance</strong> is positive when two variables tend to be above their means at the same time, and negative when one tends to be high while the other is low:</p>
+  <div class="formula">cov(X, Y) = Σ (x − x̄)(y − ȳ) ÷ (n − 1)</div>
+  <p>Its size depends on the units, which makes it hard to read. Dividing by both standard deviations gives the <strong>correlation</strong>, which is always between −1 and +1:</p>
+  <div class="formula">ρ = cov(X, Y) ÷ (σ<sub>X</sub> × σ<sub>Y</sub>)<small>+1 = move perfectly together · 0 = no straight-line relationship · −1 = move perfectly opposite</small></div>
+  <table>
+    <tr><th>Pair (rough, illustrative)</th><th>Typical correlation</th></tr>
+    <tr><td>Two large Indian banks</td><td>high, ~0.6–0.8</td></tr>
+    <tr><td>Indian stocks and US stocks</td><td>moderate, ~0.3–0.6</td></tr>
+    <tr><td>Stocks and gold</td><td>low, ~0 to 0.2</td></tr>
+    <tr><td>A stock and a short position in it</td><td>exactly −1</td></tr>
+  </table>
+  <div class="callout"><strong>Three warnings</strong>
+    1. <strong>Correlation isn't causation.</strong> Ice-cream sales and drownings are correlated because both rise in summer.<br>
+    2. <strong>Correlation only sees straight lines.</strong> Y = X² has zero correlation with X (for X centred on 0), yet Y is completely determined by X.<br>
+    3. <strong>Correlations change.</strong> In a crisis, many assets fall together, so correlations jump just when you need diversification most.</div>
+
+  <h3 class="try-title">🔗 Try it: see what correlation looks like</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">200 simulated days of returns for two stocks. Each dot is one day.</p>
+    <div style="font-size:15px">True correlation ρ: <strong id="co-r-v"></strong></div>
+    <input type="range" id="co-r" min="-100" max="100" step="5" value="60">
+    <div id="co-chart"></div>
+    <div class="btn-row"><button class="primary" id="co-new">🎲 New 200 days</button></div>
+    <div class="out">
+      <div class="stat"><div class="k">Correlation measured from the sample</div><div class="v" id="co-est"></div></div>
+      <div class="stat"><div class="k">Covariance (%²)</div><div class="v" id="co-cov"></div></div>
+      <div class="stat"><div class="k">Days both moved the same way</div><div class="v" id="co-same"></div></div>
+    </div>
+    <div class="result" id="co-msg"></div>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Where quants use this</h2>
+  <table>
+    <tr><th>Where</th><th>How statistics shows up</th></tr>
+    <tr><td><strong>Option pricing</strong> (Topic 15)</td><td>Black–Scholes assumes lognormal prices and uses the normal CDF in its formula.</td></tr>
+    <tr><td><strong>Portfolio theory</strong> (Topic 18)</td><td>Correlations decide how much diversification helps.</td></tr>
+    <tr><td><strong>Risk measures</strong> (Topic 20)</td><td>Value at Risk is a percentile. Fat tails make the normal version too optimistic.</td></tr>
+    <tr><td><strong>Backtesting</strong> (Topic 22)</td><td>Standard errors tell you whether a strategy's profit could just be luck.</td></tr>
+  </table>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> scipy.stats <span class="k">import</span> norm, skew, kurtosis
+
+r = np.random.default_rng(<span class="n">1</span>).standard_t(df=<span class="n">4</span>, size=<span class="n">2500</span>) * <span class="n">0.01</span>   <span class="c"># fat-tailed fake returns</span>
+
+print(r.mean(), np.median(r), r.std(ddof=<span class="n">1</span>))
+print(np.percentile(r, <span class="n">5</span>))          <span class="c"># 5th percentile: a simple VaR</span>
+print(skew(r), kurtosis(r))          <span class="c"># kurtosis() reports EXCESS kurtosis</span>
+print(norm.cdf(-<span class="n">2</span>))                  <span class="c"># 0.0228 → P(Z ≤ −2)</span>
+
+b = <span class="n">0.5</span> * r + np.random.default_rng(<span class="n">2</span>).normal(<span class="n">0</span>, <span class="n">0.01</span>, <span class="n">2500</span>)
+print(np.corrcoef(r, b)[<span class="n">0</span>, <span class="n">1</span>])         <span class="c"># correlation between the two series</span></pre>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>The <strong>mean</strong> is pulled by outliers. The <strong>median</strong> isn't.</li>
+      <li><strong>Standard deviation</strong> measures spread. Divide by <strong>n − 1</strong> for a sample. <strong>Percentiles</strong> show where a share of the data lies.</li>
+      <li><strong>Skewness</strong> measures lopsidedness. <strong>Kurtosis</strong> measures tail heaviness: real returns have fat tails.</li>
+      <li>The <strong>normal distribution</strong> is set by μ and σ: 68% within 1σ, 95% within 2σ, 99.7% within 3σ.</li>
+      <li>A <strong>z-score</strong> = (x − μ) ÷ σ. If log returns are normal, prices are <strong>lognormal</strong>.</li>
+      <li>The <strong>CLT</strong> says averages become normal. Their <strong>standard error</strong> is σ ÷ √n.</li>
+      <li><strong>Correlation</strong> runs from −1 to +1, isn't causation, and only sees straight-line relationships.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Guess the correlation, spot a distribution's shape, find a simple Value at Risk, see why one bad data point wrecks an average, and learn how many years it takes to prove a fund manager has skill.</div>
+    </div>
+    <a class="btn" href="06-statistics-and-distributions-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="05-probability-basics.html"><div class="k">← Previous</div><div class="t">Probability Basics</div></a>
+    <a class="nav-card next" href="07-linear-algebra-essentials.html"><div class="k">Next</div><div class="t">Linear Algebra Essentials →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t06";
+  window.QUIZ = [
+    { q: "Monthly returns: 1%, 2%, 3%, 2%, −18%. Which is true?",
+      options: ["The mean is 2% and the median is −2%", "The mean is −2% and the median is 2%", "Both the mean and median are 2%", "Both are −2%"],
+      answer: 1, explain: "Sum = −10%, so the mean is −2%. Sorted: −18, 1, 2, 2, 3, so the median is 2%. The outlier drags only the mean." },
+    { q: "Why do we divide by n − 1 instead of n when calculating a sample's variance?",
+      options: ["To make the numbers smaller", "Because the first value is always ignored", "Because distances from the sample's own mean are slightly too small, so dividing by n would underestimate", "It is only a convention with no effect"],
+      answer: 2, explain: "That's Bessel's correction. The sample mean sits in the middle of the data, so deviations from it are a bit smaller than from the true mean." },
+    { q: "A strategy earns small, steady gains most months but occasionally suffers a big loss. Its returns are…",
+      options: ["Positively skewed", "Negatively skewed", "Normally distributed", "Uniformly distributed"],
+      answer: 1, explain: "A long tail to the left (big rare losses) means negative skew. Selling insurance or options often looks like this." },
+    { q: "Under a normal distribution, roughly what share of outcomes fall within 2 standard deviations of the mean?",
+      options: ["68%", "50%", "99.7%", "95%"],
+      answer: 3, explain: "The 68–95–99.7 rule: 68% within 1σ, 95% within 2σ, 99.7% within 3σ." },
+    { q: "A stock's yearly return is modelled as normal with mean 10% and σ = 20%. What's the z-score of a −30% year?",
+      options: ["−2", "−1.5", "−3", "−0.5"],
+      answer: 0, explain: "z = (−30 − 10) ÷ 20 = −40 ÷ 20 = −2." },
+    { q: "What does kurtosis measure?",
+      options: ["The average return", "How heavy the tails of a distribution are", "The correlation between two assets", "The median of the data"],
+      answer: 1, explain: "High kurtosis means extreme values are more common than in a bell curve, which has kurtosis 3 (excess kurtosis 0)." },
+    { q: "Why are share prices often modelled as lognormal rather than normal?",
+      options: ["Because log returns are always positive", "Because a lognormal price can never fall below zero", "Because it makes prices less volatile", "Because prices follow a perfect bell curve"],
+      answer: 1, explain: "If the log return is normal, the price P₀ × eʳ is always positive, just like a real share price." },
+    { q: "Yearly returns have σ = 18%. With 36 years of data, what's the standard error of the average return?",
+      options: ["0.5%", "18%", "6%", "3%"],
+      answer: 3, explain: "σ ÷ √n = 18% ÷ 6 = 3%." },
+    { q: "What does the central limit theorem say?",
+      options: ["All returns are normally distributed", "Averages of many independent draws are approximately normal, whatever the original distribution", "Large samples always have zero mean", "Correlation implies causation"],
+      answer: 1, explain: "Even averages of die rolls or coin flips become bell-shaped as the number of draws grows." },
+    { q: "Two stocks have a correlation of −0.9. What does that mean?",
+      options: ["They usually move in opposite directions", "They usually move together", "They are unrelated", "One causes the other to fall"],
+      answer: 0, explain: "A correlation close to −1 means that when one is above its average, the other is usually below its average." },
+    { q: "Y = X², with X taking values evenly spread from −1 to +1. What is the correlation between X and Y?",
+      options: ["+1", "About 0", "−1", "+0.5"],
+      answer: 1, explain: "Y rises when X moves away from 0 in either direction, so there's no straight-line trend. Correlation misses this perfect but curved relationship." },
+    { q: "The 5th percentile of a desk's daily profit is −₹20 lakh. What does that mean?",
+      options: ["The desk loses ₹20 lakh on 5% of days on average", "The worst day ever was −₹20 lakh", "On about 5% of days, the desk loses more than ₹20 lakh", "The average daily loss is ₹20 lakh"],
+      answer: 2, explain: "5% of days are below the 5th percentile. This is a simple form of the 95% Value at Risk." }
+  ];
+
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const sgn = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const k = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(n >= 1e9 ? 0 : 1) + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " L" : "₹" + (n / 1000).toFixed(0) + "k";
+
+  /* ---------- 1. Mean vs median ---------- */
+  const MM0 = [22000, 28000, 35000, 40000, 45000, 52000, 60000, 75000, 90000];
+  let mm = [...MM0];
+  function mmPaint() {
+    const m = avg(mm), md = median(mm);
+    $("mm-cells").innerHTML = [...mm].sort((a, b) => a - b).map(x => `<div class="cell${x >= 1e7 ? " on" : ""}"><small>${x >= 1e7 ? "🤑" : x < 15000 ? "🎒" : "🙂"}</small>${k(x)}</div>`).join("");
+    $("mm-n").textContent = mm.length;
+    $("mm-mean").textContent = inr(m);
+    $("mm-med").textContent = inr(md);
+    const above = mm.filter(x => x > m).length;
+    $("mm-msg").innerHTML = m > 3 * md
+      ? `🤯 The mean is now <strong>${(m / md).toFixed(0)}×</strong> the median. Only ${above} of ${mm.length} people earn more than the "average". The median still describes a typical person.`
+      : `The mean (${inr(m)}) and median (${inr(md)}) are close, because there are no extreme values.`;
+  }
+  $("mm-bill").onclick = () => { mm.push(1e9); mmPaint(); };
+  $("mm-stud").onclick = () => { mm.push(5000); mmPaint(); };
+  $("mm-reset").onclick = () => { mm = [...MM0]; mmPaint(); };
+  mmPaint();
+
+  /* ---------- 2. Normal explorer ---------- */
+  // Draws a bell curve with the area between a and b shaded. All inputs in %.
+  function bell(mu, s, a, b) {
+    const w = 640, h = 230, L = 20, R = 20, T = 14, B = 34, lo = mu - 4 * s, hi = mu + 4 * s, peak = 1 / (s * Math.sqrt(2 * Math.PI));
+    const X = x => L + (x - lo) / (hi - lo) * (w - L - R), Y = y => h - B - y / peak * (h - T - B);
+    const pdf = x => Math.exp(-((x - mu) ** 2) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
+    const pts = []; for (let i = 0; i <= 160; i++) { const x = lo + (hi - lo) * i / 160; pts.push([x, pdf(x)]); }
+    const aa = Math.max(lo, Math.min(a, b)), bb = Math.min(hi, Math.max(a, b));
+    const shade = []; if (bb > aa) { for (let i = 0; i <= 80; i++) { const x = aa + (bb - aa) * i / 80; shade.push(X(x).toFixed(1) + "," + Y(pdf(x)).toFixed(1)); } }
+    const ticks = [-3, -2, -1, 0, 1, 2, 3].map(z => { const x = mu + z * s; return `<line x1="${X(x)}" x2="${X(x)}" y1="${h - B}" y2="${h - B + 5}" style="stroke:var(--faint)"/><text x="${X(x)}" y="${h - B + 19}" text-anchor="middle" style="fill:var(--faint);font-size:12px;font-family:var(--font)">${sgn(x, 0)}%</text>`; }).join("");
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}">
+      ${shade.length ? `<polygon points="${X(aa)},${Y(0)} ${shade.join(" ")} ${X(bb)},${Y(0)}" style="fill:color-mix(in srgb, var(--accent) 35%, transparent)"/>` : ""}
+      <line x1="${L}" x2="${w - R}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--border)"/>
+      <polyline fill="none" style="stroke:var(--accent);stroke-width:2.4" points="${pts.map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ")}"/>
+      ${ticks}</svg>`;
+  }
+  function ndUpdate() {
+    const mu = +$("nd-m").value, s = +$("nd-s").value, a = +$("nd-a").value, b = +$("nd-b").value;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    $("nd-m-v").textContent = sgn(mu, 0) + "%"; $("nd-s-v").textContent = s + "%";
+    $("nd-a-v").textContent = sgn(a, 0) + "%"; $("nd-b-v").textContent = sgn(b, 0) + "%";
+    $("nd-chart").innerHTML = bell(mu, s, a, b);
+    const za = (lo - mu) / s, zb = (hi - mu) / s;
+    $("nd-p").textContent = vpct(normCdf(zb) - normCdf(za));
+    $("nd-za").textContent = sgn(za, 2); $("nd-zb").textContent = sgn(zb, 2);
+  }
+  ["nd-m", "nd-s", "nd-a", "nd-b"].forEach(id => $(id).addEventListener("input", ndUpdate));
+  $("nd-presets").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    const mu = +$("nd-m").value, s = +$("nd-s").value, z = btn.dataset.k;
+    if (z === "loss") { $("nd-a").value = -100; $("nd-b").value = 0; }
+    else { $("nd-a").value = Math.max(-100, mu - z * s); $("nd-b").value = Math.min(100, mu + z * s); }
+    ndUpdate();
+  });
+  ndUpdate();
+
+  /* ---------- 3. z-score ---------- */
+  function zsUpdate() {
+    const x = +$("zs-x").value, s = +$("zs-s").value, z = x / s;
+    $("zs-x-v").textContent = sgn(x, 1) + "%"; $("zs-s-v").textContent = s.toFixed(1) + "%";
+    $("zs-z").textContent = sgn(z, 2);
+    // chance of a move at least this extreme in the same direction
+    const p = z < 0 ? normCdf(z) : 1 - normCdf(z);
+    // For very large |z| the CDF underflows; use the asymptotic tail formula instead
+    const logp = Math.abs(z) > 7 ? -z * z / 2 - Math.log(Math.abs(z) * Math.sqrt(2 * Math.PI)) : Math.log(Math.max(p, 1e-300));
+    const pText = Math.abs(z) > 7 ? `about 1 in 10<sup>${(-logp / Math.LN10).toFixed(0)}</sup>` : p < 1e-4 ? `1 in ${Math.round(1 / p).toLocaleString("en-IN")}` : vpct(p, 2);
+    $("zs-p").innerHTML = pText;
+    const years = Math.exp(-logp) / 252;
+    $("zs-t").innerHTML = years < 1 ? `${(Math.exp(-logp)).toFixed(0)} trading days` : years < 1e6 ? `${Math.round(years).toLocaleString("en-IN")} years` : `10<sup>${Math.log10(years).toFixed(0)}</sup> years`;
+    $("zs-msg").innerHTML = Math.abs(z) < 1 ? "😴 A normal day: well within one standard deviation."
+      : Math.abs(z) < 2 ? "A noticeable move, but these happen every few weeks."
+      : Math.abs(z) < 3 ? "📰 A big day. Under a bell curve, a few times a year."
+      : Math.abs(z) < 5 ? "🚨 A rare event under the bell curve. In real markets, moves like this happen far more often than this suggests."
+      : "💥 The bell curve says this is essentially impossible. When it happens anyway, the model is wrong, not the market.";
+  }
+  ["zs-x", "zs-s"].forEach(id => $(id).addEventListener("input", zsUpdate));
+  zsUpdate();
+
+  /* ---------- 4. Central limit theorem ---------- */
+  const CL = {
+    die:  { draw: () => 1 + Math.floor(Math.random() * 6), mu: 3.5, sd: Math.sqrt(35 / 12), lo: 1, hi: 6, name: "die roll" },
+    skew: { draw: () => Math.random() < 0.1 ? -9 : 1, mu: 0, sd: 3, lo: -9, hi: 1, name: "return" },
+    coin: { draw: () => Math.random() < 0.5 ? 0 : 1, mu: 0.5, sd: 0.5, lo: 0, hi: 1, name: "coin" }
+  };
+  let clSrc = "die";
+  function clUpdate() {
+    const n = +$("cl-n").value, S = CL[clSrc];
+    $("cl-n-v").textContent = n;
+    $("cl-src").querySelectorAll("button").forEach(b => b.classList.toggle("right", b.dataset.s === clSrc));
+    const means = Array.from({ length: 3000 }, () => { let t = 0; for (let i = 0; i < n; i++) t += S.draw(); return t / n; });
+    const bins = 30, cnt = Array(bins).fill(0);
+    means.forEach(m => cnt[Math.min(bins - 1, Math.floor((m - S.lo) / (S.hi - S.lo) * bins))]++);
+    const mx = Math.max(...cnt);
+    $("cl-bars").innerHTML = cnt.map(c => `<div class="bar" style="height:${c / mx * 100}%;background:var(--accent)"></div>`).join("");
+    $("cl-lo").textContent = S.lo; $("cl-hi").textContent = S.hi;
+    $("cl-s1").textContent = S.sd.toFixed(3);
+    $("cl-sn").textContent = stdev(means).toFixed(3);
+    $("cl-pred").textContent = (S.sd / Math.sqrt(n)).toFixed(3);
+    $("cl-msg").innerHTML = n === 1 ? "With n = 1, you just see the original distribution. It looks nothing like a bell. Now drag the slider."
+      : n < 8 ? "The shape is already changing: values near the middle are becoming more common."
+      : `✅ Averaging ${n} draws gives a bell shape, and its spread matches σ ÷ √n. ` + (clSrc === "skew" ? "Even the very lopsided distribution gets there, although it needs a larger n." : "");
+  }
+  $("cl-src").querySelectorAll("button").forEach(b => b.onclick = () => { clSrc = b.dataset.s; clUpdate(); });
+  $("cl-n").addEventListener("input", clUpdate);
+  clUpdate();
+
+  /* ---------- 5. Correlation scatter ---------- */
+  let coZ;
+  function coDraw() { coZ = Array.from({ length: 200 }, () => [gauss(), gauss()]); coUpdate(); }
+  function coUpdate() {
+    const r = +$("co-r").value / 100;
+    $("co-r-v").textContent = sgn(r, 2);
+    const pts = coZ.map(([a, b]) => [a * 1.5, (r * a + Math.sqrt(1 - r * r) * b) * 1.5]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), mx = avg(xs), my = avg(ys);
+    const cov = pts.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / 199, est = cov / (stdev(xs) * stdev(ys));
+    $("co-chart").innerHTML = xyChart({ points: pts.map(([x, y]) => ({ x: Math.max(-5, Math.min(5, x)), y: Math.max(-5, Math.min(5, y)), color: "color-mix(in srgb, var(--accent) 70%, transparent)", label: "" })), xr: [-5, 5], yr: [-5, 5], ticks: 4, xfmt: v => sgn(v, 0) + "%", yfmt: v => sgn(v, 0) + "%", xlabel: "Stock A's daily return", ylabel: "Stock B's daily return", h: 320 })
+      .replace(/r="6"/g, 'r="3.5"').replace(/r="14"/g, 'r="0"');
+    $("co-est").textContent = sgn(est, 2);
+    $("co-cov").textContent = sgn(cov, 2);
+    const same = pts.filter(([x, y]) => x * y > 0).length;
+    $("co-same").textContent = same + " / 200";
+    $("co-msg").innerHTML = Math.abs(r) < 0.15 ? "A shapeless cloud: knowing A's return tells you almost nothing about B's."
+      : r > 0.85 ? "A tight upward line. These two stocks offer almost no diversification against each other."
+      : r < -0.85 ? "A tight downward line: one is almost a hedge for the other."
+      : `A ${r > 0 ? "rising" : "falling"} cloud. Notice the sample's correlation (${sgn(est, 2)}) isn't exactly the true ${sgn(r, 2)}: it's an estimate, with its own noise.`;
+  }
+  $("co-r").addEventListener("input", coUpdate);
+  $("co-new").onclick = coDraw;
+  coDraw();
+
+  /* ---------- 6. Flashcards ---------- */
+  let CARDS = [
+    ["Mean", "The sum of the values divided by how many there are"],
+    ["Median", "The middle value once sorted. Not affected by outliers"],
+    ["Outlier", "A value far away from the rest of the data"],
+    ["Bessel's correction", "Dividing by n − 1 instead of n for a sample's variance"],
+    ["Percentile", "The value with a given share of the data below it"],
+    ["Interquartile range", "The 75th percentile minus the 25th percentile"],
+    ["Histogram", "Bars showing how many values fall into each bin"],
+    ["Skewness", "How lopsided a distribution is. Negative = long left tail"],
+    ["Kurtosis", "How heavy the tails are. A bell curve has 3"],
+    ["Normal distribution", "The bell curve, set by its mean μ and standard deviation σ"],
+    ["68–95–99.7 rule", "Share of a normal distribution within 1, 2 and 3 σ of the mean"],
+    ["z-score", "(x − μ) ÷ σ: how many standard deviations from the mean"],
+    ["Lognormal", "A variable whose log is normal. Always positive, skewed right"],
+    ["Central limit theorem", "Averages of many independent draws are roughly normal"],
+    ["Standard error", "The uncertainty of a sample mean: σ ÷ √n"],
+    ["Correlation", "Covariance scaled to between −1 and +1"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

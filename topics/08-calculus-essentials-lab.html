@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 8 Practice Lab: Calculus Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body class="lab" data-lab="t08">
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Topic 8 · Practice Lab</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · Topic 8 · Practice Lab</span>
+  <h1>Practice Lab: Calculus Essentials</h1>
+  <p class="lead">15 extra hands-on activities for Topic 8. Read slopes from charts, roll a ball downhill with gradient descent, find the best price for a product, discover why log and simple returns are nearly equal, and see which bonds are most sensitive to rates.</p>
+
+  <div class="card">
+    <div class="lab-progress">
+      <strong>Your lab progress</strong>
+      <div class="progress-bar"><div id="lab-bar"></div></div>
+      <span id="lab-count" style="font-family:var(--mono);font-size:14px">0 / 15</span>
+      <button class="ghost" id="lab-reset" style="padding:6px 12px;font-size:13px">Reset</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">An activity is marked <span class="pos">✓ Tried</span> once you interact with it. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="card toc">
+    <strong>Activities</strong>
+    <ol>
+      <li><a href="#a1">Is that derivative right?</a></li>
+      <li><a href="#a2">Read the slope</a></li>
+      <li><a href="#a3">How small should h be?</a></li>
+      <li><a href="#a4">Money that grows at its own rate</a></li>
+      <li><a href="#a5">Why log returns ≈ simple returns</a></li>
+      <li><a href="#a6">The profit-maximising price</a></li>
+      <li><a href="#a7">Gradient descent</a></li>
+      <li><a href="#a8">Convex or concave?</a></li>
+      <li><a href="#a9">Product rule: a US stock in rupees</a></li>
+      <li><a href="#a10">Taylor series: building eˣ</a></li>
+      <li><a href="#a11">Which Greek is it?</a></li>
+      <li><a href="#a12">Left, right or middle rectangles?</a></li>
+      <li><a href="#a13">A continuous stream of cash</a></li>
+      <li><a href="#a14">Which bond is most sensitive?</a></li>
+      <li><a href="#a15">60-second speed round</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section class="lab-act" data-act="a1">
+    <h2 id="a1">1. Is that derivative right?</h2>
+    <p>Use the rules from the lesson to check each claim.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Right or wrong?</span><strong id="dr-score">0 / 0</strong></div>
+      <div id="dr"></div>
+      <div class="btn-row"><button class="ghost" id="dr-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Most mistakes come from forgetting the chain rule: the derivative of e<sup>kx</sup> needs the extra factor k.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab-act" data-act="a2">
+    <h2 id="a2">2. Read the slope</h2>
+    <p>At the marked point, is the curve going up, going down, or flat?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>Round <strong id="rs-round">1</strong> / 8</span><span>Score: <strong id="rs-score">0</strong></span></div>
+      <div id="rs-chart"></div>
+      <div class="btn-row" id="rs-btns">
+        <button class="ghost" data-a="1">📈 Positive slope</button><button class="ghost" data-a="0">➖ Zero slope</button><button class="ghost" data-a="-1">📉 Negative slope</button>
+      </div>
+      <div class="result" id="rs-msg"></div>
+    </div>
+    <p class="takeaway">Imagine walking along the curve from left to right. Uphill = positive, downhill = negative, at the very top or bottom = zero.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab-act" data-act="a3">
+    <h2 id="a3">3. How small should h be?</h2>
+    <p>Computers find derivatives by nudging: [f(x + h) − f(x)] ÷ h. Smaller h should be better… until it isn't. Here f(x) = eˣ at x = 1, where the true slope is e = 2.71828…</p>
+    <div class="card widget">
+      <div style="font-size:15px">h = <strong id="nh-v"></strong></div>
+      <input type="range" id="nh" min="1" max="15" step="1" value="4">
+      <div class="out">
+        <div class="stat"><div class="k">Forward difference error</div><div class="v" id="nh-f"></div></div>
+        <div class="stat"><div class="k">Central difference error</div><div class="v" id="nh-c"></div></div>
+      </div>
+      <div id="nh-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Forward difference <span class="sw" style="background:var(--accent-2)"></span>Central difference · error on a log scale, h from 10⁻¹ (left) to 10⁻¹⁵ (right)</div>
+      <div class="result" id="nh-msg"></div>
+    </div>
+    <p class="takeaway">Too big an h gives the wrong slope. Too small an h and the computer's rounding errors take over, because it subtracts two almost-equal numbers. Central differences with h around 10⁻⁵ are a good default.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab-act" data-act="a4">
+    <h2 id="a4">4. Money that grows at its own rate</h2>
+    <p>₹1,00,000 grows with continuous compounding: V(t) = 1,00,000 × e<sup>rt</sup>. Its slope is dV/dt = r × V(t). Pick a moment and look at the speed of growth.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Interest rate r: <strong id="gr-r-v"></strong></div>
+      <input type="range" id="gr-r" min="1" max="20" step="0.5" value="8">
+      <div style="margin-top:10px;font-size:15px">Year t: <strong id="gr-t-v"></strong></div>
+      <input type="range" id="gr-t" min="0" max="30" step="1" value="15">
+      <div id="gr-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Value V(t)</div><div class="v" id="gr-v"></div></div>
+        <div class="stat"><div class="k">Growing at (₹ per year)</div><div class="v pos" id="gr-d"></div></div>
+        <div class="stat"><div class="k">Speed ÷ value</div><div class="v" id="gr-ratio"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">The ₹ speed keeps increasing, but speed ÷ value is always exactly r. That's the definition of steady compound growth, and it's why eˣ, the function that is its own derivative, sits at the heart of finance.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab-act" data-act="a5">
+    <h2 id="a5">5. Why log returns ≈ simple returns</h2>
+    <p>The log return is ln(1 + R). Near R = 0, the curve ln(1 + R) has slope 1, so its tangent line is just R. For small moves, the two are almost identical.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Simple return R: <strong id="lr-v"></strong></div>
+      <input type="range" id="lr" min="-60" max="100" step="1" value="10">
+      <div id="lr-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Simple return R</div><div class="v" id="lr-s"></div></div>
+        <div class="stat"><div class="k">Log return ln(1 + R)</div><div class="v" id="lr-l"></div></div>
+        <div class="stat"><div class="k">Taylor guess R − R²/2</div><div class="v" id="lr-t"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">The second-order Taylor term, −R²/2, explains most of the gap. It's the same ½σ² that showed up as volatility drag in Topic 3.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab-act" data-act="a6">
+    <h2 id="a6">6. The profit-maximising price</h2>
+    <p>You sell a product. The higher the price p, the fewer you sell: quantity = 1,000 − 20p. Each unit costs you c to make. What price makes the most profit?</p>
+    <div class="card widget">
+      <div style="font-size:15px">Cost per unit c: <strong id="pm-c-v"></strong></div>
+      <input type="range" id="pm-c" min="0" max="40" step="1" value="10">
+      <div style="margin-top:10px;font-size:15px">Your price p: <strong id="pm-p-v"></strong></div>
+      <input type="range" id="pm-p" min="0" max="50" step="0.5" value="40">
+      <div id="pm-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Profit (p − c)(1,000 − 20p)</div><div class="v" id="pm-pr"></div></div>
+        <div class="stat"><div class="k">Slope d(profit)/dp</div><div class="v" id="pm-sl"></div></div>
+        <div class="stat"><div class="k">Best price (slope = 0)</div><div class="v" id="pm-best"></div></div>
+      </div>
+      <div class="result" id="pm-msg"></div>
+    </div>
+    <p class="takeaway">d(profit)/dp = 1,000 + 20c − 40p. Setting it to zero gives p* = 25 + c ÷ 2. Notice that only half of a cost increase gets passed on to customers.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab-act" data-act="a7">
+    <h2 id="a7">7. Gradient descent</h2>
+    <p>When you can't solve f′ = 0 by hand, you can walk downhill instead: x<sub>new</sub> = x − (step size) × f′(x). This is how machine learning models are trained. Find the bottom of this bumpy valley.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Step size (learning rate): <strong id="gd-lr-v"></strong></div>
+      <input type="range" id="gd-lr" min="1" max="60" step="1" value="10">
+      <div class="btn-row"><button class="primary" id="gd-step">👣 One step</button><button class="primary" id="gd-run">⏩ 20 steps</button><button class="ghost" id="gd-reset">Start again</button></div>
+      <div id="gd-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Steps taken</div><div class="v" id="gd-n"></div></div>
+        <div class="stat"><div class="k">Current x</div><div class="v" id="gd-x"></div></div>
+        <div class="stat"><div class="k">Slope f′(x)</div><div class="v" id="gd-d"></div></div>
+      </div>
+      <div class="result" id="gd-msg"></div>
+    </div>
+    <p class="takeaway">Too small a step crawls. Too big a step overshoots and bounces around, or flies off. And gradient descent can get stuck in a small dip that isn't the lowest point, which is a real headache in machine learning.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab-act" data-act="a8">
+    <h2 id="a8">8. Convex or concave?</h2>
+    <p>Does each curve bend upwards (convex, f″ &gt; 0) or downwards (concave, f″ &lt; 0)?</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Classify the curve</span><strong id="cx-score">0 / 0</strong></div>
+      <div id="cx"></div>
+      <div class="btn-row"><button class="ghost" id="cx-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Owning convexity (bonds, bought options) means big moves in either direction help you more than a straight line would suggest. Selling options gives you concave exposure: big moves hurt.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="lab-act" data-act="a9">
+    <h2 id="a9">9. Product rule: a US stock in rupees</h2>
+    <p>You own one US share. Its value in rupees is V = S × X, where S is the price in dollars and X is rupees per dollar. Both move. The product rule says ΔV ≈ X × ΔS + S × ΔX.</p>
+    <div class="card widget">
+      <p style="margin-top:0;font-size:15px">Today: S = $200, X = ₹85 per dollar, so V = ₹17,000.</p>
+      <div style="font-size:15px">Change in share price ΔS: <strong id="pr-s-v"></strong></div>
+      <input type="range" id="pr-s" min="-40" max="40" step="1" value="10">
+      <div style="margin-top:10px;font-size:15px">Change in exchange rate ΔX: <strong id="pr-x-v"></strong></div>
+      <input type="range" id="pr-x" min="-8" max="8" step="0.5" value="2">
+      <div class="table-wrap"><table><tbody id="pr-body"></tbody></table></div>
+      <div class="result" id="pr-msg"></div>
+    </div>
+    <p class="takeaway">The product rule is a first-order estimate. The small leftover is ΔS × ΔX, a second-order term, which only matters when both moves are big.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="lab-act" data-act="a10">
+    <h2 id="a10">10. Taylor series: building eˣ</h2>
+    <p>Any smooth function can be approximated near a point by a polynomial built from its derivatives. For eˣ around 0, every derivative is 1, so: eˣ ≈ 1 + x + x²/2! + x³/3! + …</p>
+    <div class="card widget">
+      <div style="font-size:15px">Number of terms after the 1: <strong id="ty-n-v"></strong></div>
+      <input type="range" id="ty-n" min="1" max="8" step="1" value="2">
+      <div style="margin-top:10px;font-size:15px">Check at x = <strong id="ty-x-v"></strong></div>
+      <input type="range" id="ty-x" min="-3" max="3" step="0.1" value="1">
+      <div id="ty-chart"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>eˣ <span class="sw" style="background:var(--warn)"></span>Taylor polynomial (dashed)</div>
+      <div class="out">
+        <div class="stat"><div class="k">True eˣ</div><div class="v" id="ty-true"></div></div>
+        <div class="stat"><div class="k">Polynomial</div><div class="v" id="ty-poly"></div></div>
+        <div class="stat"><div class="k">Error</div><div class="v" id="ty-err"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">Close to the starting point, a couple of terms are enough. Further away you need more. Duration-plus-convexity and delta-plus-gamma are exactly the first two Taylor terms.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="lab-act" data-act="a11">
+    <h2 id="a11">11. Which Greek is it?</h2>
+    <p>Each Greek is a partial derivative of an option's value V. Match the description.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">Name the Greek</span><strong id="gk-score">0 / 0</strong></div>
+      <div id="gk"></div>
+      <div class="btn-row"><button class="ghost" id="gk-reset">Start over</button></div>
+    </div>
+    <p class="takeaway">Delta and gamma: stock price (first and second derivative). Vega: volatility. Theta: time. Rho: interest rate. Topic 16 is all about them.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="lab-act" data-act="a12">
+    <h2 id="a12">12. Left, right or middle rectangles?</h2>
+    <p>Estimate the area under f(x) = x² from 0 to 2 (exactly 8 ÷ 3 ≈ 2.6667). Where should each rectangle take its height from?</p>
+    <div class="card widget">
+      <div class="btn-row" id="rm-m" style="margin-top:0"><button class="ghost" data-m="0">Left edge</button><button class="ghost" data-m="0.5">Midpoint</button><button class="ghost" data-m="1">Right edge</button></div>
+      <div style="margin-top:10px;font-size:15px">Rectangles: <strong id="rm-n-v"></strong></div>
+      <input type="range" id="rm-n" min="1" max="40" step="1" value="4">
+      <div id="rm-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">Estimate</div><div class="v" id="rm-est"></div></div>
+        <div class="stat"><div class="k">Error</div><div class="v" id="rm-err"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">For a rising curve, left edges underestimate and right edges overestimate. Midpoints are far more accurate for the same number of rectangles.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="lab-act" data-act="a13">
+    <h2 id="a13">13. A continuous stream of cash</h2>
+    <p>A business earns ₹10 lakh a year, arriving smoothly every moment rather than once a year. Its present value is an integral: ∫₀ᵀ c e<sup>−rt</sup> dt = c × (1 − e<sup>−rT</sup>) ÷ r.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Discount rate r: <strong id="cs-r-v"></strong></div>
+      <input type="range" id="cs-r" min="1" max="20" step="0.5" value="8">
+      <div style="margin-top:10px;font-size:15px">Years T: <strong id="cs-t-v"></strong></div>
+      <input type="range" id="cs-t" min="1" max="100" step="1" value="20">
+      <div id="cs-chart"></div>
+      <div class="out">
+        <div class="stat"><div class="k">PV of the continuous stream</div><div class="v" id="cs-c"></div></div>
+        <div class="stat"><div class="k">PV if paid once at each year-end</div><div class="v" id="cs-d"></div></div>
+        <div class="stat"><div class="k">Forever (T → ∞): c ÷ r</div><div class="v" id="cs-inf"></div></div>
+      </div>
+    </div>
+    <p class="takeaway">The area under the discounted cash-flow curve is the present value. Money arriving sooner is worth more, so the continuous stream is worth a bit more than year-end payments. And with T → ∞ the area stays finite: c ÷ r, the formula for a perpetuity.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="lab-act" data-act="a14">
+    <h2 id="a14">14. Which bond is most sensitive?</h2>
+    <p>The page finds each bond's modified duration with a numerical derivative (−P′ ÷ P). Change the coupon and the yield, and see which bonds feel a rate rise most.</p>
+    <div class="card widget">
+      <div style="font-size:15px">Coupon rate: <strong id="bs-c-v"></strong></div>
+      <input type="range" id="bs-c" min="0" max="12" step="0.5" value="7">
+      <div style="margin-top:10px;font-size:15px">Yield: <strong id="bs-y-v"></strong></div>
+      <input type="range" id="bs-y" min="1" max="14" step="0.5" value="7">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Maturity</th><th class="num">Price</th><th class="num">Modified duration</th><th class="num">If yields rise 1%</th></tr></thead>
+        <tbody id="bs-body"></tbody>
+      </table></div>
+      <div class="result" id="bs-msg"></div>
+    </div>
+    <p class="takeaway">Longer maturity → more sensitive. Lower coupon → more sensitive, because more of the money arrives at the end. A zero-coupon bond's duration is almost its full maturity.</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="lab-act" data-act="a15">
+    <h2 id="a15">15. 60-second speed round</h2>
+    <p>True or false? Answer as many as you can in 60 seconds.</p>
+    <div class="card widget">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px">
+        <span>⏱ <strong id="tf-time">60s</strong></span>
+        <span>Score: <strong id="tf-score">0 / 0</strong></span>
+      </div>
+      <div class="timer-bar"><div id="tf-bar" style="width:100%"></div></div>
+      <div class="big-q" id="tf-q">Press start when you're ready.</div>
+      <div class="btn-row">
+        <button class="primary" id="tf-start">Start</button>
+        <span id="tf-btns" hidden style="display:contents">
+          <button class="primary" id="tf-t" style="background:var(--good)">✔ True</button>
+          <button class="primary" id="tf-f" style="background:var(--bad)">✘ False</button>
+        </span>
+      </div>
+      <div class="result" id="tf-fb"></div>
+    </div>
+  </section>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="08-calculus-essentials.html"><div class="k">← Back to lesson</div><div class="t">Calculus Essentials</div></a>
+    <a class="nav-card next" href="08-calculus-essentials.html#quiz-sec"><div class="k">Ready?</div><div class="t">Take the Topic 8 quiz →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  const sgn = (x, d = 2) => (x < -1e-12 ? "−" : "") + Math.abs(x).toFixed(d);
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+  const clipSvg = s => s.replace(/<svg /, '<svg style="overflow:hidden" ');
+  const lakh = n => (n < 0 ? "−" : "") + "₹" + (Math.abs(n) / 1e5).toFixed(2) + " L";
+
+  /* ---------- 1. Is that derivative right? ---------- */
+  $("dr-reset").onclick = classifier("dr", "dr-score", [
+    ["f(x) = x⁵ → f′(x) = 5x⁴", "y", "Power rule: bring down the 5, reduce the power by 1."],
+    ["f(x) = 3x² + 7 → f′(x) = 6x + 7", "n", "The constant 7 has slope 0. f′(x) = 6x."],
+    ["f(x) = e^{3x} → f′(x) = e^{3x}", "n", "Chain rule: f′(x) = 3e^{3x}."],
+    ["f(x) = ln x → f′(x) = 1/x", "y", "That's the standard rule."],
+    ["f(x) = 1/x = x⁻¹ → f′(x) = −1/x²", "y", "Power rule with n = −1: −1 × x⁻²."],
+    ["f(x) = √x = x^{1/2} → f′(x) = 1/(2√x)", "y", "½ x^{−1/2} = 1 ÷ (2√x)."],
+    ["f(r) = 100e^{−5r} → f′(r) = −500e^{−5r}", "y", "Chain rule: 100 × (−5) × e^{−5r}. A higher rate lowers the present value."],
+    ["f(x) = x² × x³ → f′(x) = 2x × 3x² = 6x³", "n", "You can't just multiply the derivatives. x² × x³ = x⁵, so f′ = 5x⁴. (The product rule gives the same: 2x·x³ + x²·3x² = 5x⁴.)"]
+  ], [["y", "✅ Right"], ["n", "❌ Wrong"]]);
+
+  /* ---------- 2. Read the slope ---------- */
+  const RS_F = [
+    { f: x => Math.sin(x), d: x => Math.cos(x), r: [0, 6.28] },
+    { f: x => x * x - 2 * x, d: x => 2 * x - 2, r: [-1, 3] },
+    { f: x => x ** 3 - 3 * x, d: x => 3 * x * x - 3, r: [-2, 2] },
+    { f: x => Math.exp(-x * x), d: x => -2 * x * Math.exp(-x * x), r: [-2, 2] },
+    { f: x => Math.log(x), d: x => 1 / x, r: [0.2, 4] }
+  ];
+  let rs = { round: 0, score: 0, ans: 0, done: false };
+  function rsNext() {
+    if (rs.round >= 8) { $("rs-chart").innerHTML = ""; $("rs-msg").innerHTML = `🏁 Finished: <strong>${rs.score} / 8</strong>. <button class="primary" id="rs-again" style="margin-left:8px">Play again</button>`; $("rs-again").onclick = () => { rs = { round: 0, score: 0 }; $("rs-score").textContent = 0; rsNext(); }; rs.done = true; return; }
+    const F = RS_F[Math.floor(Math.random() * RS_F.length)], [a, b] = F.r;
+    // Sometimes place the point exactly at a flat spot
+    const flats = range(a, b, 400).filter((x, i, arr) => i && Math.sign(F.d(x)) !== Math.sign(F.d(arr[i - 1])));
+    const x = flats.length && Math.random() < 0.3 ? flats[Math.floor(Math.random() * flats.length)] : a + (b - a) * (0.1 + 0.8 * Math.random());
+    const m = F.d(x); rs.ans = Math.abs(m) < 0.06 ? 0 : Math.sign(m); rs.m = m; rs.done = false;
+    rs.round++; $("rs-round").textContent = rs.round; $("rs-msg").innerHTML = "";
+    const ys = range(a, b, 100).map(F.f), lo = Math.min(...ys), hi = Math.max(...ys), p = (hi - lo) * 0.1;
+    $("rs-chart").innerHTML = xyChart({ curves: [{ pts: range(a, b, 100).map(v => [v, F.f(v)]), color: "var(--accent)" }], points: [{ x, y: F.f(x), color: "var(--warn)", label: "here" }], xr: [a, b], yr: [lo - p, hi + p], ticks: 4, xfmt: v => sgn(v, 1), yfmt: v => sgn(v, 1), h: 240 });
+    $("rs-btns").querySelectorAll("button").forEach(btn => { btn.disabled = false; btn.classList.remove("right", "wrong"); });
+  }
+  $("rs-btns").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    if (rs.done) return;
+    rs.done = true;
+    const ok = +btn.dataset.a === rs.ans;
+    $("rs-btns").querySelectorAll("button").forEach(b => { b.disabled = true; if (+b.dataset.a === rs.ans) b.classList.add("right"); });
+    if (!ok) btn.classList.add("wrong"); else rs.score++;
+    $("rs-score").textContent = rs.score;
+    $("rs-msg").innerHTML = (ok ? "✅ " : "❌ ") + `The slope there is ${sgn(rs.m, 2)}. <button class="primary" id="rs-next" style="margin-left:8px">Next →</button>`;
+    $("rs-next").onclick = rsNext;
+  });
+  rsNext();
+
+  /* ---------- 3. Numerical derivative accuracy ---------- */
+  const NH_E = k => { const h = 10 ** -k; return [Math.abs((Math.exp(1 + h) - Math.exp(1)) / h - Math.E), Math.abs((Math.exp(1 + h) - Math.exp(1 - h)) / (2 * h) - Math.E)]; };
+  function nhUpdate() {
+    const k = +$("nh").value, [f, c] = NH_E(k), lg = v => Math.log10(Math.max(v, 1e-17));
+    $("nh-v").textContent = "10⁻" + String(k).split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("");
+    $("nh-f").textContent = f.toExponential(1); $("nh-c").textContent = c.toExponential(1);
+    const all = Array.from({ length: 15 }, (_, i) => NH_E(i + 1));
+    $("nh-chart").innerHTML = lineChart([all.map(e => lg(e[0])), all.map(e => lg(e[1]))], { h: 200, colors: ["var(--accent)", "var(--accent-2)"], dots: [{ i: k - 1, v: lg(f), color: "var(--accent)" }, { i: k - 1, v: lg(c), color: "var(--accent-2)" }], yfmt: v => "10^" + v.toFixed(0) });
+    const best = all.reduce((bi, e, i) => e[1] < all[bi][1] ? i : bi, 0) + 1;
+    $("nh-msg").innerHTML = k <= 3 ? "h is too big: the secant isn't close to the tangent yet." : k >= 11 ? "⚠️ h is so small that rounding errors dominate. The computer stores about 16 significant digits, and f(x + h) − f(x) wipes most of them out." : `A good range. The most accurate central difference here is around h = 10⁻${best}.`;
+  }
+  $("nh").addEventListener("input", nhUpdate);
+  nhUpdate();
+
+  /* ---------- 4. Growth rate ---------- */
+  function grUpdate() {
+    const r = +$("gr-r").value / 100, t = +$("gr-t").value, V = x => 1e5 * Math.exp(r * x), v = V(t), d = r * v;
+    $("gr-r-v").textContent = vpct(r); $("gr-t-v").textContent = t;
+    const ts = range(0, 30, 60);
+    $("gr-chart").innerHTML = clipSvg(xyChart({ curves: [{ pts: ts.map(x => [x, V(x)]), color: "var(--accent)" }, { pts: [[t - 6, v - 6 * d], [t + 6, v + 6 * d]], color: "var(--warn)", dash: true }], points: [{ x: t, y: v, color: "var(--warn)", label: `slope ${inr(d)}/yr` }], xr: [0, 30], yr: [0, V(30) * 1.05], ticks: 3, xfmt: x => x.toFixed(0), yfmt: y => lakh(y), xlabel: "Years", ylabel: "Value", h: 260 }));
+    $("gr-v").textContent = inr(v); $("gr-d").textContent = inr(d); $("gr-ratio").textContent = vpct(d / v);
+  }
+  ["gr-r", "gr-t"].forEach(id => $(id).addEventListener("input", grUpdate));
+  grUpdate();
+
+  /* ---------- 5. Log vs simple ---------- */
+  function lrUpdate() {
+    const R = +$("lr").value / 100, xs = range(-0.6, 1, 80);
+    $("lr-v").textContent = pct(R, 0);
+    $("lr-chart").innerHTML = clipSvg(xyChart({ curves: [{ pts: [[-0.6, -0.6], [1, 1]], color: "var(--faint)", dash: true }, { pts: xs.map(x => [x, Math.log(1 + x)]), color: "var(--accent)" }], points: [{ x: R, y: Math.log(1 + R), color: "var(--warn)", label: `gap ${sgn((R - Math.log(1 + R)) * 100, 2)} pts`, below: true }], xr: [-0.6, 1], yr: [-1, 1], ticks: 4, xfmt: v => sgn(v * 100, 0) + "%", yfmt: v => sgn(v * 100, 0) + "%", xlabel: "Simple return R (dashed: the tangent line y = R)", ylabel: "Log return ln(1 + R)", h: 280 }));
+    $("lr-s").textContent = pct(R, 2); $("lr-l").textContent = pct(Math.log(1 + R), 2); $("lr-t").textContent = pct(R - R * R / 2, 2);
+  }
+  $("lr").addEventListener("input", lrUpdate);
+  lrUpdate();
+
+  /* ---------- 6. Profit-maximising price ---------- */
+  function pmUpdate() {
+    const c = +$("pm-c").value, p = +$("pm-p").value, P = x => (x - c) * Math.max(0, 1000 - 20 * x), sl = 1000 + 20 * c - 40 * p, best = 25 + c / 2;
+    $("pm-c-v").textContent = "₹" + c; $("pm-p-v").textContent = "₹" + p;
+    const xs = range(0, 50, 100), top = P(best) * 1.15 || 1;
+    $("pm-chart").innerHTML = clipSvg(xyChart({ curves: [{ pts: xs.map(x => [x, P(x)]), color: "var(--accent)" }, { pts: [[p - 6, P(p) - 6 * sl], [p + 6, P(p) + 6 * sl]], color: "var(--warn)" }], points: [{ x: best, y: P(best), color: "var(--accent-2)", label: "best" }, { x: p, y: P(p), color: "var(--warn)", label: "you", below: true }], xr: [0, 50], yr: [Math.min(0, P(p)) - top * 0.05, top], ticks: 5, xfmt: v => "₹" + v.toFixed(0), yfmt: v => inr(v), xlabel: "Price", ylabel: "Profit (orange: tangent at your price)", h: 280 }));
+    $("pm-pr").textContent = inr(P(p)); $("pm-pr").className = cls(P(p));
+    $("pm-sl").textContent = sgn(sl, 0);
+    $("pm-best").textContent = "₹" + best.toFixed(1);
+    $("pm-msg").innerHTML = Math.abs(sl) < 20 ? `🎯 The slope is about zero: you're at the peak, earning ${inr(P(best))}.` : sl > 0 ? "The slope is positive: raising the price would increase profit." : "The slope is negative: lowering the price would increase profit.";
+  }
+  ["pm-c", "pm-p"].forEach(id => $(id).addEventListener("input", pmUpdate));
+  pmUpdate();
+
+  /* ---------- 7. Gradient descent ---------- */
+  const GF = x => 0.1 * (x - 1) ** 2 + Math.sin(2 * x) * 0.6 + 1.2, GD = x => 0.2 * (x - 1) + 1.2 * Math.cos(2 * x);
+  let gdPath = [-2.5];
+  function gdPaint() {
+    const x = gdPath[gdPath.length - 1], lr = +$("gd-lr").value / 100;
+    $("gd-lr-v").textContent = lr.toFixed(2);
+    const xs = range(-5, 6, 120);
+    $("gd-chart").innerHTML = clipSvg(xyChart({ curves: [{ pts: xs.map(v => [v, GF(v)]), color: "var(--accent)" }, { pts: gdPath.map(v => [Math.max(-5, Math.min(6, v)), GF(v)]), color: "var(--warn)", dash: true }], points: [{ x: Math.max(-5, Math.min(6, x)), y: GF(x), color: "var(--warn)", label: "ball" }], xr: [-5, 6], yr: [0, 5], ticks: 5, xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), h: 260 }));
+    $("gd-n").textContent = gdPath.length - 1; $("gd-x").textContent = sgn(x, 3); $("gd-d").textContent = sgn(GD(x), 3);
+    $("gd-msg").innerHTML = Math.abs(x) > 50 ? "💥 The steps were so big the ball flew away. Lower the step size and start again."
+      : Math.abs(GD(x)) < 0.01 ? (GF(x) < 0.85 ? `✅ Settled at the lowest point (x ≈ ${sgn(x, 2)}), where the slope is zero.` : `😕 Settled where the slope is zero, x ≈ ${sgn(x, 2)}, but it's a <em>local</em> dip, not the lowest point. Try a different step size.`)
+      : gdPath.length > 2 && Math.sign(GD(x)) !== Math.sign(GD(gdPath[gdPath.length - 2])) ? "↔️ It jumped over the bottom. A big step size makes it bounce back and forth."
+      : "Each step moves against the slope: downhill.";
+  }
+  const gdStep = k => { const lr = +$("gd-lr").value / 100; for (let i = 0; i < k; i++) { const x = gdPath[gdPath.length - 1]; if (Math.abs(x) > 50) break; gdPath.push(x - lr * GD(x)); } gdPaint(); };
+  $("gd-step").onclick = () => gdStep(1); $("gd-run").onclick = () => gdStep(20);
+  $("gd-reset").onclick = () => { gdPath = [-2.5]; gdPaint(); };
+  $("gd-lr").addEventListener("input", () => { gdPath = [-2.5]; gdPaint(); });
+  gdPaint();
+
+  /* ---------- 8. Convex or concave ---------- */
+  $("cx-reset").onclick = classifier("cx", "cx-score", [
+    ["A bond's price plotted against its yield", "vex", "The price falls more and more slowly as yields rise. That's positive convexity."],
+    ["f(x) = eˣ", "vex", "f″ = eˣ > 0 everywhere."],
+    ["f(x) = ln x", "cave", "f″ = −1/x² < 0: the slope keeps shrinking."],
+    ["The value of a bought call option plotted against the stock price", "vex", "It's flat for low prices and rises steeply for high ones: it bends upwards. That's positive gamma."],
+    ["The value of a <em>sold</em> call option against the stock price", "cave", "The mirror image of a bought call: it bends downwards. Big moves hurt the seller."],
+    ["How happy extra money makes you (the 10th lakh matters less than the 1st)", "cave", "Each extra rupee adds less happiness. Economists call this a concave utility function, and it's why people dislike risk."],
+    ["f(x) = √x", "cave", "f″ = −¼ x^{−3/2} < 0."],
+    ["Your money after t years at a fixed compound rate", "vex", "P(1 + r)ᵗ grows faster and faster."]
+  ], [["vex", "⌣ Convex"], ["cave", "⌢ Concave"]]);
+
+  /* ---------- 9. Product rule ---------- */
+  function prUpdate() {
+    const S = 200, X = 85, dS = +$("pr-s").value, dX = +$("pr-x").value;
+    $("pr-s-v").textContent = (dS >= 0 ? "+$" : "−$") + Math.abs(dS); $("pr-x-v").textContent = (dX >= 0 ? "+₹" : "−₹") + Math.abs(dX).toFixed(1);
+    const exact = (S + dS) * (X + dX) - S * X, a = X * dS, b = S * dX;
+    $("pr-body").innerHTML = `<tr><td>X × ΔS (share price effect)</td><td class="num">${signed(a)}</td></tr><tr><td>S × ΔX (currency effect)</td><td class="num">${signed(b)}</td></tr><tr class="hl"><td><strong>Product rule estimate</strong></td><td class="num"><strong>${signed(a + b)}</strong></td></tr><tr><td>Exact change (re-calculated)</td><td class="num">${signed(exact)}</td></tr><tr><td>Leftover ΔS × ΔX</td><td class="num">${signed(exact - a - b)}</td></tr>`;
+    $("pr-msg").innerHTML = `New value: $${S + dS} × ₹${(X + dX).toFixed(1)} = ${inr((S + dS) * (X + dX))}. ` + (Math.abs(b) > Math.abs(a) ? "Here the currency move matters more than the share price move!" : "");
+  }
+  ["pr-s", "pr-x"].forEach(id => $(id).addEventListener("input", prUpdate));
+  prUpdate();
+
+  /* ---------- 10. Taylor series ---------- */
+  const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+  function tyUpdate() {
+    const n = +$("ty-n").value, x0 = +$("ty-x").value, T = x => { let s = 1; for (let k = 1; k <= n; k++) s += x ** k / fact(k); return s; };
+    $("ty-n-v").textContent = n; $("ty-x-v").textContent = sgn(x0, 1);
+    const xs = range(-3, 3, 90);
+    $("ty-chart").innerHTML = clipSvg(xyChart({ curves: [{ pts: xs.map(x => [x, Math.exp(x)]), color: "var(--accent)" }, { pts: xs.map(x => [x, T(x)]), color: "var(--warn)", dash: true }], points: [{ x: x0, y: Math.max(-3, Math.min(21, T(x0))), color: "var(--warn)", label: "x" }], xr: [-3, 3], yr: [-3, 21], ticks: 6, xfmt: v => sgn(v, 0), yfmt: v => sgn(v, 0), h: 280 }));
+    $("ty-true").textContent = Math.exp(x0).toFixed(4); $("ty-poly").textContent = T(x0).toFixed(4);
+    $("ty-err").textContent = sgn(T(x0) - Math.exp(x0), 4);
+  }
+  ["ty-n", "ty-x"].forEach(id => $(id).addEventListener("input", tyUpdate));
+  tyUpdate();
+
+  /* ---------- 11. Which Greek ---------- */
+  $("gk-reset").onclick = classifier("gk", "gk-score", [
+    ["How much the option's value changes when the stock price rises ₹1", "delta", "∂V/∂S is delta."],
+    ["How much the option loses as one day passes, with nothing else changing", "theta", "∂V/∂t is theta, often called time decay."],
+    ["How much the option's value changes if volatility rises 1 percentage point", "vega", "∂V/∂σ is vega."],
+    ["How fast delta itself changes as the stock moves", "gamma", "∂²V/∂S², the second derivative, is gamma."],
+    ["How much the option's value changes if interest rates rise 1 percentage point", "rho", "∂V/∂r is rho."],
+    ["The curvature of the option's value as a function of the stock price", "gamma", "Curvature is the second derivative: gamma."]
+  ], [["delta", "Delta"], ["gamma", "Gamma"], ["vega", "Vega"], ["theta", "Theta"], ["rho", "Rho"]]);
+
+  /* ---------- 12. Rectangle methods ---------- */
+  let rmM = 0.5;
+  function rmUpdate() {
+    const n = +$("rm-n").value, f = x => x * x, dx = 2 / n;
+    $("rm-n-v").textContent = n;
+    $("rm-m").querySelectorAll("button").forEach(b => b.classList.toggle("right", +b.dataset.m === rmM));
+    const w = 640, h = 240, L = 40, R = 20, T = 12, B = 30, X = x => L + x / 2.1 * (w - L - R), Y = y => h - B - y / 4.2 * (h - T - B);
+    let sum = 0, rects = "";
+    for (let i = 0; i < n; i++) { const hgt = f((i + rmM) * dx); sum += hgt * dx; rects += `<rect x="${X(i * dx)}" y="${Y(hgt)}" width="${X((i + 1) * dx) - X(i * dx)}" height="${Y(0) - Y(hgt)}" style="fill:color-mix(in srgb, var(--accent) 35%, transparent);stroke:var(--accent);stroke-width:1"/>`; }
+    const curve = range(0, 2.05, 80).map(x => X(x).toFixed(1) + "," + Y(f(x)).toFixed(1)).join(" ");
+    const tk = [0, 0.5, 1, 1.5, 2].map(x => `<text x="${X(x)}" y="${h - B + 18}" text-anchor="middle" style="fill:var(--faint);font-size:12px;font-family:var(--font)">${x}</text>`).join("");
+    $("rm-chart").innerHTML = `<svg class="chart" viewBox="0 0 ${w} ${h}">${rects}<line x1="${L}" x2="${w - R}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--border)"/><polyline fill="none" style="stroke:var(--accent-2);stroke-width:2.4" points="${curve}"/>${tk}</svg>`;
+    $("rm-est").textContent = sum.toFixed(4);
+    $("rm-err").textContent = sgn(sum - 8 / 3, 4); $("rm-err").className = Math.abs(sum - 8 / 3) < 0.01 ? "v pos" : "v";
+  }
+  $("rm-m").querySelectorAll("button").forEach(b => b.onclick = () => { rmM = +b.dataset.m; rmUpdate(); });
+  $("rm-n").addEventListener("input", rmUpdate);
+  rmUpdate();
+
+  /* ---------- 13. Continuous cash stream ---------- */
+  function csUpdate() {
+    const r = +$("cs-r").value / 100, T = +$("cs-t").value, c = 1e6;
+    $("cs-r-v").textContent = vpct(r); $("cs-t-v").textContent = T;
+    const cont = c * (1 - Math.exp(-r * T)) / r; let disc = 0; for (let t = 1; t <= T; t++) disc += c / (1 + r) ** t;
+    // Shade the area under c·e^(−rt) from 0 to T
+    const w = 640, h = 220, L = 70, R = 20, Tp = 12, B = 30, X = t => L + t / 100 * (w - L - R), Y = y => h - B - y / c * (h - Tp - B);
+    const pts = range(0, 100, 200).map(t => [t, c * Math.exp(-r * t)]), area = pts.filter(([t]) => t <= T);
+    const tk = [0, 25, 50, 75, 100].map(t => `<text x="${X(t)}" y="${h - B + 18}" text-anchor="middle" style="fill:var(--faint);font-size:12px;font-family:var(--font)">${t}y</text>`).join("");
+    $("cs-chart").innerHTML = `<svg class="chart" viewBox="0 0 ${w} ${h}"><polygon points="${X(0)},${Y(0)} ${area.map(([t, y]) => X(t).toFixed(1) + "," + Y(y).toFixed(1)).join(" ")} ${X(T)},${Y(c * Math.exp(-r * T))} ${X(T)},${Y(0)}" style="fill:color-mix(in srgb, var(--accent) 35%, transparent)"/><polyline fill="none" style="stroke:var(--accent);stroke-width:2.2" points="${pts.map(([t, y]) => X(t).toFixed(1) + "," + Y(y).toFixed(1)).join(" ")}"/><line x1="${L}" x2="${w - R}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--border)"/><text x="${L - 8}" y="${Y(c) + 4}" text-anchor="end" style="fill:var(--faint);font-size:12px;font-family:var(--font)">₹10 L/yr</text>${tk}</svg>`;
+    $("cs-c").textContent = lakh(cont); $("cs-d").textContent = lakh(disc); $("cs-inf").textContent = lakh(c / r);
+  }
+  ["cs-r", "cs-t"].forEach(id => $(id).addEventListener("input", csUpdate));
+  csUpdate();
+
+  /* ---------- 14. Bond sensitivity ---------- */
+  const priceB = (y, cpn, n) => { let p = 0; for (let t = 1; t <= n; t++) p += cpn / (1 + y) ** t; return p + 100 / (1 + y) ** n; };
+  function bsUpdate() {
+    const cpn = +$("bs-c").value, y = +$("bs-y").value / 100, h = 1e-5;
+    $("bs-c-v").textContent = cpn + "%" + (cpn === 0 ? " (zero-coupon)" : ""); $("bs-y-v").textContent = vpct(y, 1);
+    const rows = [1, 2, 5, 10, 20, 30].map(n => { const P = priceB(y, cpn, n), D = -(priceB(y + h, cpn, n) - priceB(y - h, cpn, n)) / (2 * h) / P, ch = priceB(y + 0.01, cpn, n) / P - 1; return [n, P, D, ch]; });
+    $("bs-body").innerHTML = rows.map(([n, P, D, ch]) => `<tr><td>${n} year${n > 1 ? "s" : ""}</td><td class="num">${inr(P, 2)}</td><td class="num">${D.toFixed(2)}</td><td class="num neg">${pct(ch, 2)}</td></tr>`).join("");
+    const r30 = rows[5];
+    $("bs-msg").innerHTML = `The 30-year bond's duration is ${r30[2].toFixed(1)}, so a 1% rise in yields costs it about ${(r30[2]).toFixed(1)}%. The exact loss (${pct(r30[3], 1)}) is a bit smaller, thanks to convexity.`;
+  }
+  ["bs-c", "bs-y"].forEach(id => $(id).addEventListener("input", bsUpdate));
+  bsUpdate();
+
+  /* ---------- 15. Speed round ---------- */
+  speedRound([
+    ["The derivative of a constant is zero.", true, "A constant never changes."],
+    ["The derivative of x³ is 3x².", true, "Power rule."],
+    ["The derivative of eˣ is x eˣ⁻¹.", false, "It's just eˣ. The power rule doesn't apply to eˣ."],
+    ["The derivative of ln x is 1/x.", true, "That's the standard rule."],
+    ["At the top of a smooth hill, the derivative is zero.", true, "The curve is momentarily flat."],
+    ["A positive second derivative means the curve is concave.", false, "Positive means convex, bending upwards."],
+    ["Delta is the derivative of an option's value with respect to the stock price.", true, "∂V/∂S."],
+    ["A bond with duration 8 loses about 8% if yields rise by 1 percentage point.", true, "%ΔP ≈ −duration × Δy."],
+    ["The integral of a density over an interval gives a probability.", true, "Probability is the area under the density."],
+    ["Gamma is the derivative of the option's value with respect to volatility.", false, "That's vega. Gamma is the second derivative with respect to the stock price."],
+    ["For small returns, ln(1 + R) ≈ R.", true, "The tangent line of ln(1 + R) at 0 is R."],
+    ["A smaller h always gives a more accurate numerical derivative.", false, "Too small and rounding errors take over."],
+    ["Gradient descent steps in the direction of the slope.", false, "It steps against the slope, downhill."],
+    ["The product rule says (fg)′ = f′g′.", false, "(fg)′ = f′g + fg′."]
+  ]);
+</script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

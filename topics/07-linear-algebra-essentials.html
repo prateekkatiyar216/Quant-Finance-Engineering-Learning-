@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 7: Linear Algebra Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 2 · Topic 7</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · The Math Toolkit · Topic 7</span>
+  <h1>Linear Algebra Essentials</h1>
+  <p class="lead">A real portfolio might hold 500 stocks. Writing out every return, weight and correlation one by one would be hopeless. Linear algebra is the shorthand that lets you handle all of them at once, with a few lines of maths and a few lines of NumPy. It sounds scary, but it's mostly organised multiplication and adding.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">Why linear algebra?</a></li>
+      <li><a href="#s2">Vectors</a></li>
+      <li><a href="#s3">The dot product: a portfolio's return</a></li>
+      <li><a href="#s4">Matrices and matrix × vector</a></li>
+      <li><a href="#s5">Matrix multiplication, transpose and identity</a></li>
+      <li><a href="#s6">The covariance matrix: a portfolio's risk</a></li>
+      <li><a href="#s7">Solving systems and the inverse</a></li>
+      <li><a href="#s8">Where quants use this</a></li>
+      <li><a href="#s9">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. Why linear algebra?</h2>
+  <p>In Topic 6 you saw the risk of a two-stock portfolio:</p>
+  <div class="formula">σ<sub>p</sub>² = w<sub>1</sub>²σ<sub>1</sub>² + w<sub>2</sub>²σ<sub>2</sub>² + 2w<sub>1</sub>w<sub>2</sub>ρσ<sub>1</sub>σ<sub>2</sub></div>
+  <p>That's already a mouthful for two stocks. For 500 stocks it would have about 125,000 terms. With linear algebra, the same formula for <em>any</em> number of stocks is just:</p>
+  <div class="formula">σ<sub>p</sub>² = w<sup>T</sup> Σ w<small>By the end of this lesson, you'll know exactly what each symbol means.</small></div>
+  <p>Computers are also extremely fast at linear algebra. NumPy hands it to highly optimised libraries, so working with whole vectors and matrices is far faster than looping over numbers one at a time (you saw this in Topic 4).</p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. Vectors</h2>
+  <p>A <strong>vector</strong> is an ordered list of numbers. The order matters: position 1 always refers to the same asset.</p>
+  <div class="formula">w = [0.5, 0.3, 0.2] &nbsp;&nbsp;·&nbsp;&nbsp; r = [10%, 6%, 15%]<small>Portfolio weights in three assets, and the three assets' returns</small></div>
+  <p>The number of entries is the vector's <strong>dimension</strong>. Two basic operations work entry by entry:</p>
+  <ul>
+    <li><strong>Adding</strong> two vectors of the same length: [1, 2] + [3, 1] = [4, 3]. Example: adding two traders' holdings to get the desk's total.</li>
+    <li><strong>Scaling</strong> by a number: 2 × [1, 2] = [2, 4]. Example: doubling the size of every position.</li>
+  </ul>
+  <p>With 2 entries, you can draw a vector as an arrow from the origin. Adding vectors means putting the arrows head to tail. Longer lists can't be drawn, but they follow exactly the same rules.</p>
+
+  <h3 class="try-title">➕ Try it: vector playground</h3>
+  <div class="card widget">
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <h4 style="color:var(--accent)">Vector a</h4>
+        <div style="font-size:14px">a₁: <strong id="vp-a1-v"></strong></div><input type="range" id="vp-a1" min="-4" max="4" step="0.5" value="3">
+        <div style="font-size:14px">a₂: <strong id="vp-a2-v"></strong></div><input type="range" id="vp-a2" min="-4" max="4" step="0.5" value="1">
+      </div>
+      <div>
+        <h4 style="color:var(--accent-2)">Vector b</h4>
+        <div style="font-size:14px">b₁: <strong id="vp-b1-v"></strong></div><input type="range" id="vp-b1" min="-4" max="4" step="0.5" value="1">
+        <div style="font-size:14px">b₂: <strong id="vp-b2-v"></strong></div><input type="range" id="vp-b2" min="-4" max="4" step="0.5" value="2">
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:15px">Scale factor k (for k × a): <strong id="vp-k-v"></strong></div>
+    <input type="range" id="vp-k" min="-2" max="2" step="0.25" value="1.5">
+    <div id="vp-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>a <span class="sw" style="background:var(--accent-2)"></span>b <span class="sw" style="background:var(--warn)"></span>a + b <span class="sw" style="background:var(--muted)"></span>k × a (dashed)</div>
+    <div class="out">
+      <div class="stat"><div class="k">a + b</div><div class="v" id="vp-sum"></div></div>
+      <div class="stat"><div class="k">k × a</div><div class="v" id="vp-scale"></div></div>
+      <div class="stat"><div class="k">a · b (dot product, next section)</div><div class="v" id="vp-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="s3">3. The dot product: a portfolio's return</h2>
+  <p>The <strong>dot product</strong> of two vectors multiplies them entry by entry and adds up the results. The answer is a single number:</p>
+  <div class="formula">w · r = w<sub>1</sub>r<sub>1</sub> + w<sub>2</sub>r<sub>2</sub> + … + w<sub>n</sub>r<sub>n</sub><small>[0.5, 0.3, 0.2] · [10%, 6%, 15%] = 5% + 1.8% + 3% = 9.8%</small></div>
+  <p>That's exactly a portfolio's return: each weight times its asset's return, all added up. Whenever you see "multiply matching items and add", think dot product. The value of a set of holdings (shares × prices) is another one.</p>
+  <p>The dot product also has a geometric meaning. If it's zero, the two arrows are at right angles: we call the vectors <strong>orthogonal</strong>. And the dot product of a vector with itself gives its squared length: a · a = |a|².</p>
+
+  <h3 class="try-title">🧺 Try it: portfolio return as a dot product</h3>
+  <div class="card widget">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Asset</th><th class="num">Weight w</th><th class="num">Return r</th><th class="num">w × r</th></tr></thead>
+      <tbody id="dp-body"></tbody>
+    </table></div>
+    <div class="hbar" id="dp-bar"></div>
+    <div class="legend">Each segment shows how much an asset contributes to the total return (positive contributions only)</div>
+    <div class="out">
+      <div class="stat"><div class="k">Sum of weights</div><div class="v" id="dp-sum"></div></div>
+      <div class="stat"><div class="k">Portfolio return w · r</div><div class="v" id="dp-ret"></div></div>
+    </div>
+    <div class="result" id="dp-msg"></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Matrices and matrix × vector</h2>
+  <p>A <strong>matrix</strong> is a rectangular table of numbers. Its <strong>shape</strong> is written rows × columns. A 3 × 2 matrix has 3 rows and 2 columns. A table of daily returns, with one row per day and one column per stock, is a matrix.</p>
+  <p>Multiplying a matrix by a vector means: <strong>take the dot product of each row with the vector</strong>. You get one number per row.</p>
+  <div class="formula">[ 2 1 ] [ 3 ]   [ 2×3 + 1×4 ]   [ 10 ]<br>[ 0 5 ] [ 4 ] = [ 0×3 + 5×4 ] = [ 20 ]</div>
+  <p>This is perfect for <strong>stress testing</strong>. Put scenarios in the rows and assets in the columns, with each cell holding that asset's return in that scenario. Multiply by your holdings (in ₹), and you get the profit or loss in every scenario in one step.</p>
+  <div class="callout"><strong>The shape rule</strong>To multiply matrix × vector, the matrix needs as many <em>columns</em> as the vector has entries. A (3 × 4) matrix times a 4-entry vector gives a 3-entry vector. One answer per row.</div>
+
+  <h3 class="try-title">🧮 Try it: stress test a portfolio</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Edit the scenario returns (%) and your holdings (₹). P&amp;L = scenario matrix × holdings vector.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Scenario</th><th class="num">Stocks</th><th class="num">Bonds</th><th class="num">Gold</th><th class="num">P&amp;L</th></tr></thead>
+      <tbody id="st-body"></tbody>
+      <tfoot><tr class="hl"><td><strong>Holdings (₹)</strong></td><td class="num"><input type="number" id="st-h0" value="600000" step="50000" style="width:110px"></td><td class="num"><input type="number" id="st-h1" value="300000" step="50000" style="width:110px"></td><td class="num"><input type="number" id="st-h2" value="100000" step="50000" style="width:110px"></td><td></td></tr></tfoot>
+    </table></div>
+    <div class="result" id="st-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Try moving money from stocks into gold and watch the crash row. Each P&amp;L is one row's dot product with the holdings.</p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. Matrix multiplication, transpose and identity</h2>
+  <p>Multiplying two matrices A × B is just matrix × vector repeated for every column of B. The entry in row i, column j of the answer is the dot product of <strong>row i of A</strong> with <strong>column j of B</strong>.</p>
+  <div class="formula">(m × n) × (n × p) = (m × p)<small>The inner numbers must match. The outer numbers give the answer's shape.</small></div>
+  <p>Two surprises if you're used to ordinary numbers:</p>
+  <ul>
+    <li><strong>Order matters.</strong> A × B is usually <em>not</em> the same as B × A. Often B × A doesn't even have a valid shape.</li>
+    <li>A × B can be all zeros even if neither A nor B is.</li>
+  </ul>
+  <p>The <strong>transpose</strong> A<sup>T</sup> flips a matrix over its diagonal: rows become columns. A 3 × 2 matrix becomes 2 × 3. A vector is usually treated as a column, so w<sup>T</sup> is a row, and w<sup>T</sup>r is just the dot product written as a matrix product.</p>
+  <p>The <strong>identity matrix</strong> I has 1s on the diagonal and 0s elsewhere. It's the matrix version of the number 1: I × A = A.</p>
+  <div class="formula">I = [ 1 0 ; 0 1 ] &nbsp;&nbsp;·&nbsp;&nbsp; [ 1 2 ; 3 4 ]<sup>T</sup> = [ 1 3 ; 2 4 ]<small>Semicolons separate rows.</small></div>
+
+  <!-- 6 -->
+  <h2 id="s6">6. The covariance matrix: a portfolio's risk</h2>
+  <p>For n assets, the <strong>covariance matrix</strong> Σ (capital sigma) is an n × n table where the entry in row i, column j is the covariance between asset i and asset j:</p>
+  <ul>
+    <li>The <strong>diagonal</strong> holds each asset's variance (σ<sub>i</sub>²), because an asset's covariance with itself is its variance.</li>
+    <li>Off the diagonal: Σ<sub>ij</sub> = ρ<sub>ij</sub> σ<sub>i</sub> σ<sub>j</sub>.</li>
+    <li>It's <strong>symmetric</strong>: Σ<sub>ij</sub> = Σ<sub>ji</sub>, so Σ<sup>T</sup> = Σ.</li>
+  </ul>
+  <p>Now the formula from section 1 makes sense. First Σw (matrix × vector), then the dot product with w:</p>
+  <div class="formula">portfolio variance = w<sup>T</sup> Σ w &nbsp;&nbsp;·&nbsp;&nbsp; portfolio volatility = √(w<sup>T</sup> Σ w)<small>With 2 assets, writing this out gives exactly the formula from section 1.</small></div>
+  <p>A valid covariance matrix must never give a negative variance, for any weights. A matrix with this property is called <strong>positive semi-definite</strong>. If you type in correlations by hand that don't fit together (say, A and B at +0.9, B and C at +0.9, but A and C at −0.9), you can break this rule and get nonsense.</p>
+
+  <h3 class="try-title">🔲 Try it: build a covariance matrix</h3>
+  <div class="card widget">
+    <div class="two-col" style="margin-top:0">
+      <div>
+        <h4>Volatilities</h4>
+        <div id="cv-vols"></div>
+      </div>
+      <div>
+        <h4>Correlations</h4>
+        <div id="cv-cors"></div>
+      </div>
+    </div>
+    <h4 style="margin:14px 0 4px">Weights (rescaled to add up to 100%)</h4>
+    <div id="cv-ws"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Σ (in %²)</th><th class="num">Stocks</th><th class="num">Bonds</th><th class="num">Gold</th></tr></thead>
+      <tbody id="cv-body"></tbody>
+    </table></div>
+    <div class="out">
+      <div class="stat"><div class="k">Portfolio variance wᵀΣw</div><div class="v" id="cv-var"></div></div>
+      <div class="stat"><div class="k">Portfolio volatility</div><div class="v" id="cv-vol"></div></div>
+      <div class="stat"><div class="k">Weighted average of the volatilities</div><div class="v" id="cv-naive"></div></div>
+    </div>
+    <div class="result" id="cv-msg"></div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Solving systems and the inverse</h2>
+  <p>Many problems come down to: "find the numbers x that make A × x equal to some target b". That's a <strong>system of linear equations</strong>, written A x = b.</p>
+  <p>Here's a finance example that's the seed of all option pricing. A stock is at ₹100 and will be either ₹120 or ₹80 next year. A bond costs ₹100 and pays ₹105 either way. Can you combine them to copy any payoff you like? Say you hold x<sub>1</sub> shares and x<sub>2</sub> bonds and want to receive U if the stock goes up and D if it goes down:</p>
+  <div class="formula">[ 120 105 ] [ x<sub>1</sub> ]   [ U ]<br>[  80 105 ] [ x<sub>2</sub> ] = [ D ]</div>
+  <p>For ordinary numbers, you'd solve a × x = b by dividing: x = b ÷ a. For matrices, you multiply by the <strong>inverse</strong> A<sup>−1</sup>, the matrix that undoes A, so A<sup>−1</sup>A = I:</p>
+  <div class="formula">x = A<sup>−1</sup> b<small>For a 2 × 2 matrix [a b; c d]: A<sup>−1</sup> = 1 ÷ (ad − bc) × [d −b; −c a]</small></div>
+  <p>The number ad − bc is the <strong>determinant</strong>. If it's zero, there's no inverse: the equations are redundant or contradictory. In finance terms, your assets don't give you enough independent choices to copy the payoff.</p>
+
+  <h3 class="try-title">🧩 Try it: copy any payoff</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Choose the payoff you want in each state. The page solves A x = b for the holdings.</p>
+    <div style="font-size:15px">Payoff wanted if the stock goes up to ₹120: <strong id="rp-u-v"></strong></div>
+    <input type="range" id="rp-u" min="-50" max="150" step="5" value="20">
+    <div style="margin-top:10px;font-size:15px">Payoff wanted if the stock goes down to ₹80: <strong id="rp-d-v"></strong></div>
+    <input type="range" id="rp-d" min="-50" max="150" step="5" value="0">
+    <div class="btn-row" id="rp-presets">
+      <button class="ghost" data-v="20,0">Call option, strike ₹100</button>
+      <button class="ghost" data-v="0,20">Put option, strike ₹100</button>
+      <button class="ghost" data-v="120,80">Just the stock</button>
+      <button class="ghost" data-v="50,50">₹50 for sure</button>
+    </div>
+    <div class="out">
+      <div class="stat"><div class="k">Shares x₁</div><div class="v" id="rp-x1"></div></div>
+      <div class="stat"><div class="k">Bonds x₂</div><div class="v" id="rp-x2"></div></div>
+      <div class="stat"><div class="k">Cost today</div><div class="v" id="rp-cost"></div></div>
+    </div>
+    <div class="result" id="rp-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">If two portfolios pay the same in every state, they must cost the same today. Otherwise you could buy the cheap one, sell the expensive one, and make risk-free money. So the cost above <em>is</em> the fair price of the payoff. This idea is called <strong>replication</strong>, and you'll build on it in Topics 11 and 14.</p>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Where quants use this</h2>
+  <table>
+    <tr><th>Where</th><th>How linear algebra shows up</th></tr>
+    <tr><td><strong>Portfolio theory</strong> (Topic 18)</td><td>Return = wᵀμ, risk = wᵀΣw. Finding the best weights means solving matrix equations.</td></tr>
+    <tr><td><strong>Factor models</strong> (Topic 19)</td><td>Regression, which finds betas, is solved with matrices.</td></tr>
+    <tr><td><strong>Option pricing</strong> (Topic 14)</td><td>Replicating a payoff means solving a linear system.</td></tr>
+    <tr><td><strong>Risk</strong> (Topic 20)</td><td>Stress tests are scenario matrices times positions.</td></tr>
+    <tr><td><strong>Machine learning</strong> (Topic 25)</td><td>Almost everything inside a neural network is matrix multiplication.</td></tr>
+  </table>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+
+w   = np.array([<span class="n">0.5</span>, <span class="n">0.3</span>, <span class="n">0.2</span>])
+mu  = np.array([<span class="n">0.10</span>, <span class="n">0.06</span>, <span class="n">0.15</span>])
+print(w @ mu)                        <span class="c"># 0.098: the dot product (@ means matrix multiply)</span>
+
+vol  = np.array([<span class="n">0.20</span>, <span class="n">0.05</span>, <span class="n">0.15</span>])
+corr = np.array([[<span class="n">1.0</span>, <span class="n">0.2</span>, <span class="n">0.0</span>],
+                 [<span class="n">0.2</span>, <span class="n">1.0</span>, <span class="n">0.1</span>],
+                 [<span class="n">0.0</span>, <span class="n">0.1</span>, <span class="n">1.0</span>]])
+Sigma = np.outer(vol, vol) * corr       <span class="c"># Σ_ij = ρ_ij σ_i σ_j</span>
+print(np.sqrt(w @ Sigma @ w))          <span class="c"># portfolio volatility</span>
+
+A = np.array([[<span class="n">120</span>, <span class="n">105</span>], [<span class="n">80</span>, <span class="n">105</span>]])
+x = np.linalg.solve(A, np.array([<span class="n">20</span>, <span class="n">0</span>]))   <span class="c"># replicate a call: [0.5, -0.381]</span>
+print(x @ np.array([<span class="n">100</span>, <span class="n">100</span>]))         <span class="c"># its fair price today: 11.90</span></pre>
+  <p style="font-size:15px;color:var(--muted)">Prefer <code>np.linalg.solve(A, b)</code> to computing <code>np.linalg.inv(A) @ b</code>. It gives the same answer, faster and with less rounding error.</p>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>A <strong>vector</strong> is an ordered list. Add and scale it entry by entry.</li>
+      <li>The <strong>dot product</strong> multiplies matching entries and adds: a portfolio's return is w · r.</li>
+      <li>A <strong>matrix</strong> × vector takes the dot product of each row with the vector: one answer per row.</li>
+      <li>(m × n) × (n × p) = (m × p). Order matters: AB ≠ BA in general.</li>
+      <li><strong>Transpose</strong> swaps rows and columns. The <strong>identity</strong> I acts like the number 1.</li>
+      <li>The <strong>covariance matrix</strong> Σ has variances on the diagonal and is symmetric. Portfolio variance = wᵀΣw.</li>
+      <li>Solve A x = b with the <strong>inverse</strong>. A zero <strong>determinant</strong> means no unique solution.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Check matrix shapes, multiply step by step, watch a matrix bend space, spot broken correlation matrices, and see how far diversification can take you.</div>
+    </div>
+    <a class="btn" href="07-linear-algebra-essentials-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="06-statistics-and-distributions.html"><div class="k">← Previous</div><div class="t">Statistics &amp; Distributions</div></a>
+    <a class="nav-card next" href="08-calculus-essentials.html"><div class="k">Next</div><div class="t">Calculus Essentials →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t07";
+  window.QUIZ = [
+    { q: "What is [2, 1] + 3 × [1, −1]?",
+      options: ["[5, −2]", "[3, 0]", "[9, 0]", "[5, 4]"],
+      answer: 0, explain: "3 × [1, −1] = [3, −3]. Then [2, 1] + [3, −3] = [5, −2]." },
+    { q: "Weights [0.6, 0.4] and returns [10%, 5%]. What is the portfolio return?",
+      options: ["15%", "7.5%", "8%", "6%"],
+      answer: 2, explain: "The dot product: 0.6 × 10% + 0.4 × 5% = 6% + 2% = 8%." },
+    { q: "What does the dot product of two vectors give you?",
+      options: ["A vector of the same length", "A single number", "A matrix", "A vector twice as long"],
+      answer: 1, explain: "Multiply matching entries and add them all up: the result is one number." },
+    { q: "A is a 3 × 4 matrix and B is 4 × 2. What is the shape of A × B?",
+      options: ["4 × 4", "3 × 4", "2 × 3", "3 × 2"],
+      answer: 3, explain: "(3 × 4) × (4 × 2): the inner 4s match, and the outer numbers give 3 × 2." },
+    { q: "With A (3 × 4) and B (4 × 2) as before, can you calculate B × A?",
+      options: ["Yes, and it equals A × B", "Yes, it's 4 × 4", "No: B has 2 columns but A has 3 rows", "Yes, it's 2 × 3"],
+      answer: 2, explain: "(4 × 2) × (3 × 4): the inner numbers 2 and 3 don't match, so the product isn't defined." },
+    { q: "What is [1 2; 3 4] × [1; 1]?",
+      options: ["[3; 7]", "[4; 6]", "[1 2; 3 4]", "[2; 4]"],
+      answer: 0, explain: "Each row dotted with [1, 1]: 1 + 2 = 3 and 3 + 4 = 7." },
+    { q: "A scenario matrix has 5 rows (scenarios) and 8 columns (assets). Your holdings vector has 8 entries. What does matrix × holdings give?",
+      options: ["One number: the total value", "5 numbers: the P&L in each scenario", "8 numbers: the P&L of each asset", "It can't be calculated"],
+      answer: 1, explain: "One dot product per row, so one P&L for each of the 5 scenarios." },
+    { q: "What sits on the diagonal of a covariance matrix?",
+      options: ["Correlations", "Expected returns", "Each asset's variance", "Zeros"],
+      answer: 2, explain: "Covariance of an asset with itself is its variance, σᵢ²." },
+    { q: "Two assets have volatilities 20% and 10% and correlation 0.5. What is the off-diagonal covariance?",
+      options: ["0.01", "0.02", "0.005", "0.15"],
+      answer: 0, explain: "ρ × σ₁ × σ₂ = 0.5 × 0.20 × 0.10 = 0.01." },
+    { q: "Which expression gives a portfolio's variance?",
+      options: ["w · w", "Σ + w", "wᵀ Σ w", "Σ⁻¹ w"],
+      answer: 2, explain: "Multiply Σ by w, then take the dot product with w again." },
+    { q: "The matrix [2 4; 1 2] has determinant 2 × 2 − 4 × 1 = 0. What does that tell you?",
+      options: ["Its inverse is the identity", "It has no inverse", "It is the identity matrix", "It has a negative variance"],
+      answer: 1, explain: "A zero determinant means the matrix can't be inverted: its second row is just half the first, so the rows don't carry independent information." },
+    { q: "What does the identity matrix do when you multiply by it?",
+      options: ["Doubles every entry", "Swaps rows and columns", "Sets everything to 1", "Leaves the other matrix unchanged"],
+      answer: 3, explain: "I × A = A, like multiplying a number by 1." }
+  ];
+
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const sgn = (x, d = 1) => (x < -1e-12 ? "−" : "") + Math.abs(x).toFixed(d);
+  const vec = (a, d = 1) => "[" + a.map(x => sgn(x, d)).join(", ") + "]";
+
+  /* ---------- 1. Vector playground ---------- */
+  function vpUpdate() {
+    const g = id => +$(id).value, a = [g("vp-a1"), g("vp-a2")], b = [g("vp-b1"), g("vp-b2")], k = g("vp-k");
+    ["vp-a1", "vp-a2", "vp-b1", "vp-b2"].forEach(id => $(id + "-v").textContent = sgn(g(id)));
+    $("vp-k-v").textContent = sgn(k, 2);
+    const s = [a[0] + b[0], a[1] + b[1]], ka = [k * a[0], k * a[1]];
+    const arrow = (p, c, dash, from = [0, 0]) => ({ pts: [from, p], color: c, dash });
+    $("vp-chart").innerHTML = xyChart({
+      curves: [arrow(ka, "var(--muted)", true), arrow(s, "var(--warn)", true, a), arrow(a, "var(--accent)"), arrow(b, "var(--accent-2)"), arrow(s, "var(--warn)")],
+      points: [{ x: a[0], y: a[1], color: "var(--accent)", label: "a" }, { x: b[0], y: b[1], color: "var(--accent-2)", label: "b" }, { x: s[0], y: s[1], color: "var(--warn)", label: "a + b" }, { x: ka[0], y: ka[1], color: "var(--muted)", label: "k × a", below: true }],
+      xr: [-8, 8], yr: [-8, 8], ticks: 4, xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), h: 340
+    });
+    $("vp-sum").textContent = vec(s); $("vp-scale").textContent = vec(ka, 2);
+    $("vp-dot").textContent = sgn(a[0] * b[0] + a[1] * b[1], 2);
+  }
+  ["vp-a1", "vp-a2", "vp-b1", "vp-b2", "vp-k"].forEach(id => $(id).addEventListener("input", vpUpdate));
+  vpUpdate();
+
+  /* ---------- 2. Dot product portfolio ---------- */
+  const DP = [["Nifty index fund", 40, 12], ["Government bonds", 30, 7], ["Gold", 20, 9], ["Small-cap fund", 10, -5]];
+  const DP_C = ["var(--accent)", "var(--accent-2)", "var(--warn)", "var(--faint)"];
+  $("dp-body").innerHTML = DP.map(([n, w, r], i) => `<tr><td>${n}</td><td class="num"><input type="number" id="dp-w${i}" value="${w}" step="5" style="width:70px">%</td><td class="num"><input type="number" id="dp-r${i}" value="${r}" step="1" style="width:70px">%</td><td class="num" id="dp-c${i}"></td></tr>`).join("");
+  function dpUpdate() {
+    const w = DP.map((_, i) => (+$("dp-w" + i).value || 0) / 100), r = DP.map((_, i) => (+$("dp-r" + i).value || 0) / 100);
+    const c = w.map((x, i) => x * r[i]), tot = c.reduce((a, b) => a + b, 0), sw = w.reduce((a, b) => a + b, 0);
+    c.forEach((x, i) => $("dp-c" + i).textContent = pct(x, 2));
+    const posSum = c.filter(x => x > 0).reduce((a, b) => a + b, 0) || 1;
+    $("dp-bar").innerHTML = c.map((x, i) => x > 0 ? `<div style="width:${x / posSum * 100}%;background:${DP_C[i]}">${x / posSum > 0.12 ? DP[i][0].split(" ")[0] : ""}</div>` : "").join("");
+    $("dp-sum").textContent = vpct(sw, 0); $("dp-sum").className = Math.abs(sw - 1) > 1e-9 ? "v neg" : "v";
+    $("dp-ret").textContent = pct(tot, 2); $("dp-ret").className = cls(tot);
+    $("dp-msg").innerHTML = `w · r = ${w.map((x, i) => `${x.toFixed(2)} × ${sgn(r[i] * 100, 0)}%`).join(" + ")} = <strong>${pct(tot, 2)}</strong>.` + (Math.abs(sw - 1) > 1e-9 ? ` ⚠️ Your weights add up to ${vpct(sw, 0)}, not 100%. ${sw > 1 ? "That means borrowing (leverage)." : "The rest is uninvested cash earning nothing."}` : "");
+  }
+  $("dp-body").addEventListener("input", dpUpdate);
+  dpUpdate();
+
+  /* ---------- 3. Stress test ---------- */
+  const ST = [["📉 Market crash", -35, 4, 12], ["📈 Rate hike", -8, -6, -3], ["🔥 Inflation surprise", -10, -9, 15], ["🚀 Boom", 25, -2, -5]];
+  $("st-body").innerHTML = ST.map(([n, ...r], i) => `<tr><td>${n}</td>${r.map((v, j) => `<td class="num"><input type="number" id="st-${i}-${j}" value="${v}" step="1" style="width:64px">%</td>`).join("")}<td class="num" id="st-pl${i}"></td></tr>`).join("");
+  function stUpdate() {
+    const h = [0, 1, 2].map(j => +$("st-h" + j).value || 0);
+    let worst = Infinity, wi = 0;
+    ST.forEach((_, i) => {
+      const r = [0, 1, 2].map(j => (+$(`st-${i}-${j}`).value || 0) / 100), pl = r.reduce((s, x, j) => s + x * h[j], 0);
+      $("st-pl" + i).innerHTML = `<strong class="${pl >= 0 ? "pos" : "neg"}">${signed(pl)}</strong>`;
+      if (pl < worst) { worst = pl; wi = i; }
+    });
+    const r = [0, 1, 2].map(j => +$(`st-${wi}-${j}`).value || 0);
+    $("st-msg").innerHTML = `Worst scenario: <strong>${ST[wi][0]}</strong>, with ${signed(worst)}. That row's dot product: ${r.map((x, j) => `${sgn(x, 0)}% × ${inr(h[j])}`).join(" + ")}.`;
+  }
+  $("st-body").addEventListener("input", stUpdate);
+  ["st-h0", "st-h1", "st-h2"].forEach(id => $(id).addEventListener("input", stUpdate));
+  stUpdate();
+
+  /* ---------- 4. Covariance matrix ---------- */
+  const CV_N = ["Stocks", "Bonds", "Gold"];
+  $("cv-vols").innerHTML = CV_N.map((n, i) => `<div style="font-size:14px">${n}: <strong id="cv-s${i}-v"></strong></div><input type="range" id="cv-s${i}" min="1" max="40" step="1" value="${[20, 6, 15][i]}">`).join("");
+  const CV_P = [[0, 1], [0, 2], [1, 2]];
+  $("cv-cors").innerHTML = CV_P.map(([a, b], k) => `<div style="font-size:14px">${CV_N[a]}–${CV_N[b]}: <strong id="cv-r${k}-v"></strong></div><input type="range" id="cv-r${k}" min="-100" max="100" step="5" value="${[20, 0, 10][k]}">`).join("");
+  $("cv-ws").innerHTML = CV_N.map((n, i) => `<div style="font-size:14px">${n}: <strong id="cv-w${i}-v"></strong></div><input type="range" id="cv-w${i}" min="0" max="100" step="5" value="${[60, 30, 10][i]}">`).join("");
+  function cvUpdate() {
+    const s = [0, 1, 2].map(i => +$("cv-s" + i).value / 100), rho = [0, 1, 2].map(k => +$("cv-r" + k).value / 100);
+    const raw = [0, 1, 2].map(i => +$("cv-w" + i).value), tw = raw.reduce((a, b) => a + b, 0) || 1, w = raw.map(x => x / tw);
+    s.forEach((x, i) => $(`cv-s${i}-v`).textContent = vpct(x, 0));
+    rho.forEach((x, k) => $(`cv-r${k}-v`).textContent = sgn(x, 2));
+    w.forEach((x, i) => $(`cv-w${i}-v`).textContent = vpct(x, 0));
+    const R = [[1, rho[0], rho[1]], [rho[0], 1, rho[2]], [rho[1], rho[2], 1]];
+    const S = R.map((row, i) => row.map((r, j) => r * s[i] * s[j]));
+    $("cv-body").innerHTML = S.map((row, i) => `<tr><td><strong>${CV_N[i]}</strong></td>${row.map((v, j) => `<td class="num"${i === j ? ' style="background:var(--accent-soft)"' : ""}>${sgn(v * 1e4, 1)}</td>`).join("")}</tr>`).join("");
+    const Sw = S.map(row => row.reduce((a, v, j) => a + v * w[j], 0)), v = w.reduce((a, x, i) => a + x * Sw[i], 0);
+    const det = 1 + 2 * rho[0] * rho[1] * rho[2] - rho[0] ** 2 - rho[1] ** 2 - rho[2] ** 2;
+    $("cv-var").textContent = sgn(v * 1e4, 1) + " %²";
+    $("cv-vol").textContent = v >= 0 ? vpct(Math.sqrt(v)) : "impossible!";
+    const naive = w.reduce((a, x, i) => a + x * s[i], 0);
+    $("cv-naive").textContent = vpct(naive);
+    $("cv-msg").innerHTML = det < -1e-9
+      ? "⛔ <strong>These correlations don't fit together.</strong> The matrix isn't positive semi-definite, so some portfolios would have a negative variance, which is impossible. Real data never produces this; hand-typed numbers can."
+      : `Each cell is ρ × σᵢ × σⱼ (shown ×10,000 for readability). The diagonal holds the variances. The portfolio's volatility is ${vpct(Math.sqrt(Math.max(v, 0)))}, below the ${vpct(naive)} weighted average, because the correlations are below 1. That gap is diversification.`;
+  }
+  ["cv-vols", "cv-cors", "cv-ws"].forEach(id => $(id).addEventListener("input", cvUpdate));
+  cvUpdate();
+
+  /* ---------- 5. Replication ---------- */
+  function rpUpdate() {
+    const U = +$("rp-u").value, D = +$("rp-d").value;
+    $("rp-u-v").textContent = signed(U); $("rp-d-v").textContent = signed(D);
+    // Solve [120 105; 80 105] x = [U; D] with the 2 × 2 inverse
+    const det = 120 * 105 - 105 * 80, x1 = (105 * U - 105 * D) / det, x2 = (-80 * U + 120 * D) / det, cost = 100 * x1 + 100 * x2;
+    $("rp-x1").textContent = sgn(x1, 3); $("rp-x1").className = cls(x1);
+    $("rp-x2").textContent = sgn(x2, 3); $("rp-x2").className = cls(x2);
+    $("rp-cost").textContent = inr(cost, 2);
+    $("rp-msg").innerHTML = `Determinant = 120 × 105 − 105 × 80 = ${det.toLocaleString("en-IN")}. Check the up state: ${sgn(x1, 3)} × 120 + ${sgn(x2, 3)} × 105 = ${inr(x1 * 120 + x2 * 105, 2)} ✓. Down state: ${sgn(x1, 3)} × 80 + ${sgn(x2, 3)} × 105 = ${inr(x1 * 80 + x2 * 105, 2)} ✓. `
+      + (x2 < 0 ? "A negative number of bonds means borrowing money." : "") + (x1 < 0 ? " A negative number of shares means short-selling the stock." : "");
+  }
+  ["rp-u", "rp-d"].forEach(id => $(id).addEventListener("input", rpUpdate));
+  $("rp-presets").querySelectorAll("button").forEach(b => b.onclick = () => { const [u, d] = b.dataset.v.split(","); $("rp-u").value = u; $("rp-d").value = d; rpUpdate(); });
+  rpUpdate();
+
+  /* ---------- 6. Flashcards ---------- */
+  let CARDS = [
+    ["Vector", "An ordered list of numbers, e.g. portfolio weights"],
+    ["Dimension", "How many entries a vector has"],
+    ["Dot product", "Multiply matching entries and add: one number"],
+    ["Orthogonal", "Two vectors whose dot product is zero (at right angles)"],
+    ["Matrix", "A rectangular table of numbers, rows × columns"],
+    ["Matrix × vector", "The dot product of each row with the vector"],
+    ["Shape rule", "(m × n) × (n × p) = (m × p). Inner numbers must match"],
+    ["Transpose", "Flip a matrix so its rows become columns"],
+    ["Identity matrix", "1s on the diagonal, 0s elsewhere. I × A = A"],
+    ["Covariance matrix", "Variances on the diagonal, covariances off it. Symmetric"],
+    ["wᵀΣw", "A portfolio's variance"],
+    ["Positive semi-definite", "Never gives a negative variance for any weights"],
+    ["Linear system", "Find x such that A x = b"],
+    ["Inverse", "The matrix A⁻¹ that undoes A: A⁻¹A = I"],
+    ["Determinant", "For [a b; c d] it's ad − bc. Zero means no inverse"],
+    ["Replication", "Copying a payoff with a mix of other assets"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>

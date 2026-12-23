@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 5: Probability Basics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>try{if(localStorage.getItem("qfe-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">∑</span>Quant Finance Engineering</a><span class="crumb">Module 2 · Topic 5</span></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">Module 2 · The Math Toolkit · Topic 5</span>
+  <h1>Probability Basics</h1>
+  <p class="lead">Nobody knows what a stock will do tomorrow. But "I don't know" isn't the end of the story: we can still say how <em>likely</em> each outcome is, and what we should expect on average. That's probability, and it's the language every quant model is written in.</p>
+
+  <div class="card toc">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#s1">What is probability?</a></li>
+      <li><a href="#s2">The three basic rules</a></li>
+      <li><a href="#s3">Conditional probability</a></li>
+      <li><a href="#s4">Bayes' rule: updating with evidence</a></li>
+      <li><a href="#s5">Random variables</a></li>
+      <li><a href="#s6">Expected value</a></li>
+      <li><a href="#s7">Variance: how spread out is the outcome?</a></li>
+      <li><a href="#s8">Where quants use this</a></li>
+      <li><a href="#s9">Key takeaways &amp; glossary</a></li>
+      <li><a href="#quiz-sec">Quiz</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1">1. What is probability?</h2>
+  <p>A <strong>probability</strong> is a number between 0 and 1 that says how likely something is. 0 means it can't happen, 1 means it's certain, and 0.5 means it's a coin flip. You'll also see it written as a percentage: 0.53 = 53%.</p>
+  <p>The thing we're asking about is called an <strong>event</strong>, such as "the Nifty closes higher tomorrow". The list of everything that could happen is the <strong>sample space</strong>, such as {up, down, flat}.</p>
+  <p>Where do the numbers come from? Two common ways:</p>
+  <ul>
+    <li><strong>Counting equally likely outcomes.</strong> A die has 6 faces, so P(rolling a 6) = 1/6.</li>
+    <li><strong>Long-run frequency.</strong> If the market rose on 53 out of every 100 days over many years, we estimate P(up day) ≈ 0.53.</li>
+  </ul>
+  <div class="formula">P(event) = favourable outcomes ÷ all equally likely outcomes<small>Rolling an even number: {2, 4, 6} → 3 ÷ 6 = 0.5</small></div>
+  <p>The frequency idea only works with <em>lots</em> of trials. Over 10 days, anything can happen. Over 10,000 days, the observed frequency settles close to the true probability. This is the <strong>law of large numbers</strong>.</p>
+
+  <h3 class="try-title">🎲 Try it: the law of large numbers</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">A made-up market rises on any given day with a true probability you choose. Simulate days and watch the observed frequency settle down.</p>
+    <div style="font-size:15px">True chance of an up day: <strong id="ln-p-v"></strong></div>
+    <input type="range" id="ln-p" min="5" max="95" step="1" value="53">
+    <div class="btn-row">
+      <button class="primary" data-n="10">+10 days</button>
+      <button class="primary" data-n="100">+100 days</button>
+      <button class="primary" data-n="1000">+1,000 days</button>
+      <button class="ghost" id="ln-reset">Reset</button>
+    </div>
+    <div id="ln-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>Observed share of up days so far <span class="sw" style="background:var(--warn)"></span>True probability</div>
+    <div class="out">
+      <div class="stat"><div class="k">Days simulated</div><div class="v" id="ln-n"></div></div>
+      <div class="stat"><div class="k">Up days</div><div class="v" id="ln-up"></div></div>
+      <div class="stat"><div class="k">Observed frequency</div><div class="v" id="ln-f"></div></div>
+    </div>
+    <div class="result" id="ln-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Reset and press <em>+10 days</em> a few times. The early line jumps all over the place. That's why a fund manager's great first year tells you very little.</p>
+
+  <!-- 2 -->
+  <h2 id="s2">2. The three basic rules</h2>
+  <p>Almost every probability calculation uses just three rules.</p>
+  <h3>Rule 1: NOT (the complement)</h3>
+  <p>Either an event happens or it doesn't, so the two probabilities add up to 1.</p>
+  <div class="formula">P(not A) = 1 − P(A)<small>P(up day) = 0.53 → P(not up) = 0.47</small></div>
+  <h3>Rule 2: AND (both happen)</h3>
+  <p>Two events are <strong>independent</strong> if one happening doesn't change the chance of the other. For independent events, multiply:</p>
+  <div class="formula">P(A and B) = P(A) × P(B) &nbsp;&nbsp;(only if independent)<small>Two independent up days in a row: 0.53 × 0.53 ≈ 0.28</small></div>
+  <h3>Rule 3: OR (at least one happens)</h3>
+  <p>Add the two probabilities, then subtract the overlap so it isn't counted twice:</p>
+  <div class="formula">P(A or B) = P(A) + P(B) − P(A and B)<small>Stock A rises (0.6) or stock B rises (0.5), independent: 0.6 + 0.5 − 0.30 = 0.80</small></div>
+  <div class="callout"><strong>The "at least one" trick</strong>"At least one" questions are usually easiest with the complement. Chance that at least one of 10 independent bonds defaults, if each has a 2% chance: 1 − 0.98<sup>10</sup> ≈ 18%. Much bigger than 2%!</div>
+
+  <h3 class="try-title">🧮 Try it: two stocks, four outcomes</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Assume the two stocks move independently.</p>
+    <div style="font-size:15px">P(stock A rises tomorrow): <strong id="ru-a-v"></strong></div>
+    <input type="range" id="ru-a" min="0" max="100" step="1" value="60">
+    <div style="margin-top:10px;font-size:15px">P(stock B rises tomorrow): <strong id="ru-b-v"></strong></div>
+    <input type="range" id="ru-b" min="0" max="100" step="1" value="50">
+    <div class="hbar" id="ru-bar"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>Both rise <span class="sw" style="background:var(--accent-2)"></span>Only A <span class="sw" style="background:var(--warn)"></span>Only B <span class="sw" style="background:var(--faint)"></span>Neither</div>
+    <div class="out">
+      <div class="stat"><div class="k">P(A doesn't rise)</div><div class="v" id="ru-not"></div></div>
+      <div class="stat"><div class="k">P(A and B)</div><div class="v" id="ru-and"></div></div>
+      <div class="stat"><div class="k">P(A or B)</div><div class="v" id="ru-or"></div></div>
+      <div class="stat"><div class="k">P(neither)</div><div class="v" id="ru-none"></div></div>
+    </div>
+    <div class="result" id="ru-msg"></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="s3">3. Conditional probability</h2>
+  <p>Often we learn something first, and want to know how it changes the odds. "What's the chance the market rises, <em>given that</em> the company just reported good earnings?" That's a <strong>conditional probability</strong>, written P(A | B) and read "probability of A given B".</p>
+  <div class="formula">P(A | B) = P(A and B) ÷ P(B)<small>In plain words: look only at the cases where B happened, and ask how often A happened too.</small></div>
+  <p>Here's an example with 250 trading days, sorted by the morning news and how the market closed:</p>
+  <table>
+    <tr><th></th><th>Market up</th><th>Market down</th><th>Total</th></tr>
+    <tr><td><strong>Good news</strong></td><td>70</td><td>30</td><td>100</td></tr>
+    <tr><td><strong>Bad news</strong></td><td>60</td><td>90</td><td>150</td></tr>
+    <tr><td><strong>Total</strong></td><td>130</td><td>120</td><td>250</td></tr>
+  </table>
+  <p>Overall, P(up) = 130 ÷ 250 = 52%. But on good-news days, P(up | good news) = 70 ÷ 100 = 70%. The news <em>changed</em> the probability, so the two events are <strong>not independent</strong>. If they were independent, P(up | good news) would equal P(up).</p>
+  <div class="callout"><strong>Don't flip it around</strong>P(A | B) and P(B | A) are different. P(good news | market up) = 70 ÷ 130 = 54%, not 70%. Mixing these up is one of the most common mistakes in finance, medicine and courtrooms.</div>
+
+  <h3 class="try-title">📊 Try it: does the news matter?</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Type how many days fell into each box.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th class="num">Market up</th><th class="num">Market down</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Good news</strong></td><td class="num"><input type="number" id="cp-gu" value="70" min="0" style="width:80px"></td><td class="num"><input type="number" id="cp-gd" value="30" min="0" style="width:80px"></td></tr>
+        <tr><td><strong>Bad news</strong></td><td class="num"><input type="number" id="cp-bu" value="60" min="0" style="width:80px"></td><td class="num"><input type="number" id="cp-bd" value="90" min="0" style="width:80px"></td></tr>
+      </tbody>
+    </table></div>
+    <div class="btn-row" id="cp-presets">
+      <button class="ghost" data-v="70,30,60,90">Lesson example</button>
+      <button class="ghost" data-v="60,40,90,60">News doesn't matter</button>
+      <button class="ghost" data-v="95,5,10,140">News matters a lot</button>
+    </div>
+    <div class="out">
+      <div class="stat"><div class="k">P(up), all days</div><div class="v" id="cp-up"></div></div>
+      <div class="stat"><div class="k">P(up | good news)</div><div class="v" id="cp-ug"></div></div>
+      <div class="stat"><div class="k">P(up | bad news)</div><div class="v" id="cp-ub"></div></div>
+      <div class="stat"><div class="k">P(good news | up)</div><div class="v" id="cp-gu2"></div></div>
+    </div>
+    <div class="result" id="cp-msg"></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="s4">4. Bayes' rule: updating with evidence</h2>
+  <p>Suppose you build a "crash warning" signal. When a crash is coming, it fires 90% of the time. In normal months it still fires by mistake 10% of the time. Crashes happen in about 5% of months. The signal just fired. What's the chance a crash is coming?</p>
+  <p>Most people say about 90%. The real answer is about <strong>32%</strong>. The easiest way to see why is to imagine 1,000 months:</p>
+  <ul>
+    <li>50 months have a crash. The signal fires in 90% of them: <strong>45 true alarms</strong>.</li>
+    <li>950 months are normal. The signal fires in 10% of them: <strong>95 false alarms</strong>.</li>
+    <li>The signal fired 45 + 95 = 140 times, and only 45 were real: 45 ÷ 140 ≈ 32%.</li>
+  </ul>
+  <p>Because crashes are rare, the false alarms from all the normal months outnumber the real ones. This is <strong>Bayes' rule</strong>:</p>
+  <div class="formula">P(A | B) = P(B | A) × P(A) ÷ P(B)<small>P(crash | signal) = 0.90 × 0.05 ÷ 0.14 ≈ 0.32</small></div>
+  <p>The starting probability, P(crash) = 5%, is called the <strong>prior</strong> or <strong>base rate</strong>. The updated one, 32%, is the <strong>posterior</strong>. The signal is still useful: it raised the probability from 5% to 32%. It just isn't the 90% it seemed.</p>
+
+  <h3 class="try-title">🔎 Try it: how good is the crash signal?</h3>
+  <div class="card widget">
+    <div style="font-size:15px">Crashes happen in: <strong id="by-b-v"></strong> of months (base rate)</div>
+    <input type="range" id="by-b" min="1" max="50" step="1" value="5">
+    <div style="margin-top:10px;font-size:15px">Signal fires before a crash: <strong id="by-s-v"></strong> of the time</div>
+    <input type="range" id="by-s" min="50" max="100" step="1" value="90">
+    <div style="margin-top:10px;font-size:15px">Signal fires by mistake in a normal month: <strong id="by-f-v"></strong> of the time</div>
+    <input type="range" id="by-f" min="0" max="40" step="1" value="10">
+    <div class="dots" id="by-dots" style="grid-template-columns:repeat(50,1fr);gap:2px;max-width:100%"></div>
+    <div class="legend"><span class="sw" style="background:var(--good)"></span>True alarm <span class="sw" style="background:var(--warn)"></span>False alarm <span class="sw" style="background:var(--bad)"></span>Missed crash <span class="sw" style="background:var(--border-strong)"></span>Quiet normal month · 1,000 months</div>
+    <div class="out">
+      <div class="stat"><div class="k">True alarms</div><div class="v pos" id="by-tp"></div></div>
+      <div class="stat"><div class="k">False alarms</div><div class="v" id="by-fp"></div></div>
+      <div class="stat"><div class="k">P(crash | signal fired)</div><div class="v" id="by-post"></div></div>
+    </div>
+    <div class="result" id="by-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Lower the false-alarm rate to 1%. Now the signal becomes really useful. When the thing you're looking for is rare, the false-alarm rate matters far more than you'd guess.</p>
+
+  <!-- 5 -->
+  <h2 id="s5">5. Random variables</h2>
+  <p>A <strong>random variable</strong> is a number whose value depends on chance. Tomorrow's return, the number of defaults in a bond portfolio, or the profit on a trade are all random variables. We usually write them with capital letters, like <code>X</code>.</p>
+  <p>Its <strong>probability distribution</strong> lists every possible value and how likely each one is. The probabilities must add up to 1. Here's a simple model of a stock's return next month:</p>
+  <table>
+    <tr><th>Scenario</th><th class="num">Return X</th><th class="num">Probability</th></tr>
+    <tr><td>Boom</td><td class="num">+10%</td><td class="num">0.25</td></tr>
+    <tr><td>Normal</td><td class="num">+2%</td><td class="num">0.50</td></tr>
+    <tr><td>Bust</td><td class="num">−8%</td><td class="num">0.25</td></tr>
+  </table>
+  <p>This one is <strong>discrete</strong>: it has a list of separate values. A <strong>continuous</strong> random variable can take any value in a range, like a return of 1.2347%. For those, we use a smooth curve instead of a table. You'll meet the most famous one, the bell curve, in Topic 6.</p>
+
+  <!-- 6 -->
+  <h2 id="s6">6. Expected value</h2>
+  <p>The <strong>expected value</strong> E[X] is the probability-weighted average of all the outcomes. It's what you'd get <em>on average</em> if you could repeat the situation many times.</p>
+  <div class="formula">E[X] = Σ (value × probability)<small>The stock above: 0.25 × 10% + 0.50 × 2% + 0.25 × (−8%) = 2.5% + 1% − 2% = 1.5%</small></div>
+  <p>The Σ (sigma) just means "add up over all outcomes". Notice that 1.5% isn't one of the possible outcomes. The expected value is a long-run average, not a prediction of any single month.</p>
+  <p>Expected value is how quants decide whether a bet is worth taking. A trade with a positive expected value makes money <em>on average</em>, even if it often loses. A casino game has a small negative expected value for the player, which is why the casino always wins in the long run.</p>
+  <p>Two handy properties: E[a × X + b] = a × E[X] + b, and E[X + Y] = E[X] + E[Y]. The second one works even if X and Y are not independent, which is why a portfolio's expected return is just the weighted average of its assets' expected returns.</p>
+
+  <h3 class="try-title">💰 Try it: is this trade worth taking?</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">A trading strategy wins or loses a fixed amount on each trade.</p>
+    <div style="font-size:15px">Chance of winning: <strong id="ev-p-v"></strong></div>
+    <input type="range" id="ev-p" min="5" max="95" step="1" value="40">
+    <div style="margin-top:10px;font-size:15px">Amount won: <strong id="ev-w-v"></strong></div>
+    <input type="range" id="ev-w" min="100" max="5000" step="100" value="3000">
+    <div style="margin-top:10px;font-size:15px">Amount lost: <strong id="ev-l-v"></strong></div>
+    <input type="range" id="ev-l" min="100" max="5000" step="100" value="1500">
+    <div id="ev-chart"></div>
+    <div class="legend"><span class="sw" style="background:var(--accent)"></span>Running profit over 500 simulated trades (5 traders) <span class="sw" style="background:var(--warn)"></span>Expected profit</div>
+    <div class="out">
+      <div class="stat"><div class="k">Expected profit per trade</div><div class="v" id="ev-ev"></div></div>
+      <div class="stat"><div class="k">Win rate</div><div class="v" id="ev-wr"></div></div>
+      <div class="stat"><div class="k">Expected after 500 trades</div><div class="v" id="ev-500"></div></div>
+    </div>
+    <div class="btn-row"><button class="primary" id="ev-new">🎲 Simulate again</button></div>
+    <div class="result" id="ev-msg"></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">The default strategy loses 60% of the time, yet it makes money: 0.4 × ₹3,000 − 0.6 × ₹1,500 = +₹300 per trade. A high win rate is <strong>not</strong> the same as a good strategy.</p>
+
+  <!-- 7 -->
+  <h2 id="s7">7. Variance: how spread out is the outcome?</h2>
+  <p>Expected value tells you the centre. It doesn't tell you how wild the ride is. For that we use the <strong>variance</strong>, the expected squared distance from the mean, and its square root, the <strong>standard deviation</strong>:</p>
+  <div class="formula">Var(X) = E[(X − E[X])²] &nbsp;&nbsp;·&nbsp;&nbsp; SD(X) = √Var(X)<small>The stock above: 0.25 × (8.5)² + 0.5 × (0.5)² + 0.25 × (−9.5)² = 41.25 → SD ≈ 6.4%</small></div>
+  <p>This is the same idea as volatility in Topic 3. There, we estimated it from past data. Here, we calculate it from a probability model.</p>
+
+  <h3 class="try-title">⚖️ Try it: same average, different lives</h3>
+  <div class="card widget">
+    <p style="margin-top:0;font-size:15px">Each choice has the same expected value of ₹10,000. Pick one and live it 20 times.</p>
+    <div class="btn-row" id="vr-btns" style="margin-top:0">
+      <button class="ghost" data-k="0">🏦 A: ₹10,000 for sure</button>
+      <button class="ghost" data-k="1">🪙 B: 50% ₹20,000, 50% ₹0</button>
+      <button class="ghost" data-k="2">🎟️ C: 1% ₹10,00,000, 99% ₹0</button>
+    </div>
+    <div class="cells" id="vr-cells"></div>
+    <div class="out">
+      <div class="stat"><div class="k">Expected value</div><div class="v" id="vr-ev">₹10,000</div></div>
+      <div class="stat"><div class="k">Standard deviation</div><div class="v" id="vr-sd">–</div></div>
+      <div class="stat"><div class="k">Your average over 20 tries</div><div class="v" id="vr-avg">–</div></div>
+    </div>
+    <div class="result" id="vr-msg"></div>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="s8">8. Where quants use this</h2>
+  <table>
+    <tr><th>Where</th><th>How probability shows up</th></tr>
+    <tr><td><strong>Option pricing</strong> (Topics 14–17)</td><td>An option's price is the expected value of its payoff, using special "risk-neutral" probabilities.</td></tr>
+    <tr><td><strong>Credit risk</strong></td><td>Banks estimate each borrower's probability of default and the expected loss on a loan book.</td></tr>
+    <tr><td><strong>Trading strategies</strong> (Topic 22)</td><td>A strategy is worth running only if its expected profit after costs is positive.</td></tr>
+    <tr><td><strong>Risk management</strong> (Topic 20)</td><td>Value at Risk asks: what loss will we exceed with only 5% probability?</td></tr>
+    <tr><td><strong>Machine learning</strong> (Topic 25)</td><td>Classifiers output probabilities, and Bayes' rule sits behind many of them.</td></tr>
+  </table>
+  <p>Here's the lesson in Python. Simulation is how quants check a probability when the maths gets hard:</p>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+
+rng = np.random.default_rng(<span class="n">42</span>)
+up = rng.random(<span class="n">10_000</span>) &lt; <span class="n">0.53</span>        <span class="c"># 10,000 days, True = up day</span>
+print(up.mean())                       <span class="c"># about 0.53 (law of large numbers)</span>
+
+values = np.array([<span class="n">0.10</span>, <span class="n">0.02</span>, -<span class="n">0.08</span>])
+probs  = np.array([<span class="n">0.25</span>, <span class="n">0.50</span>, <span class="n">0.25</span>])
+ev  = (values * probs).sum()              <span class="c"># 0.015 → 1.5%</span>
+var = (probs * (values - ev) ** <span class="n">2</span>).sum()   <span class="c"># 0.004125</span>
+print(ev, np.sqrt(var))                  <span class="c"># 0.015  0.0642</span></pre>
+
+  <!-- 9 -->
+  <h2 id="s9">9. Key takeaways &amp; glossary</h2>
+  <div class="card">
+    <ul style="margin:0">
+      <li>A <strong>probability</strong> is a number from 0 to 1. Observed frequencies get close to it only over <strong>many trials</strong>.</li>
+      <li><strong>NOT:</strong> 1 − P(A). <strong>AND</strong> (independent): multiply. <strong>OR:</strong> add, then subtract the overlap.</li>
+      <li><strong>Conditional probability</strong> P(A | B) looks only at cases where B happened. P(A | B) ≠ P(B | A).</li>
+      <li><strong>Bayes' rule</strong> updates a prior with evidence. When events are rare, false alarms dominate.</li>
+      <li>A <strong>random variable</strong> is a number decided by chance. Its <strong>distribution</strong> lists values and probabilities.</li>
+      <li><strong>Expected value</strong> is the probability-weighted average: the long-run average outcome.</li>
+      <li><strong>Variance</strong> and <strong>standard deviation</strong> measure how spread out the outcomes are.</li>
+    </ul>
+  </div>
+  <h3 class="try-title">🃏 Try it: glossary flashcards</h3>
+  <p style="font-size:15px;color:var(--muted);margin-top:0">Say the meaning out loud, then click the card to check yourself.</p>
+  <div class="flash-grid" id="flash"></div>
+  <div class="btn-row"><button class="ghost" id="flash-all">Flip all</button><button class="ghost" id="flash-shuffle">Shuffle</button></div>
+
+  <!-- More activities -->
+  <div class="more-card">
+    <div>
+      <div class="k">🧪 Practice Lab</div>
+      <div class="t">15 more interactive activities</div>
+      <div class="d">Roll thousands of dice, beat the gambler's fallacy, find out why betting too much ruins a winning strategy, price insurance and more.</div>
+    </div>
+    <a class="btn" href="05-probability-basics-lab.html">More activities →</a>
+  </div>
+
+  <!-- Quiz -->
+  <h2 id="quiz-sec">Quiz: check your understanding</h2>
+  <p>Pick one answer for each question, then hit <em>Check my answers</em>. Score 80% or more to mark this topic complete.</p>
+  <div id="quiz"></div>
+
+  <div class="nav-bottom">
+    <a class="nav-card" href="module-1-assessment.html"><div class="k">← Previous</div><div class="t">Module 1 Assessment</div></a>
+    <a class="nav-card next" href="06-statistics-and-distributions.html"><div class="k">Next</div><div class="t">Statistics &amp; Distributions →</div></a>
+  </div>
+</main>
+
+<script src="../assets/lab.js"></script>
+<script>
+  window.TOPIC_ID = "t05";
+  window.QUIZ = [
+    { q: "A fair die is rolled once. What is the probability of rolling a number greater than 4?",
+      options: ["1/6", "1/3", "1/2", "2/3"],
+      answer: 1, explain: "Two outcomes (5 and 6) out of six equally likely ones: 2 ÷ 6 = 1/3." },
+    { q: "The probability that a stock rises tomorrow is 0.55. What is the probability that it doesn't rise?",
+      options: ["0.55", "0.50", "0.45", "1.55"],
+      answer: 2, explain: "Complement rule: 1 − 0.55 = 0.45." },
+    { q: "Two stocks move independently. Each rises with probability 0.5. What's the chance both rise?",
+      options: ["0.25", "0.5", "0.75", "1.0"],
+      answer: 0, explain: "For independent events, multiply: 0.5 × 0.5 = 0.25." },
+    { q: "Using the same two stocks (each 0.5, independent), what is the chance at least one rises?",
+      options: ["0.25", "0.5", "1.0", "0.75"],
+      answer: 3, explain: "P(A or B) = 0.5 + 0.5 − 0.25 = 0.75. Or with the complement: 1 − P(neither) = 1 − 0.25." },
+    { q: "Each of 5 independent loans has a 10% chance of default. What is the chance that at least one defaults?",
+      options: ["50%", "About 41%", "10%", "About 59%"],
+      answer: 1, explain: "1 − 0.9⁵ = 1 − 0.59 ≈ 41%. Adding 10% five times would overcount the overlaps." },
+    { q: "Out of 200 days, 80 had good news. The market rose on 60 of those good-news days. What is P(market up | good news)?",
+      options: ["30%", "40%", "75%", "60%"],
+      answer: 2, explain: "Look only at the 80 good-news days: 60 ÷ 80 = 75%." },
+    { q: "When are two events A and B independent?",
+      options: ["When they can't both happen", "When P(A | B) = P(A)", "When P(A) + P(B) = 1", "When both have probability 0.5"],
+      answer: 1, explain: "Learning B doesn't change the chance of A. (Events that can't both happen are actually strongly dependent: if one happens, the other can't.)" },
+    { q: "A fraud alarm catches 99% of frauds and wrongly flags 2% of honest trades. Fraud is very rare (0.1% of trades). An alarm goes off. What's most likely true?",
+      options: ["The trade is almost certainly fraud (99%)", "The trade is fraud with about 98% probability", "Exactly half of alarms are fraud", "Most alarms are false, because honest trades vastly outnumber frauds"],
+      answer: 3, explain: "Per 100,000 trades: about 99 frauds caught, but about 1,998 honest trades flagged. Only about 5% of alarms are real fraud." },
+    { q: "A bet pays ₹100 with probability 0.3 and loses ₹40 with probability 0.7. What is its expected value?",
+      options: ["+₹2", "+₹60", "−₹28", "+₹30"],
+      answer: 0, explain: "0.3 × 100 − 0.7 × 40 = 30 − 28 = +₹2 per bet." },
+    { q: "A strategy wins on 70% of trades. What can you conclude?",
+      options: ["It definitely makes money", "It definitely has positive expected value", "Nothing yet: you also need the sizes of the wins and losses", "It has low risk"],
+      answer: 2, explain: "Win ₹100 on 70% of trades and lose ₹500 on 30%: EV = 70 − 150 = −₹80. Win rate alone is not enough." },
+    { q: "Option A pays ₹1,000 for sure. Option B pays ₹2,000 or ₹0 with equal chance. Which is true?",
+      options: ["B has a higher expected value", "Same expected value, but B has a higher standard deviation", "A has a higher standard deviation", "They are identical in every way"],
+      answer: 1, explain: "Both have E = ₹1,000. A never varies (SD = 0), while B is always ₹1,000 away from its mean (SD = ₹1,000)." },
+    { q: "You flip a fair coin 10 times and get 8 heads. What does the law of large numbers say?",
+      options: ["The next flips will be tails, to balance things out", "The coin must be biased", "Over many more flips, the share of heads will tend towards 50%", "The next flip is more likely to be heads"],
+      answer: 2, explain: "Each flip is still 50/50. The early excess isn't 'corrected'; it just gets diluted by many more flips. Expecting tails to catch up is the gambler's fallacy." }
+  ];
+
+  const vpct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+
+  /* ---------- 1. Law of large numbers ---------- */
+  let lnRuns = [];   // running frequency after each simulated day
+  let lnUp = 0;
+  function lnPaint() {
+    const p = +$("ln-p").value / 100, n = lnRuns.length;
+    $("ln-p-v").textContent = vpct(p, 0);
+    $("ln-n").textContent = n.toLocaleString("en-IN");
+    $("ln-up").textContent = lnUp.toLocaleString("en-IN");
+    $("ln-f").textContent = n ? vpct(lnUp / n) : "–";
+    // Thin out long runs so the chart stays light
+    const step = Math.max(1, Math.floor(n / 400)), pts = lnRuns.filter((_, i) => i % step === 0 || i === n - 1);
+    $("ln-chart").innerHTML = n
+      ? lineChart([pts.length > 1 ? pts : [pts[0], pts[0]]], { h: 200, hlines: [{ y: p, color: "var(--warn)" }, { y: 0, color: "transparent" }, { y: 1, color: "transparent" }], yfmt: v => vpct(v, 0) })
+      : `<p style="color:var(--muted);font-size:15px">Press a button to start simulating.</p>`;
+    const gap = n ? Math.abs(lnUp / n - p) : 0;
+    $("ln-msg").innerHTML = !n ? ""
+      : n < 50 ? `After only ${n} days, the observed frequency is ${vpct(lnUp / n)}, which is ${(gap * 100).toFixed(1)} points away from the truth. Small samples are noisy.`
+      : n < 1000 ? `After ${n.toLocaleString("en-IN")} days it's ${(gap * 100).toFixed(1)} points away. Getting closer, but still wobbling.`
+      : `✅ After ${n.toLocaleString("en-IN")} days, the observed frequency is within ${(gap * 100).toFixed(1)} points of the true ${vpct(p, 0)}. That's the law of large numbers.`;
+  }
+  function lnRun(k) {
+    const p = +$("ln-p").value / 100;
+    for (let i = 0; i < k; i++) { if (Math.random() < p) lnUp++; lnRuns.push(lnUp / (lnRuns.length + 1)); }
+    lnPaint();
+  }
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => lnRun(+b.dataset.n));
+  $("ln-reset").onclick = () => { lnRuns = []; lnUp = 0; lnPaint(); };
+  $("ln-p").addEventListener("input", () => { lnRuns = []; lnUp = 0; lnPaint(); });
+  lnPaint();
+
+  /* ---------- 2. Probability rules ---------- */
+  function ruUpdate() {
+    const a = +$("ru-a").value / 100, b = +$("ru-b").value / 100;
+    $("ru-a-v").textContent = vpct(a, 0); $("ru-b-v").textContent = vpct(b, 0);
+    const both = a * b, onlyA = a * (1 - b), onlyB = (1 - a) * b, none = (1 - a) * (1 - b);
+    const seg = (x, c, t) => `<div style="width:${x * 100}%;background:${c}">${x > 0.08 ? t + " " + vpct(x, 0) : ""}</div>`;
+    $("ru-bar").innerHTML = seg(both, "var(--accent)", "Both") + seg(onlyA, "var(--accent-2)", "A") + seg(onlyB, "var(--warn)", "B") + seg(none, "var(--faint)", "None");
+    $("ru-not").textContent = vpct(1 - a);
+    $("ru-and").textContent = vpct(both);
+    $("ru-or").textContent = vpct(a + b - both);
+    $("ru-none").textContent = vpct(none);
+    $("ru-msg").innerHTML = `P(A or B) = ${vpct(a, 0)} + ${vpct(b, 0)} − ${vpct(both)} = <strong>${vpct(a + b - both)}</strong>. `
+      + (a + b > 1 ? "Notice that simply adding the two would give more than 100%, which is impossible. That's why the overlap must be subtracted." : "Check: P(A or B) + P(neither) = 100%, because \"at least one\" and \"neither\" are complements.");
+  }
+  ["ru-a", "ru-b"].forEach(id => $(id).addEventListener("input", ruUpdate));
+  ruUpdate();
+
+  /* ---------- 3. Conditional probability table ---------- */
+  function cpUpdate() {
+    const g = id => Math.max(0, +$(id).value || 0);
+    const gu = g("cp-gu"), gd = g("cp-gd"), bu = g("cp-bu"), bd = g("cp-bd"), N = gu + gd + bu + bd;
+    const show = (id, x) => $(id).textContent = isFinite(x) ? vpct(x) : "–";
+    const up = (gu + bu) / N, ug = gu / (gu + gd), ub = bu / (bu + bd), gu2 = gu / (gu + bu);
+    show("cp-up", up); show("cp-ug", ug); show("cp-ub", ub); show("cp-gu2", gu2);
+    $("cp-msg").innerHTML = !N || !isFinite(ug) || !isFinite(ub) ? "Fill in all four boxes, with at least one good-news day and one bad-news day."
+      : Math.abs(ug - ub) < 0.02 ? `🤷 <strong>The news makes almost no difference.</strong> P(up | good) ≈ P(up | bad) ≈ P(up). The two events are (nearly) independent.`
+      : `📰 <strong>The news matters.</strong> Knowing it moves the chance of an up day from ${vpct(up)} to ${vpct(ug)} (good) or ${vpct(ub)} (bad). And notice P(good news | up) = ${vpct(gu2)} is a different number from P(up | good news).`;
+  }
+  ["cp-gu", "cp-gd", "cp-bu", "cp-bd"].forEach(id => $(id).addEventListener("input", cpUpdate));
+  $("cp-presets").querySelectorAll("button").forEach(b => b.onclick = () => { const v = b.dataset.v.split(","); ["cp-gu", "cp-gd", "cp-bu", "cp-bd"].forEach((id, i) => $(id).value = v[i]); cpUpdate(); });
+  cpUpdate();
+
+  /* ---------- 4. Bayes ---------- */
+  function byUpdate() {
+    const base = +$("by-b").value / 100, sens = +$("by-s").value / 100, fa = +$("by-f").value / 100;
+    $("by-b-v").textContent = vpct(base, 0); $("by-s-v").textContent = vpct(sens, 0); $("by-f-v").textContent = vpct(fa, 0);
+    const crashes = Math.round(1000 * base), tp = Math.round(crashes * sens), miss = crashes - tp, fp = Math.round((1000 - crashes) * fa), quiet = 1000 - crashes - fp;
+    const dot = c => `<div class="dot" style="background:${c};animation:none"></div>`;
+    $("by-dots").innerHTML = dot("var(--good)").repeat(tp) + dot("var(--bad)").repeat(miss) + dot("var(--warn)").repeat(fp) + dot("var(--border-strong)").repeat(quiet);
+    const post = tp + fp ? tp / (tp + fp) : 0;
+    $("by-tp").textContent = tp; $("by-fp").textContent = fp;
+    $("by-post").textContent = tp + fp ? vpct(post) : "–";
+    $("by-msg").innerHTML = tp + fp === 0 ? "The signal never fires, so it tells you nothing."
+      : `The signal fired ${tp + fp} times. Only ${tp} of them were real crashes, so P(crash | signal) = ${tp} ÷ ${tp + fp} = <strong>${vpct(post)}</strong>. `
+        + (post < 0.5 ? `Most alarms are false, even though the signal catches ${vpct(sens, 0)} of crashes. The prior was ${vpct(base, 0)}; the signal raised it ${(post / base).toFixed(1)}×.`
+                      : `Now most alarms are real. A low false-alarm rate or a common event makes a signal trustworthy.`);
+  }
+  ["by-b", "by-s", "by-f"].forEach(id => $(id).addEventListener("input", byUpdate));
+  byUpdate();
+
+  /* ---------- 5. Expected value of a trade ---------- */
+  let evU;
+  function evDraw() { evU = Array.from({ length: 5 }, () => Array.from({ length: 500 }, Math.random)); evUpdate(); }
+  function evUpdate() {
+    const p = +$("ev-p").value / 100, W = +$("ev-w").value, L = +$("ev-l").value, ev = p * W - (1 - p) * L;
+    $("ev-p-v").textContent = vpct(p, 0); $("ev-w-v").textContent = inr(W); $("ev-l-v").textContent = inr(L);
+    const paths = evU.map(u => { let s = 0; return [0, ...u.map(x => s += x < p ? W : -L)]; });
+    $("ev-chart").innerHTML = lineChart([...paths, Array.from({ length: 501 }, (_, i) => i * ev)], {
+      h: 220, colors: [...Array(5).fill("color-mix(in srgb, var(--accent) 65%, transparent)"), "var(--warn)"], dashed: [0, 0, 0, 0, 0, 1], hlines: [{ y: 0, color: "var(--faint)" }], yfmt: v => inr(v) });
+    $("ev-ev").textContent = signed(ev); $("ev-ev").className = cls(ev);
+    $("ev-wr").textContent = vpct(p, 0);
+    $("ev-500").textContent = signed(ev * 500); $("ev-500").className = cls(ev);
+    const winners = paths.filter(pt => pt[500] > 0).length;
+    $("ev-msg").innerHTML = `EV = ${vpct(p, 0)} × ${inr(W)} − ${vpct(1 - p, 0)} × ${inr(L)} = <strong>${signed(ev)}</strong> per trade. `
+      + (ev > 0 ? `A winning strategy on average: ${winners} of 5 traders ended in profit.` : ev < 0 ? `A losing strategy on average: ${winners} of 5 traders still ended in profit by luck, but don't count on it.` : "Exactly zero: a fair bet.");
+  }
+  ["ev-p", "ev-w", "ev-l"].forEach(id => $(id).addEventListener("input", evUpdate));
+  $("ev-new").onclick = evDraw;
+  evDraw();
+
+  /* ---------- 6. Same EV, different variance ---------- */
+  const VR = [
+    { v: [10000], p: [1], sd: 0, note: "No surprises at all. Every life ends with exactly ₹10,000." },
+    { v: [20000, 0], p: [0.5, 0.5], sd: 10000, note: "Your results swing a lot, but over 20 tries the average is usually near ₹10,000." },
+    { v: [1000000, 0], p: [0.01, 0.99], sd: 99499, note: "Most of the time you get nothing. Over 20 tries you probably never win, so your average is ₹0, or it's huge if you get lucky once. The expected value describes almost nobody's actual experience." }
+  ];
+  $("vr-btns").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const o = VR[+b.dataset.k];
+    const res = Array.from({ length: 20 }, () => Math.random() < o.p[0] ? o.v[0] : (o.v[1] ?? o.v[0]));
+    $("vr-cells").innerHTML = res.map((x, i) => `<div class="cell${x > 10000 ? " on" : ""}"><small>Try ${i + 1}</small>${x >= 100000 ? "₹10L" : x >= 1000 ? "₹" + x / 1000 + "k" : "₹0"}</div>`).join("");
+    $("vr-sd").textContent = inr(o.sd);
+    $("vr-avg").textContent = inr(avg(res));
+    $("vr-msg").innerHTML = o.note;
+  });
+
+  /* ---------- 7. Flashcards ---------- */
+  let CARDS = [
+    ["Probability", "A number from 0 (impossible) to 1 (certain)"],
+    ["Event", "Something that may or may not happen, e.g. \"the market rises\""],
+    ["Sample space", "The list of all possible outcomes"],
+    ["Law of large numbers", "Over many trials, the observed frequency approaches the true probability"],
+    ["Complement", "P(not A) = 1 − P(A)"],
+    ["Independent events", "One happening doesn't change the chance of the other"],
+    ["P(A and B)", "P(A) × P(B), if A and B are independent"],
+    ["P(A or B)", "P(A) + P(B) − P(A and B)"],
+    ["Conditional probability", "P(A | B): the chance of A, looking only at cases where B happened"],
+    ["Bayes' rule", "P(A | B) = P(B | A) × P(A) ÷ P(B)"],
+    ["Prior / base rate", "How likely something is before you see any evidence"],
+    ["Random variable", "A number whose value is decided by chance"],
+    ["Distribution", "Every possible value of a random variable, with its probability"],
+    ["Expected value", "The probability-weighted average outcome: Σ value × probability"],
+    ["Variance", "The expected squared distance from the expected value"],
+    ["Gambler's fallacy", "Wrongly believing past random results change the next one"]
+  ];
+  function flashRender() {
+    $("flash").innerHTML = CARDS.map(([t, d]) => `<div class="flash"><div class="flash-inner"><div class="front">${t}</div><div class="back">${d}</div></div></div>`).join("");
+    $("flash").querySelectorAll(".flash").forEach(c => c.onclick = () => c.classList.toggle("flipped"));
+  }
+  $("flash-all").onclick = () => {
+    const cards = $("flash").querySelectorAll(".flash");
+    const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+    cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+  };
+  $("flash-shuffle").onclick = () => { CARDS = shuffle(CARDS); flashRender(); };
+  flashRender();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>
